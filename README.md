@@ -1,89 +1,139 @@
 # CampusPass — by Nyuchi Tools
 
-Turn a physical student ID card into an Apple Wallet pass, entirely on-device.
+Turn a physical student ID card into an Apple Wallet pass, **signed entirely
+on-device**.
 
-**CampusPass** scans the card's printed barcode with the camera, optionally reads the
-card's NFC chip type and chip ID, and builds a properly **signed `.pkpass`** you can add
-to Apple Wallet. Built with the [Mzizi design system](https://mzizi.dev) — Nyuchi gold
-branding (Workspace Tools), pass themes drawn from the Mzizi mineral families.
+CampusPass scans the card's printed barcode with the camera, optionally reads
+the card's NFC chip type and chip ID, photographs the front and back of the
+card, and builds a properly **signed `.pkpass`** you can add to Apple Wallet.
+Built with the [Mzizi design system](https://mzizi.dev) — Nyuchi branding
+(Workspace Tools), pass themes drawn from the **Mzizi heritage palette**, and
+a native iOS app shell: large-title navigation over inset-grouped form
+sections with the Nyuchi accent as the single tint.
+
+## What it does
+
+- **Scan** the card's barcode (QR, PDF417, Code 128, Aztec) with the camera —
+  or tap the card's NFC chip, or type the details manually.
+- **Card photos**: the front photo of the physical card becomes the **strip
+  image on the face of the Wallet pass**; front and back photos are embedded
+  inside the signed pass bundle and viewable (pinch-to-zoom) in the app.
+- **Prepaid cards**: if the card doubles as a stored-value card, a
+  user-maintained balance shows as a `PREPAID` field on the pass.
+- **Seven heritage pass themes** (Savanna Gold, Baobab Brown, Indigo Dusk,
+  Sunset Clay, River Blue, Kalahari Sand, Hematite Grey), full light/dark
+  mode, real Nyuchi mark on every pass.
+- **Honest about NFC**: the tap reads chip type/ID for identification.
+  Contactless door-access credentials cannot be cloned by any app — they are
+  issued cryptographically by the school through Apple's official student ID
+  program. The pass carries the barcode and visual ID instead.
 
 ## What's in here
 
 ```
-CampusPass.xcodeproj        Xcode 16+ project (file-system-synchronized, iPhone target)
-CampusPass/                 App sources
-  Pass/                     The signing engine + pass builder + themes
+CampusPass.xcodeproj        Xcode project (file-system-synchronized, iPhone target)
+CampusPass/
+  App shell (Views/AppShell.swift)  one global screen layout for every tab:
+                           large-title NavigationStack over inset-grouped
+                           Form sections; pages contribute sections only
+  Pass/                     The signing engine: DER, CMS, ZIP, manifest,
+                           pass.json builder, images, themes, assembler
   Security/                 PKCS#12 identity store + keychain
-  Views/                    Scanner (camera), NFC reader, settings, preview
+  Views/                    Scanner (camera), NFC reader, form, settings, preview
   Resources/                Apple WWDR G4/G5/G6 intermediates (bundled)
-SigningTest/                macOS harness that proves the signing engine with OpenSSL
-README.md                   This file
+CampusPassTests/            9 XCTests incl. a real-certificate PassKit gate
+SigningTest/                macOS harness proving the engine with OpenSSL
+release-testflight.sh       tests → unsigned archive → distribution-signed
+                           export → App Store Connect upload (proven path)
+run-on-device.sh            Personal-Team sideload fallback
+store-assets/screenshots/   App Store screenshots (6.9" iPhone 18 Pro Max)
+docs/MARKETING-BRIEF.md     marketing site + App Store copy brief
 ```
 
 ## Requirements
 
-- Xcode 16+ (built and tested with Xcode 27.2, iOS 27.2 simulator) — this Mac started
-  with only Command Line Tools; full Xcode is required.
-- To **add passes to Wallet**: an Apple Developer Program membership (US$99/yr).
-  Wallet cryptographically verifies every pass against Apple's chain — there is no way
-  around this, by design.
-- To **install on a real iPhone**: a signing team in Xcode (free teams work for the app
-  itself; only the *pass certificate* needs the paid program).
+- Xcode with an iOS simulator (built and tested with Xcode on iOS 26
+  simulators; this Mac needs `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`
+  if `xcode-select` points at Command Line Tools).
+- To **add passes to Wallet**: an Apple Developer Program membership. Wallet
+  cryptographically verifies every pass against Apple's chain — there is no
+  way around this, by design.
+- To **run on a real iPhone**: any signing team in Xcode (free teams work for
+  the app itself; only the pass certificate needs the paid program).
 
 ## Running it
 
-1. Open `CampusPass.xcodeproj` in Xcode, pick an iPhone simulator, hit **Run**.
+1. Open `CampusPass.xcodeproj` in Xcode, pick an iPhone simulator, run.
 2. In the simulator, tap **Load sample card** (no camera/NFC there).
-3. On a real iPhone: scan the barcode, tap NFC, fill the fields, pick a theme.
+3. On a real iPhone: scan the barcode, tap NFC, fill the fields, pick a
+   theme, add card photos.
 
-The signing engine (DER → manifest → CMS signature → zip) is verified independently on
-your Mac:
+### Tests
 
 ```zsh
-cd SigningTest
-./make-test-cert.sh          # generates a throwaway test certificate
-./sign_test test-identity.p12 test out/test.pkpass
-./verify.sh                  # OpenSSL verifies the CMS signature + manifest hashes
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
+xcodebuild -project CampusPass.xcodeproj -scheme CampusPass \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
 ```
 
-`openssl cms -verify` passing means the signature Wallet checks is mathematically
-correct; with your real Apple-issued certificate, Wallet accepts it.
+9 tests: CRC-32 vector, ZIP structure, DER encoding, manifest encodings
+(base64 + hex SHA-1), pass.json contents, Apple-style certificate parsing,
+CMS sign→verify round trip, and — when `TEST_RUNNER_REAL_P12_PATH` /
+`TEST_RUNNER_REAL_P12_PASSWORD` point at your real `.p12` — an end-to-end
+**PassKit acceptance test** that signs a photo-bearing pass with your real
+Apple certificate and asserts iOS PassKit accepts it.
 
 ## Setting up real pass signing (one time)
 
-1. developer.apple.com → Certificates, Identifiers & Profiles → **Identifiers** → +
-   → **Pass Type IDs** → register e.g. `pass.com.yourname.studentid`.
-2. **Certificates** → + → **Pass Type ID Certificate** → select the identifier →
-   download the `.cer`.
-3. Double-click the `.cer` (adds to Keychain Access), select it, **File → Export Items**
-   as **.p12** with a password.
-4. In CampusPass: key icon → **Import Pass Type ID certificate (.p12)**. Team ID and
-   Pass Type Identifier are derived from the certificate automatically (WWDR G4/G5/G6
-   are already bundled).
+1. Generate a key + CSR:
+   `openssl req -new -newkey rsa:2048 -nodes -keyout campuspass.key -out campuspass.csr -subj "/CN=Pass Type ID: pass.com.yourname.studentid/O=Your Org/C=ZW"`
+2. developer.apple.com → (team switcher!) → Certificates, Identifiers &
+   Profiles → **Identifiers** → + → **Pass Type IDs** → register
+   `pass.com.yourname.studentid` → open it → **Create Certificate** →
+   upload the CSR → download the `.cer`.
+3. Package the identity:
+   `openssl pkcs12 -export -out campuspass.p12 -inkey campuspass.key -in <downloaded>.cer`
+4. In CampusPass: Wallet Pass tab → key icon → **Import signing identity**.
+   Team ID and Pass Type Identifier are derived from the certificate
+   automatically (WWDR G4/G5/G6 are already bundled).
 5. **Add to Apple Wallet** now presents Apple's real add-pass sheet.
 
-## Honesty about NFC and door access
+### Signing notes (hard-won)
 
-- The **NFC tap** reads the card's chip type and chip ID for identification. It cannot
-  copy the access credential — campus cards (MIFARE DESFire etc.) hold it under the
-  school's cryptographic keys, and Apple additionally requires the issuer's program for
-  any contactless Wallet ID.
-- The **pass carries your barcode** (PDF417/QR/Code128/Azteca) and visual ID. Any reader
-  that optically scans your card — dining, library, printing, events — will scan the
-  Wallet pass the same way.
-- A pass re-added with the same serial number **updates in place** (the card keeps a
-  stable serial), so editing fields won't flood Wallet with duplicates.
+- The CMS `signedAttrs` must include **signingTime** — PassKit rejects
+  signatures without a signing date even though OpenSSL accepts them.
+- The iOS 26 PassKit build compares manifest values against **hex-string
+  SHA-1** and rejects both classic base64 forms; older runtimes expect
+  base64. CampusPass therefore **negotiates**: it builds both manifest
+  encodings, validates each with `PKPass(data:)`, and ships whichever the
+  local OS accepts.
+- The signature has been verified externally with
+  `openssl smime -verify` against the full Apple chain
+  (pass cert → WWDR G4 → Apple Root CA).
 
 ## Privacy
 
-No servers, no accounts, zero network requests. Card details, photo, and the signing
-identity live only in the app sandbox and the keychain. Nothing is collected or sent
-anywhere.
+No servers, no accounts, zero network requests. Card details, photos, and
+the signing identity live only in the app sandbox (complete file protection)
+and the keychain (`WhenUnlockedThisDeviceOnly`). The App Store privacy label
+is **Data Not Collected** — contract-level; never add networking without
+updating it.
+
+## TestFlight release
+
+```zsh
+TEAM_ID=<your team> ./release-testflight.sh
+```
+
+Runs the test suite, archives unsigned, re-signs with Apple Distribution at
+export (`ExportOptions-Upload.plist` carries the `teamID`), and uploads via
+the Xcode account session. App Store profiles need no registered devices;
+never fall back to the old archive path.
 
 ## NFC entitlement (optional)
 
 CoreNFC tag reading requires the `com.apple.developer.nfc.readersession.formats`
 entitlement, which needs a paid developer team. A template is provided at
-`CampusPass-NFC.entitlements` — wire it in Signing & Capabilities (NFC Tag Reading)
-when you have one. Without it, everything else works; the NFC screen explains what's
-missing.
+`CampusPass-NFC.entitlements` — wire it in Signing & Capabilities (NFC Tag
+Reading) when you have one. Without it, everything else works; the NFC screen
+explains what's missing.

@@ -2,7 +2,7 @@
 
 **Product:** CampusPass by Nyuchi (Tools · Workspace Tools)
 **Audience of this brief:** whoever builds the nyuchi.com/campuspass page and the App Store listing
-**Status:** app feature-complete in `nyuchi/campuspass`; TestFlight pending the Nyuchi Africa team's signing-cert access (role/membership), which blocks the public listing but nothing below.
+**Status:** app feature-complete in `nyuchi/campuspass`; real Apple Pass Type ID certificate obtained and the full signing path is PassKit-verified; TestFlight builds uploading (build 3+ carry card photos + prepaid + the native app shell). Public listing still needs the privacy-policy URL page.
 
 ---
 
@@ -16,11 +16,13 @@
 - "The student ID you can't forget at home."
 
 **What it actually does (truth list — marketing may not exceed this):**
-1. Scans the printed barcode on a student ID (QR, PDF417, Code 128, Aztec) with the camera.
+1. Scans the printed barcode on a student ID (QR, PDF417, Code 128, Aztec) with the camera — or type the details manually.
 2. Reads the card's NFC chip type and chip ID by tap (iPhone 7+; entitlement-gated).
 3. Builds a **cryptographically signed** pass (real PassKit signing: CMS/PKCS#7, Apple WWDR chain) and adds it to Apple Wallet — or exports a `.pkpass` to share.
 4. Seven pass themes from the Mzizi heritage palette (Savanna, Baobab, Indigo Dusk, Sunset, River, Kalahari, Hematite); the pass carries the same barcode, so optical readers accept it.
-5. Everything stays on device: no accounts, no servers, zero network requests.
+5. **Card photos:** photograph the physical card's front and back — the front photo is rendered on the face of the Wallet pass as its strip image, both photos are embedded in the signed pass file, and both are viewable (pinch-to-zoom) in the app.
+6. **Prepaid cards:** if the card doubles as a stored-value card, a user-maintained balance shows as a PREPAID field on the pass (balance can't auto-update — the app is offline by design; say so plainly).
+7. Everything stays on device: no accounts, no servers, zero network requests.
 
 **The honesty pillar (differentiator — make it marketing, not fine print):**
 Contactless door taps cannot be cloned into Wallet by *any* app — that credential is issued by schools through Apple's official program. CampusPass says this plainly in-app ("How far this pass goes") and the site should too. The promise is: *your barcode and your ID, in Wallet, private by design.* Never imply door-access cloning.
@@ -40,7 +42,7 @@ Contactless door taps cannot be cloned into Wallet by *any* app — that credent
 | # | Section | Content |
 |---|---------|---------|
 | 1 | Hero | Nyuchi mark + "CampusPass" wordmark, tagline, one-line sub: "Scan your card. Theme your pass. Add to Wallet. Nothing leaves your iPhone." CTA pill: **Get it on TestFlight** (until App Review) → later App Store badge. Hero right/under: the pass preview card in Savanna + Indigo Dusk side by side (real screenshots, not mockups). |
-| 2 | How it works | 3 steps, Lucide icons: *Scan* (camera/barcode) → *Style* (theme pills) → *Add* (wallet.pass). Each ≤ 12 words. |
+| 2 | How it works | 3 steps, Lucide icons: *Scan* (camera/barcode) → *Style* (theme pills + card photo) → *Add* (wallet.pass). Each ≤ 12 words. |
 | 3 | Privacy | The zero-network claim, stated as an architecture fact: "No servers. No accounts. Zero network requests — the app literally contains no networking code." Lock glyph, hematite accent. |
 | 4 | Themes | Horizontal strip of the seven heritage-themed passes (reuse the in-app pill components on web). Name + meaning one-liner each (Savanna — sun-dried gold…). |
 | 5 | How far this pass goes | Two columns: **Works** (dining, library, printing, events — any barcode reader or visual check) / **Not possible for anyone** (contactless door cloning — issuer-only). This honesty section is the brand. |
@@ -90,6 +92,9 @@ no upload, no servers. CampusPass contains zero networking code.
 WHY IT'S DIFFERENT
 • A real Wallet pass — cryptographically signed, updates in place, carries
   your card's barcode (PDF417 / QR / Code 128 / Aztec)
+• Your card's face on the pass — photograph the front and back; the front
+  photo renders on the Wallet pass itself, both live in the signed file
+• Prepaid card support — keep a PREPAID balance field on the pass
 • Private by design — no data collection, nothing to leak
 • Seven heritage themes from the Mzizi design system
 • NFC tap reads your card's chip ID to identify the exact card
@@ -108,16 +113,16 @@ Pass Type ID certificate from your Apple Developer account (guided in-app).
 
 **Promotional text (170, editable anytime):** "Now in beta — scan, theme, and add your student ID to Apple Wallet. Nothing leaves your phone."
 
-### Screenshots (6.9"/6.5" + iPad if we ever enable it — plan 6)
+### Screenshots (6.9" — captured Nov 6 2026, `store-assets/screenshots/`)
 
-1. Scan screen mid-scan with the barcode framed (device photo overlay)
-2. Theme pills strip with Savanna pass above (light mode)
-3. Indigo Dusk pass, dark mode — the wow shot
-4. Add-to-Wallet sheet (needs a real signed pass — gate this asset on the signing cert)
-5. Privacy panel ("Everything stays on this iPhone")
-6. NFC tap result card (needs entitlement-enabled build)
+1. `01-scan.png` — Scan tab: app shell, Add your card actions (light)
+2. `02-card-details.png` — Card Details form: fields, theme grid, card photo slots, prepaid
+3. `03-pass-savanna.png` — Savanna pass with strip photo + PREPAID (light)
+4. `04-add-to-wallet.png` — Apple's real Add-Pass sheet over a **real signed pass** (shot with the actual Apple-issued certificate)
+5. `05-pass-indigo-dark.png` — Indigo Dusk pass, dark mode — the wow shot
+6. `06-nfc.png` — NFC reader sheet
 
-Production: real simulator/device captures at 1290×2796, captions in Noto Sans 14px+, gold accent underline. Asset 4 and 6 depend on the paid-team build — shoot them the day signing lands.
+Production: real simulator captures at 6.9" (1320×2868, iPhone 18 Pro Max); add device-framing + captions (Noto Sans 14px+, gold accent underline) at listing time. A mid-scan camera shot (barcode framed) can replace 01 once shot on a real device.
 
 ## 5. Asset inventory
 

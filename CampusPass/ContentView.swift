@@ -3,7 +3,6 @@ import PassKit
 
 struct ContentView: View {
     @StateObject private var model = AppModel()
-    @Environment(\.colorScheme) private var colorScheme
     @State private var zoomPhoto: ZoomPhoto?
 
     struct ZoomPhoto: Identifiable {
@@ -13,107 +12,25 @@ struct ContentView: View {
 
     var body: some View {
         TabView(selection: $model.selectedTab) {
-            NavigationStack {
-                ScrollView {
-                    VStack(spacing: 20) {
-                        header
-                        scanSection
-                        if let status = model.statusMessage {
-                            statusBanner(status, icon: "info.circle", color: Brand.infoText)
-                        }
-                        howFarThisGoes
-                        privacyFooter
-                    }
-                    .padding(16)
-                }
-                .background(Color(UIColor.systemGroupedBackground))
-                .navigationTitle("CampusPass")
+            AppShell(title: "CampusPass") {
+                scanSections
             }
             .tabItem { Label("Scan", systemImage: "barcode.viewfinder") }
             .tag(0)
 
-            NavigationStack {
-                ScrollView {
-                    VStack(spacing: 20) {
-                        CardFormView(model: model)
-                        if !model.card.isComplete {
-                            completenessHint
-                        }
-                    }
-                    .padding(16)
-                }
-                .background(Color(UIColor.systemGroupedBackground))
-                .navigationTitle("Card Details")
+            AppShell(title: "Card Details") {
+                CardFormView(model: model)
             }
             .tabItem { Label("Save", systemImage: "square.and.arrow.down") }
             .tag(1)
 
-            NavigationStack {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
-                        SectionHeader(title: "Wallet Pass", icon: "wallet.pass")
-                            .padding(.top, 4)
-                            .padding(.bottom, 2)
-                        if model.card.isComplete {
-                            PassPreviewView(card: model.card, theme: model.card.theme)
-                            cardPhotosRow
-                            if !model.card.prepaidBalance.isEmpty {
-                                Label("Prepaid balance: \(model.card.prepaidBalance) — also works as a prepaid card",
-                                      systemImage: "banknote")
-                                    .font(.footnote)
-                                    .foregroundStyle(Brand.neutralText)
-                                    .padding(14)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .background(Brand.surface)
-                                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                            }
-                            if model.certs.isReady {
-                                Button {
-                                    model.addToWallet()
-                                } label: {
-                                    Label("Add to Apple Wallet", systemImage: "wallet.pass.fill")
-                                        .font(.headline)
-                                        .frame(maxWidth: .infinity)
-                                        .padding(.vertical, 15)
-                                }
-                                .buttonStyle(.plain)
-                                .background(Color.black)
-                                .foregroundStyle(.white)
-                                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
-                            } else {
-                                setupPrompt
-                            }
-                            Button {
-                                model.exportPkpass()
-                            } label: {
-                                Label("Save / share .pkpass file", systemImage: "square.and.arrow.up")
-                                    .font(.subheadline.weight(.medium))
-                                    .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(.bordered)
-                        } else {
-                            completenessHint
-                        }
-                    }
-                    .padding(16)
-                }
-                .background(Color(UIColor.systemGroupedBackground))
-                .navigationTitle("Wallet Pass")
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            model.activeSheet = .settings
-                        } label: {
-                            Image(systemName: "key")
-                        }
-                        .accessibilityLabel("Signing and setup")
-                    }
-                }
+            AppShell(title: "Wallet Pass") {
+                passSections
             }
             .tabItem { Label("View Pass", systemImage: "wallet.pass") }
             .tag(2)
         }
+        .tint(Brand.accentText)
         .sheet(item: $model.activeSheet) { sheet in
             sheetView(sheet)
         }
@@ -131,8 +48,7 @@ struct ContentView: View {
         .onAppear(perform: handleDemoLaunchArguments)
     }
 
-    /// One enum-driven sheet for everything — multiple .sheet modifiers on a
-    /// single view conflict under Liquid Glass.
+    /// One enum-driven sheet for everything.
     @ViewBuilder
     private func sheetView(_ sheet: ActiveSheet) -> some View {
         switch sheet {
@@ -184,102 +100,178 @@ struct ContentView: View {
         #endif
     }
 
-    // MARK: Sections
+    // MARK: Scan tab
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 14) {
-                if let mark = NyuchiLogo.markImage(forDarkSurface: colorScheme == .dark) {
-                    Image(uiImage: mark)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 44, height: 44)
+    private var scanSections: some View {
+        Group {
+            Section {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 14) {
+                        if let mark = NyuchiLogo.markImage(forDarkSurface: colorSchemeDark) {
+                            Image(uiImage: mark)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 44, height: 44)
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("CampusPass")
+                                .font(.title3.weight(.semibold))
+                            Text("by Nyuchi Tools · Workspace Tools")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    Text("Turn your physical student ID into an Apple Wallet pass. Scan the card's barcode, tap it with NFC, then add the signed pass to Wallet.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("CampusPass")
-                        .font(.title.weight(.bold))
-                        .foregroundStyle(Brand.onContainer)
-                    Text("by Nyuchi Tools · Workspace Tools")
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(Brand.onContainer.opacity(0.8))
-                }
-                Spacer()
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Text("Turn your physical student ID into an Apple Wallet pass. Scan the card's barcode, tap it with NFC, then add the signed pass to Wallet.")
-                .font(.subheadline)
-                .foregroundStyle(Brand.onContainer.opacity(0.9))
+
+            Section("Add your card") {
+                ActionRow(title: "Scan barcode",
+                          subtitle: "Point the camera at the printed barcode",
+                          icon: "barcode.viewfinder") {
+                    model.activeSheet = .scanner
+                }
+                ActionRow(title: "Tap NFC chip",
+                          subtitle: "Read the card's chip type and ID",
+                          icon: "wave.3.right") {
+                    model.activeSheet = .nfc
+                }
+                ActionRow(title: "Enter details manually",
+                          subtitle: "Type the card fields yourself",
+                          icon: "square.and.pencil") {
+                    model.selectedTab = 1
+                }
+                ActionRow(title: "Load sample card",
+                          subtitle: "Demo data, handy in the Simulator",
+                          icon: "wand.and.stars") {
+                    model.loadSample()
+                }
+            }
+
+            if let status = model.statusMessage {
+                Section {
+                    Label(status, systemImage: "info.circle")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Section {
+            } footer: {
+                Text("Works anywhere a person or scanner reads your card's printed barcode or checks your ID visually — dining, library, events, printing. Contactless door taps can't be cloned into Wallet by any app: that credential is issued cryptographically by your school through Apple's official student ID program. This pass carries your barcode and ID — the most any app can legitimately do.")
+                    .font(.footnote)
+            }
+
+            Section {
+            } footer: {
+                Label("Private by design — everything stays on this iPhone. No servers, no accounts, zero network requests. Your card details, photos and signing certificate live only in the app's sandbox and the keychain.",
+                      systemImage: "lock.shield")
+                    .font(.footnote)
+            }
         }
-        .padding(18)
-        .background(Brand.container)
-        .clipShape(RoundedRectangle(cornerRadius: 18))
     }
 
-    private var scanSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                Button {
-                    model.activeSheet = .scanner
-                } label: {
-                    Label("Scan\nbarcode", systemImage: "barcode.viewfinder")
-                        .labelStyle(.titleAndIcon)
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 72)
-                }
-                .buttonStyle(.plain)
-                .background(Brand.surface)
-                .foregroundStyle(Brand.accentText)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Brand.hairline))
+    private var colorSchemeDark: Bool {
+        UITraitCollection.current.userInterfaceStyle == .dark
+    }
 
-                Button {
-                    model.activeSheet = .nfc
-                } label: {
-                    Label("Tap\nNFC chip", systemImage: "wave.3.right")
-                        .labelStyle(.titleAndIcon)
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 72)
+    // MARK: View Pass tab
+
+    private var passSections: some View {
+        Group {
+            if model.card.isComplete {
+                Section {
+                    PassPreviewView(card: model.card, theme: model.card.theme)
+                        .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16))
                 }
-                .buttonStyle(.plain)
-                .background(Brand.surface)
-                .foregroundStyle(Brand.accentText)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Brand.hairline))
-            }
-            HStack(spacing: 16) {
-                Button {
-                    model.loadSample()
-                } label: {
-                    Label("Load sample card (for Simulator)", systemImage: "wand.and.stars")
+
+                cardPhotosSection
+
+                if !model.card.prepaidBalance.isEmpty {
+                    Section {
+                        Label("Prepaid balance: \(model.card.prepaidBalance) — this card also works as a prepaid card",
+                              systemImage: "banknote")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                Section {
+                    if model.certs.isReady {
+                        Button {
+                            model.addToWallet()
+                        } label: {
+                            Label("Add to Apple Wallet", systemImage: "wallet.pass.fill")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.black)
+                        .controlSize(.large)
+                        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                        .listRowBackground(Color.clear)
+                    } else {
+                        Button {
+                            model.activeSheet = .settings
+                        } label: {
+                            VStack(spacing: 4) {
+                                Label("Add to Apple Wallet", systemImage: "wallet.pass.fill")
+                                    .font(.headline)
+                                Text("Needs a one-time Pass Type ID certificate — tap to set up")
+                                    .font(.caption2)
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
+                        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                        .listRowBackground(Color.clear)
+                    }
+
+                    Button {
+                        model.exportPkpass()
+                    } label: {
+                        Label("Save / share .pkpass file", systemImage: "square.and.arrow.up")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                    .listRowBackground(Color.clear)
+                }
+            } else {
+                Section {
+                    Label("Fill in the name, school, ID number and barcode to unlock the Wallet pass.",
+                          systemImage: "checklist")
                         .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } footer: {
+                    Text("Switch to the Save tab to enter your card.")
                 }
-                .buttonStyle(.borderless)
-                .foregroundStyle(Brand.accentText)
-                Button {
-                    model.selectedTab = 1
-                } label: {
-                    Label("Enter manually", systemImage: "square.and.pencil")
-                        .font(.footnote)
-                }
-                .buttonStyle(.borderless)
-                .foregroundStyle(Brand.accentText)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(16)
-        .background(Brand.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Brand.hairline))
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    model.activeSheet = .settings
+                } label: {
+                    Image(systemName: "key")
+                }
+                .accessibilityLabel("Signing and setup")
+            }
+        }
     }
 
     /// Front/back photos of the physical card, tappable to zoom.
     @ViewBuilder
-    private var cardPhotosRow: some View {
+    private var cardPhotosSection: some View {
         if model.card.cardFrontPhoto != nil || model.card.cardBackPhoto != nil {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Physical card")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Brand.neutralText)
-                HStack(spacing: 10) {
+            Section("Physical card") {
+                HStack(spacing: 12) {
                     if let front = model.card.cardFrontPhoto {
                         photoThumb("Front", front)
                     }
@@ -287,11 +279,8 @@ struct ContentView: View {
                         photoThumb("Back", back)
                     }
                 }
+                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
             }
-            .padding(16)
-            .background(Brand.surface)
-            .clipShape(RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Brand.hairline))
         }
     }
 
@@ -299,85 +288,22 @@ struct ContentView: View {
         Button {
             zoomPhoto = ZoomPhoto(data: data)
         } label: {
-            VStack(spacing: 4) {
+            VStack(spacing: 6) {
                 if let image = UIImage(data: data) {
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFill()
-                        .frame(height: 92)
+                        .frame(height: 96)
                         .frame(maxWidth: .infinity)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
-                        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Brand.hairline))
                 }
                 Text(label)
                     .font(.caption2.weight(.medium))
-                    .foregroundStyle(Brand.neutralText)
+                    .foregroundStyle(.secondary)
             }
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(label) of the physical card, tap to zoom")
-    }
-
-    private var setupPrompt: some View {        Button {
-            model.activeSheet = .settings
-        } label: {
-            VStack(spacing: 6) {
-                Label("Add to Apple Wallet", systemImage: "wallet.pass.fill")
-                    .font(.headline)
-                Text("Needs a one-time Pass Type ID certificate — tap to set up")
-                    .font(.caption2)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 15)
-        }
-        .buttonStyle(.plain)
-        .background(Brand.container)
-        .foregroundStyle(Brand.onContainer)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-    }
-
-    private var completenessHint: some View {
-        Label("Fill in the name, school, ID number and barcode to unlock the Wallet pass.", systemImage: "checklist")
-            .font(.footnote)
-            .foregroundStyle(Brand.neutralText)
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Brand.surface)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-    }
-
-    private var howFarThisGoes: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("How far this pass goes")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Brand.accentText)
-            Text("Works anywhere a person or scanner reads your card's printed barcode or checks your ID visually — dining, library, events, printing.")
-                .font(.caption)
-                .foregroundStyle(Brand.neutralText)
-            Text("Contactless door/access taps can't be cloned into Wallet by any app: that hardware credential is issued cryptographically by your school through Apple's official student ID program (Transact, CBORD, etc.). This pass carries your barcode and ID instead — the most any app can legitimately do.")
-                .font(.caption)
-                .foregroundStyle(Brand.neutralText)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Brand.container.opacity(0.6))
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-    }
-
-    private var privacyFooter: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("Private by design", systemImage: "lock.shield")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Brand.accentText)
-            Text("Everything stays on this iPhone. CampusPass has no servers, no accounts, and makes zero network requests — your card details, photo and signing certificate live only in the app's sandbox and the keychain.")
-                .font(.caption)
-                .foregroundStyle(Brand.neutralText)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Brand.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Brand.hairline))
     }
 
     @ViewBuilder
@@ -392,20 +318,10 @@ struct ContentView: View {
                 Text("PassKit rejected this pass. Passes must be signed by an Apple-issued Pass Type ID certificate whose chain leads to Apple's WWDR — a test certificate won't be accepted.")
                     .font(.footnote)
                     .multilineTextAlignment(.center)
-                    .foregroundStyle(Brand.neutralText)
+                    .foregroundStyle(.secondary)
             }
             .padding(24)
         }
-    }
-
-    private func statusBanner(_ text: String, icon: String, color: Color) -> some View {
-        Label(text, systemImage: icon)
-            .font(.footnote)
-            .foregroundStyle(color)
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Brand.surface)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }
 

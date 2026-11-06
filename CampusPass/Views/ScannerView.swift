@@ -151,9 +151,10 @@ struct ScannerScreen: View {
                         } label: {
                             Label("Load sample card", systemImage: "wand.and.stars")
                                 .font(.subheadline.weight(.medium))
-                                .frame(maxWidth: .infinity, minHeight: 48)
+                                .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
+                        .controlSize(.large)
                     }
                     .padding(20)
                 }
@@ -191,13 +192,10 @@ struct ScannerScreen: View {
         } label: {
             Label("Enter details manually", systemImage: "square.and.pencil")
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Brand.actionLabel)
-                .frame(maxWidth: .infinity, minHeight: 49)
-                .padding(.horizontal, 16)
-                .background(Brand.actionBackground)
-                .clipShape(Capsule())
+                .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
         .accessibilityHint("Closes the scanner and opens the card details form")
     }
 
