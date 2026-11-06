@@ -49,6 +49,22 @@ enum DER {
     static func seq(_ parts: [UInt8]...) -> [UInt8] { tlv(tag: 0x30, parts.flatMap { $0 }) }
     static func set(_ parts: [UInt8]...) -> [UInt8] { tlv(tag: 0x31, parts.flatMap { $0 }) }
     static func octetString(_ bytes: [UInt8]) -> [UInt8] { tlv(tag: 0x04, bytes) }
+
+    /// X.690 §47: UTCTime (tag 0x17) before 2050, GeneralizedTime (0x18)
+    /// after — the time encoding the CMS signingTime attribute expects.
+    static func time(_ date: Date) -> [UInt8] {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC") ?? .current
+        let c = cal.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+        func two(_ n: Int) -> String { String(format: "%02d", n) }
+        let rest = two(c.month ?? 1) + two(c.day ?? 1) + two(c.hour ?? 0)
+            + two(c.minute ?? 0) + two(c.second ?? 0) + "Z"
+        let year = c.year ?? 1970
+        if year < 2050 {
+            return tlv(tag: 0x17, Array((two(year % 100) + rest).utf8))
+        }
+        return tlv(tag: 0x18, Array((String(year) + rest).utf8))
+    }
 }
 
 enum DERParser {

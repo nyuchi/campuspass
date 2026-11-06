@@ -58,13 +58,16 @@ final class CoreSigningTests: XCTestCase {
 
     // MARK: Manifest
 
-    func testManifestMatchesCryptoKitSHA256() throws {
+    func testManifestEncodings() throws {
         let files = ["pass.json": Data("hello".utf8)]
-        let manifest = try JSONSerialization.jsonObject(with: CMSSigner.manifest(for: files)) as? [String: String]
-        let digest = manifest?["pass.json"]
-        // SHA256("hello") = 2cf24dba...b9824, base64 LPJNul+...
-        let expected = "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="
-        XCTAssertEqual(digest, expected)
+        // SHA1("hello") = aaf4c61d…9434d (hex) / qvTGHdzF…Q00= (base64).
+        let classic = try JSONSerialization.jsonObject(
+            with: CMSSigner.manifest(for: files, encoding: .base64SHA1)) as? [String: String]
+        XCTAssertEqual(classic?["pass.json"], "qvTGHdzF6KLavt4PO0gs2a6pQ00=")
+
+        let hexForm = try JSONSerialization.jsonObject(
+            with: CMSSigner.manifest(for: files, encoding: .hexSHA1)) as? [String: String]
+        XCTAssertEqual(hexForm?["pass.json"], "aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d")
     }
 
     // MARK: pass.json
@@ -164,13 +167,33 @@ final class CoreSigningTests: XCTestCase {
                                        &err)
         XCTAssertTrue(ok, "signature must verify against the signer's public key: \(err.map { "\($0.takeUnretainedValue())" } ?? "")")
 
-        // And the messageDigest attribute must equal SHA256(manifest):
-        // attribute = SEQ(OID, SET(OCTET STRING digest)).
-        let digestAttr = try XCTUnwrap(attrs.children.last)
-        let digestSet = try XCTUnwrap(digestAttr.children.last)
+        // And the messageDigest attribute must equal SHA256(manifest), and a
+        // signingTime must be present (PassKit rejects passes without it):
+        // attribute = SEQ(OID, SET(value)).
+        func attrValue(oidFirstByte: UInt8, second: UInt8, rest: [UInt8]) -> DERParser.Node? {
+            attrs.children.first { node in
+                guard let seq = node.children.first, seq.tag == 0x06,
+                      seq.content.count >= 2 + rest.count,
+                      seq.content.prefix(2) == [oidFirstByte, second],
+                      Array(seq.content.dropFirst(2).prefix(rest.count)) == rest else { return false }
+                return true
+            }?.children.last
+        }
+        // 1.2.840.113549.1.9.4 → 2A 86 48 86 F7 0D 01 09 04
+        let digestSet = try XCTUnwrap(
+            attrValue(oidFirstByte: 0x2A, second: 0x86, rest: [0x48, 0x86, 0xF7, 0x0D, 0x01, 0x09, 0x04]),
+            "messageDigest attribute must be present in signedAttrs")
         let digestValue = try XCTUnwrap(digestSet.children.first)
         XCTAssertEqual(digestValue.tag, 0x04)
         XCTAssertEqual(digestValue.content, Array(Digest.sha256(manifest)))
+
+        // 1.2.840.113549.1.9.5 → 2A 86 48 86 F7 0D 01 09 05
+        let timeSet = try XCTUnwrap(
+            attrValue(oidFirstByte: 0x2A, second: 0x86, rest: [0x48, 0x86, 0xF7, 0x0D, 0x01, 0x09, 0x05]),
+            "signingTime attribute must be present in signedAttrs")
+        let timeValue = try XCTUnwrap(timeSet.children.first)
+        XCTAssertTrue(timeValue.tag == 0x17 || timeValue.tag == 0x18,
+                      "signingTime must be UTCTime or GeneralizedTime, got tag \(timeValue.tag)")
     }
 }
 

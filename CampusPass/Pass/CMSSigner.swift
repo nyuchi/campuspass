@@ -33,10 +33,28 @@ enum CMSSigner {
 
     // MARK: Manifest
 
-    static func manifest(for files: [String: Data]) -> Data {
+    /// Wallet manifests have historically been base64 SHA-1 per the original
+    /// Passbook spec, but the iOS 26 PassKit build in the wild compares the
+    /// listed value against a *hex* SHA-1 string and rejects both base64
+    /// forms. Older runtimes still expect the classic base64 form, so the
+    /// assembler asks the local PassKit which one it accepts (see
+    /// PassAssembler.buildSignedPkpass).
+    enum ManifestEncoding {
+        case base64SHA1
+        case hexSHA1
+
+        func encode(_ digest: Insecure.SHA1.Digest) -> String {
+            switch self {
+            case .base64SHA1: return Data(digest).base64EncodedString()
+            case .hexSHA1: return digest.map { String(format: "%02x", $0) }.joined()
+            }
+        }
+    }
+
+    static func manifest(for files: [String: Data], encoding: ManifestEncoding = .base64SHA1) -> Data {
         var dict: [String: String] = [:]
         for (name, data) in files where name != "manifest.json" && name != "signature" {
-            dict[name] = Data(SHA256.hash(data: data)).base64EncodedString()
+            dict[name] = encoding.encode(Insecure.SHA1.hash(data: data))
         }
         return try! JSONSerialization.data(withJSONObject: dict)
     }
@@ -59,7 +77,9 @@ enum CMSSigner {
 
         let chainDER = [signerCertDER] + chain.map { Array(SecCertificateCopyData($0) as Data) }
 
-        // signedAttrs: contentType + messageDigest, both required by Wallet.
+        // signedAttrs: contentType + messageDigest + signingTime. PassKit
+        // rejects signatures without a signing date ("Signature must contain
+        // a signing date"), even though OpenSSL accepts the CMS either way.
         let contentTypeAttr = DER.seq(
             DER.oid([1, 2, 840, 113549, 1, 9, 3]),
             DER.set(DER.oid([1, 2, 840, 113549, 1, 7, 1]))
@@ -69,7 +89,11 @@ enum CMSSigner {
             DER.oid([1, 2, 840, 113549, 1, 9, 4]),
             DER.set(DER.octetString(digest))
         )
-        let attrsContent = contentTypeAttr + messageDigestAttr
+        let signingTimeAttr = DER.seq(
+            DER.oid([1, 2, 840, 113549, 1, 9, 5]),
+            DER.set(DER.time(Date()))
+        )
+        let attrsContent = contentTypeAttr + messageDigestAttr + signingTimeAttr
 
         // RFC 5652 §5.4: signature input uses the attributes encoded with the
         // universal SET OF tag (0x31) instead of the implicit [0] context tag.

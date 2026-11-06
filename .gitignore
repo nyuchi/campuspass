@@ -18,3 +18,8 @@ SigningTest/key.pem
 SigningTest/cert.pem
 SigningTest/cert.der
 SigningTest/test-identity.p12
+
+# Pass Type ID certificate private key + CSR (never commit)
+pass-cert/campuspass.key
+pass-cert/campuspass.cer
+pass-cert/campuspass.p12

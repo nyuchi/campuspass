@@ -14,8 +14,9 @@ enum PassSigner {
         }
     }
 
-    static func build(files: [String: Data], identity: SecIdentity, chain: [SecCertificate]) throws -> Data {
-        let manifest = CMSSigner.manifest(for: files)
+    static func build(files: [String: Data], identity: SecIdentity, chain: [SecCertificate],
+                      encoding: CMSSigner.ManifestEncoding = .base64SHA1) throws -> Data {
+        let manifest = CMSSigner.manifest(for: files, encoding: encoding)
         var allFiles = files
         allFiles["manifest.json"] = manifest
         do {

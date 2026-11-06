@@ -141,6 +141,27 @@ struct ContentView: View {
             default: model.selectedTab = 0
             }
         }
+        #if DEBUG
+        // Test scaffolding: verify the real signing flow in the Simulator.
+        // -importP12 [password] imports the .p12 pushed into Documents via
+        // `simctl push`; -openAddPass signs + opens the Wallet preview.
+        if let i = args.firstIndex(of: "-importP12") {
+            let password = i + 1 < args.count && !args[i + 1].hasPrefix("-") ? args[i + 1] : ""
+            let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            if let p12 = try? FileManager.default.contentsOfDirectory(
+                at: docs, includingPropertiesForKeys: nil)
+                .first(where: { $0.pathExtension == "p12" }),
+               let data = try? Data(contentsOf: p12) {
+                model.certs.importPKCS12(data: data, password: password)
+                model.statusMessage = model.certs.isReady
+                    ? "Signing identity imported (test hook)."
+                    : "Import failed (test hook)."
+            }
+        }
+        if args.contains("-openAddPass") {
+            model.addToWallet()
+        }
+        #endif
     }
 
     // MARK: Sections

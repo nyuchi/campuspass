@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import PassKit
 
 /// Glue: StudentCard + CertificateStore -> signed .pkpass Data.
 @MainActor
@@ -86,7 +87,16 @@ enum PassAssembler {
         )
 
         do {
-            return try PassSigner.build(files: files, identity: identity, chain: certs.wwdrCerts())
+            // Manifest formats: classic base64 SHA-1 first, then the hex
+            // SHA-1 form iOS 26's PassKit demands. Whichever the local
+            // PassKit accepts wins; if neither validates (older OS quirk),
+            // fall back to the documented classic form.
+            let chain = certs.wwdrCerts()
+            let classic = try PassSigner.build(files: files, identity: identity, chain: chain)
+            if (try? PKPass(data: classic)) != nil { return classic }
+            let hex = try PassSigner.build(files: files, identity: identity, chain: chain, encoding: .hexSHA1)
+            if (try? PKPass(data: hex)) != nil { return hex }
+            return classic
         } catch let e as PassSigner.BuildError {
             throw AssembleError.signing("\(e)")
         } catch {
