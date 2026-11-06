@@ -34,38 +34,20 @@ if [[ -z "$TEAM_ID" ]]; then
 fi
 echo "==> Team: $TEAM_ID"
 
-echo "==> 2/5 Archive (device, automatic signing, NFC entitlement)"
+# The proven path (2026-11-06): automatic-signing archives demand a development
+# profile, which needs registered team devices. Teams without devices instead:
+# archive UNSIGNED, then let -exportArchive sign with the Apple Distribution
+# cert (teamID in ExportOptions-Upload.plist) and upload in one step — App
+# Store profiles need no devices.
+echo "==> 2/5 Archive (device, unsigned; signing happens at export)"
 rm -rf build/CampusPass.xcarchive build/ipa
-ARCHIVE_ARGS=( -project CampusPass.xcodeproj -scheme CampusPass
-  -destination "$DEVICE_DEST" -archivePath build/CampusPass.xcarchive
-  DEVELOPMENT_TEAM="$TEAM_ID" -allowProvisioningUpdates
-  CODE_SIGN_ENTITLEMENTS="$PWD/CampusPass-NFC.entitlements" )
-if ! xcodebuild "${ARCHIVE_ARGS[@]}" archive 2>&1 | tail -20; then
-  echo ""
-  echo "  NFC entitlement provisioning failed — retrying without NFC (the NFC screen"
-  echo "  degrades gracefully; add the capability in the developer portal later)."
-  xcodebuild -project CampusPass.xcodeproj -scheme CampusPass \
-    -destination "$DEVICE_DEST" -archivePath build/CampusPass.xcarchive \
-    DEVELOPMENT_TEAM="$TEAM_ID" -allowProvisioningUpdates archive 2>&1 | tail -20
-fi
+xcodebuild archive -project CampusPass.xcodeproj -scheme CampusPass \
+  -destination "$DEVICE_DEST" -archivePath build/CampusPass.xcarchive \
+  DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGNING_ALLOWED=NO 2>&1 | grep -aE "ARCHIVE (SUCCEEDED|FAILED)|error:"
 
-echo "==> 3/5 Export App Store Connect IPA"
+echo "==> 3/5 + 4/5 Sign with Apple Distribution and upload to App Store Connect"
 xcodebuild -exportArchive -archivePath build/CampusPass.xcarchive \
-  -exportOptionsPlist ExportOptions.plist -exportPath build/ipa \
-  -allowProvisioningUpdates 2>&1 | tail -5
-IPA=$(ls build/ipa/*.ipa 2>/dev/null | head -1)
-[[ -n "$IPA" ]] || { echo "✗ Export produced no IPA"; exit 3; }
-echo "    IPA: $IPA ($(du -h "$IPA" | cut -f1))"
+  -exportOptionsPlist ExportOptions-Upload.plist \
+  -allowProvisioningUpdates DEVELOPMENT_TEAM="$TEAM_ID" 2>&1 | tail -6
 
-echo "==> 4/5 Upload"
-if [[ -n "${APPLE_ID:-}" && -n "${APP_PASSWORD:-}" ]]; then
-  xcrun altool --upload-app --type ios --file "$IPA" \
-    -u "$APPLE_ID" -p "$APP_PASSWORD"
-  echo "==> 5/5 Done — watch App Store Connect → TestFlight for processing."
-else
-  echo "    No APPLE_ID/APP_PASSWORD set — upload via Transporter:"
-  echo "      open -a Transporter '$PWD/$IPA'"
-  echo "    (or create an app-specific password at appleid.apple.com and re-run with"
-  echo "     APPLE_ID=... APP_PASSWORD=... to upload from here)"
-  echo "==> 5/5 In App Store Connect: TestFlight → add yourself as an internal tester."
-fi
+echo "==> 5/5 Done — Apple emails when processing finishes; then App Store Connect → TestFlight."
