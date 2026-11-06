@@ -1,0 +1,96 @@
+import Foundation
+import UIKit
+
+/// Glue: StudentCard + CertificateStore -> signed .pkpass Data.
+@MainActor
+enum PassAssembler {
+
+    enum AssembleError: LocalizedError {
+        case notConfigured(String)
+        case signing(String)
+
+        var errorDescription: String? {
+            switch self {
+            case .notConfigured(let why):
+                return "Signing not ready — \(why)"
+            case .signing(let why):
+                return "Pass signing failed — \(why)"
+            }
+        }
+    }
+
+    /// N4 safety rail: everything that goes into pass.json is trimmed,
+    /// stripped of line breaks and length-capped so the built pass is always
+    /// well-formed regardless of what was typed or scanned.
+    private static func sanitized(_ raw: String, cap: Int) -> String {
+        var value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        value = value.replacingOccurrences(of: "\n", with: " ")
+            .replacingOccurrences(of: "\r", with: " ")
+        return String(value.prefix(cap))
+    }
+
+    static func buildSignedPkpass(card: StudentCard, certs: CertificateStore) throws -> Data {
+        guard certs.identityImported, let (identity, _) = certs.loadIdentity() else {
+            throw AssembleError.notConfigured("import your Pass Type ID certificate (.p12) in Signing & Setup first.")
+        }
+        guard !certs.config.teamIdentifier.isEmpty, !certs.config.passTypeIdentifier.isEmpty else {
+            throw AssembleError.notConfigured("Team ID and Pass Type Identifier must be set in Signing & Setup.")
+        }
+
+        let name = sanitized(card.fullName, cap: 120)
+        let school = sanitized(card.schoolName, cap: 120)
+        let studentID = sanitized(card.studentID, cap: 40)
+        let validThrough = sanitized(card.validThrough, cap: 40)
+        let barcodeMessage = sanitized(card.barcodeMessage, cap: 500)
+
+        var backFields: [PassSpec.Field] = [
+            .init("issued", "ISSUED VIA", "CampusPass by Nyuchi Tools"),
+            .init("app", "ABOUT", "This pass carries the same barcode as the physical card. Readers that optically scan the card's barcode will accept it."),
+        ]
+        if !card.nfcUID.isEmpty {
+            backFields.append(.init("nfc", "CARD CHIP ID", "\(sanitized(card.nfcUID, cap: 64))\(card.nfcTech.isEmpty ? "" : " (\(sanitized(card.nfcTech, cap: 64)))")"))
+        }
+
+        let theme = card.theme
+        let spec = PassSpec(
+            teamIdentifier: certs.config.teamIdentifier,
+            passTypeIdentifier: certs.config.passTypeIdentifier,
+            organizationName: school,
+            description: "\(school) Student ID",
+            serialNumber: sanitized(card.serialNumber, cap: 64),
+            logoText: school,
+            backgroundColor: theme.passBackground,
+            foregroundColor: theme.passForeground,
+            labelColor: theme.passLabel,
+            headerFields: [.init("studentid", "STUDENT ID", studentID)],
+            primaryFields: [.init("name", "NAME", name.uppercased())],
+            secondaryFields: [.init("school", "SCHOOL", school)],
+            auxiliaryFields: [
+                .init("valid", "VALID", validThrough.isEmpty ? "—" : "Through \(validThrough)"),
+                .init("status", "STATUS", "Active"),
+            ],
+            backFields: backFields,
+            barcode: barcodeMessage.isEmpty
+                ? nil
+                : .init(message: barcodeMessage, format: card.barcodeKind.passFormat, altText: studentID)
+        )
+
+        var files: [String: Data] = [:]
+        files["pass.json"] = PassJSONBuilder.passJSON(spec: spec)
+        files["icon.png"] = PassImages.iconPNG(theme: theme)
+        files["logo.png"] = PassImages.logoPNG(schoolName: school, theme: theme)
+        files["thumbnail.png"] = PassImages.thumbnailPNG(
+            photo: card.photoData.flatMap(UIImage.init(data:)),
+            initials: card.initials,
+            theme: theme
+        )
+
+        do {
+            return try PassSigner.build(files: files, identity: identity, chain: certs.wwdrCerts())
+        } catch let e as PassSigner.BuildError {
+            throw AssembleError.signing("\(e)")
+        } catch {
+            throw AssembleError.signing(error.localizedDescription)
+        }
+    }
+}

@@ -1,0 +1,140 @@
+import Foundation
+import Security
+import CryptoKit
+
+/// Builds the CMS (PKCS#7) detached signature over manifest.json that every
+/// signed .pkpass must contain, using a Pass Type ID identity from the keychain.
+enum CMSSigner {
+
+    enum SignError: Error, LocalizedError, CustomStringConvertible {
+        case missingCertificate
+        case missingPrivateKey
+        case certificateParseFailed
+        case keyTypeUnsupported(String)
+        case signingFailed(String)
+
+        var description: String {
+            switch self {
+            case .missingCertificate:
+                return "Could not read the certificate from the imported identity."
+            case .missingPrivateKey:
+                return "The imported identity has no private key. Export the .p12 with the private key included."
+            case .certificateParseFailed:
+                return "Could not parse the signing certificate."
+            case .keyTypeUnsupported(let t):
+                return "Unsupported key type in identity: \(t). Apple issues RSA or EC pass certificates."
+            case .signingFailed(let m):
+                return "Signing failed: \(m)"
+            }
+        }
+
+        var errorDescription: String? { description }
+    }
+
+    // MARK: Manifest
+
+    static func manifest(for files: [String: Data]) -> Data {
+        var dict: [String: String] = [:]
+        for (name, data) in files where name != "manifest.json" && name != "signature" {
+            dict[name] = Data(SHA256.hash(data: data)).base64EncodedString()
+        }
+        return try! JSONSerialization.data(withJSONObject: dict)
+    }
+
+    // MARK: CMS signature
+
+    static func sign(manifest: Data, identity: SecIdentity, chain: [SecCertificate]) throws -> Data {
+        var certOpt: SecCertificate?
+        SecIdentityCopyCertificate(identity, &certOpt)
+        guard let cert = certOpt else { throw SignError.missingCertificate }
+
+        var keyOpt: SecKey?
+        SecIdentityCopyPrivateKey(identity, &keyOpt)
+        guard let key = keyOpt else { throw SignError.missingPrivateKey }
+
+        let signerCertDER = Array(SecCertificateCopyData(cert) as Data)
+        guard let certInfo = CertificateParsing.parse(signerCertDER) else {
+            throw SignError.certificateParseFailed
+        }
+
+        let chainDER = [signerCertDER] + chain.map { Array(SecCertificateCopyData($0) as Data) }
+
+        // signedAttrs: contentType + messageDigest, both required by Wallet.
+        let contentTypeAttr = DER.seq(
+            DER.oid([1, 2, 840, 113549, 1, 9, 3]),
+            DER.set(DER.oid([1, 2, 840, 113549, 1, 7, 1]))
+        )
+        let digest = Array(SHA256.hash(data: manifest))
+        let messageDigestAttr = DER.seq(
+            DER.oid([1, 2, 840, 113549, 1, 9, 4]),
+            DER.set(DER.octetString(digest))
+        )
+        let attrsContent = contentTypeAttr + messageDigestAttr
+
+        // RFC 5652 §5.4: signature input uses the attributes encoded with the
+        // universal SET OF tag (0x31) instead of the implicit [0] context tag.
+        let signingInput = DER.tlv(tag: 0x31, attrsContent)
+
+        let keyAttrs = SecKeyCopyAttributes(key) as? [String: Any]
+        let keyType = keyAttrs?[kSecAttrKeyType as String] as? String ?? ""
+
+        var signature: [UInt8]
+        var sigAlgOID: [UInt8]
+        if keyType == (kSecAttrKeyTypeRSA as String) {
+            sigAlgOID = DER.oid([1, 2, 840, 113549, 1, 1, 11]) // sha256WithRSAEncryption
+            var err: Unmanaged<CFError>?
+            guard let sig = SecKeyCreateSignature(
+                key,
+                .rsaSignatureMessagePKCS1v15SHA256,
+                Data(signingInput) as CFData,
+                &err
+            ) else {
+                let cfErr = err?.takeUnretainedValue()
+                let message = cfErr.map { "\($0)" } ?? "SecKeyCreateSignature returned nil"
+                throw SignError.signingFailed(message)
+            }
+            signature = Array(sig as Data)
+        } else if keyType == (kSecAttrKeyTypeECSECPrimeRandom as String) {
+            sigAlgOID = DER.oid([1, 2, 840, 10045, 4, 3, 2]) // ecdsa-with-SHA256
+            var err: Unmanaged<CFError>?
+            guard let sig = SecKeyCreateSignature(
+                key,
+                .ecdsaSignatureMessageX962SHA256,
+                Data(signingInput) as CFData,
+                &err
+            ) else {
+                let cfErr = err?.takeUnretainedValue()
+                let message = cfErr.map { "\($0)" } ?? "SecKeyCreateSignature returned nil"
+                throw SignError.signingFailed(message)
+            }
+            signature = Array(sig as Data)
+        } else {
+            throw SignError.keyTypeUnsupported(keyType)
+        }
+
+        let digestAlg = DER.seq(DER.oid([2, 16, 840, 1, 101, 3, 4, 2, 1]), DER.nullValue)
+
+        let signerInfo = DER.seq(
+            DER.integer(1),
+            DER.seq(certInfo.issuerTLV, DER.integerRaw(certInfo.serialNumberContent)),
+            digestAlg,
+            DER.tlv(tag: 0xA0, attrsContent), // signedAttrs, [0] IMPLICIT in SignerInfo
+            DER.seq(sigAlgOID, DER.nullValue),
+            DER.octetString(signature)
+        )
+
+        let signedData = DER.seq(
+            DER.integer(1),
+            DER.set(digestAlg),
+            DER.seq(DER.oid([1, 2, 840, 113549, 1, 7, 1])), // detached id-data contentInfo
+            DER.tlv(tag: 0xA0, chainDER.flatMap { $0 }),    // [0] certificates
+            DER.set(signerInfo)
+        )
+
+        let contentInfo = DER.seq(
+            DER.oid([1, 2, 840, 113549, 1, 7, 2]),          // signedData
+            DER.tlv(tag: 0xA0, signedData)                  // [0] EXPLICIT
+        )
+        return Data(contentInfo)
+    }
+}
