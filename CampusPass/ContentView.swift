@@ -279,7 +279,8 @@ struct ContentView: View {
                         photoThumb("Back", back)
                     }
                 }
-                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                .padding(.vertical, 4)
+                .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
             }
         }
     }
@@ -288,15 +289,21 @@ struct ContentView: View {
         Button {
             zoomPhoto = ZoomPhoto(data: data)
         } label: {
-            VStack(spacing: 6) {
-                if let image = UIImage(data: data) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(height: 96)
-                        .frame(maxWidth: .infinity)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
+            VStack(spacing: 8) {
+                // Fixed-size clipped container: scaledToFill alone overflows
+                // and inflates the row.
+                ZStack {
+                    if let image = UIImage(data: data) {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFill()
+                    }
                 }
+                .frame(maxWidth: .infinity)
+                .frame(height: 96)
+                .clipped()
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.quaternary))
                 Text(label)
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(.secondary)

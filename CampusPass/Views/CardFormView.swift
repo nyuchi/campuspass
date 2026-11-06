@@ -63,7 +63,8 @@ struct CardFormView: View {
                         model.card.cardBackPhoto = nil
                     }
                 }
-                .padding(.vertical, 2)
+                .padding(.vertical, 4)
+                .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
             } header: {
                 Text("Card photos")
             } footer: {
@@ -170,39 +171,47 @@ struct CardFormView: View {
         .accessibilityLabel("\(theme.displayName) theme\(selected ? ", selected" : "")")
     }
 
-    /// A card-photo pick/replace slot with a remove control.
+    /// A card-photo pick/replace slot with a remove control. The image lives
+    /// in a fixed-size clipped container — scaledToFill alone overflows its
+    /// frame and inflates the surrounding row.
     private func cardPhotoSlot(label: String, data: Data?, item: Binding<PhotosPickerItem?>, onRemove: @escaping () -> Void) -> some View {
         PhotosPicker(selection: item, matching: .images) {
-            VStack(spacing: 6) {
+            VStack(spacing: 8) {
                 ZStack(alignment: .bottomTrailing) {
-                    if let data, let image = UIImage(data: data) {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(height: 100)
-                            .frame(maxWidth: .infinity)
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                    } else {
-                        RoundedRectangle(cornerRadius: 10)
-                            .fill(.quaternary.opacity(0.5))
-                            .frame(height: 100)
-                            .overlay(
-                                VStack(spacing: 6) {
-                                    Image(systemName: "creditcard")
-                                        .font(.title3)
-                                    Text("Add \(label.lowercased())")
-                                        .font(.caption2)
-                                }
-                                .foregroundStyle(.secondary)
-                            )
-                            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.quaternary, style: StrokeStyle(lineWidth: 1, dash: [5])))
+                    ZStack {
+                        if let data, let image = UIImage(data: data) {
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFill()
+                        } else {
+                            Rectangle()
+                                .fill(.quaternary.opacity(0.5))
+                                .overlay(
+                                    VStack(spacing: 6) {
+                                        Image(systemName: "creditcard")
+                                            .font(.title3)
+                                        Text("Add \(label.lowercased())")
+                                            .font(.caption2)
+                                    }
+                                    .foregroundStyle(.secondary)
+                                )
+                        }
                     }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 100)
+                    .clipped()
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10)
+                        .strokeBorder(.quaternary, style: StrokeStyle(lineWidth: 1, dash: data == nil ? [5] : [])))
+
                     if data != nil {
                         Button(role: .destructive, action: onRemove) {
                             Image(systemName: "xmark.circle.fill")
                                 .font(.title3)
                                 .symbolRenderingMode(.hierarchical)
                                 .foregroundStyle(.white, .black.opacity(0.65))
+                                .padding(6)
+                                .background(.ultraThinMaterial, in: Circle())
                         }
                         .offset(x: 6, y: 6)
                     }
