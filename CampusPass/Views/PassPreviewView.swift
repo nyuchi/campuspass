@@ -46,6 +46,9 @@ struct PassPreviewView: View {
 
             HStack(spacing: 24) {
                 caption("VALID", card.validThrough.isEmpty ? "—" : "Through \(card.validThrough)")
+                if !card.prepaidBalance.isEmpty {
+                    caption("PREPAID", card.prepaidBalance)
+                }
                 Spacer()
                 Text("ACTIVE")
                     .font(.footnote.weight(.bold))
@@ -54,6 +57,17 @@ struct PassPreviewView: View {
                     .background(theme.container)
                     .foregroundStyle(theme.onContainer)
                     .clipShape(Capsule())
+            }
+
+            // The physical card's front photo becomes the Wallet strip image.
+            if let front = card.cardFrontPhoto, let image = UIImage(data: front) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(height: 92)
+                    .frame(maxWidth: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(theme.label.opacity(0.3)))
             }
 
             // Barcode representation

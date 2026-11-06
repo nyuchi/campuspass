@@ -10,6 +10,34 @@ enum PassImages {
         return UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format)
     }
 
+    /// Downsizes a camera photo so the pass bundle stays small, then
+    /// center-crops to the requested aspect (width / height). Wallet store
+    /// card strips are 375×123 pt; @3x ≈ 1125×369.
+    static func downscaled(_ data: Data, maxDimension: CGFloat, aspect ratio: CGFloat? = nil) -> Data? {
+        guard let image = UIImage(data: data) else { return nil }
+        let size = image.size
+        let longest = max(size.width, size.height)
+        let scale = min(1, maxDimension / longest)
+        let target = CGSize(width: floor(size.width * scale), height: floor(size.height * scale))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let resized = UIGraphicsImageRenderer(size: target, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: target))
+        }
+        guard let ratio else {
+            return resized.jpegData(compressionQuality: 0.85)
+        }
+        let cropH = target.width / ratio
+        let cropRect = CGRect(x: 0,
+                              y: max(0, (target.height - cropH) / 2),
+                              width: target.width,
+                              height: min(target.height, cropH))
+        let cropped = resized.cgImage.map {
+            UIImage(cgImage: $0.cropping(to: cropRect) ?? $0)
+        } ?? resized
+        return cropped.jpegData(compressionQuality: 0.85)
+    }
+
     static func iconPNG(theme: PassTheme) -> Data {
         let bg = UIColor(hex: theme.accentHex)
         // Gold mark on deep accent fills; brown mark where the accent is light sand.

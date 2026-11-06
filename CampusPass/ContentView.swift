@@ -4,6 +4,12 @@ import PassKit
 struct ContentView: View {
     @StateObject private var model = AppModel()
     @Environment(\.colorScheme) private var colorScheme
+    @State private var zoomPhoto: ZoomPhoto?
+
+    struct ZoomPhoto: Identifiable {
+        let id = UUID()
+        let data: Data
+    }
 
     var body: some View {
         TabView(selection: $model.selectedTab) {
@@ -50,6 +56,17 @@ struct ContentView: View {
                             .padding(.bottom, 2)
                         if model.card.isComplete {
                             PassPreviewView(card: model.card, theme: model.card.theme)
+                            cardPhotosRow
+                            if !model.card.prepaidBalance.isEmpty {
+                                Label("Prepaid balance: \(model.card.prepaidBalance) — also works as a prepaid card",
+                                      systemImage: "banknote")
+                                    .font(.footnote)
+                                    .foregroundStyle(Brand.neutralText)
+                                    .padding(14)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .background(Brand.surface)
+                                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                            }
                             if model.certs.isReady {
                                 Button {
                                     model.addToWallet()
@@ -99,6 +116,9 @@ struct ContentView: View {
         }
         .sheet(item: $model.activeSheet) { sheet in
             sheetView(sheet)
+        }
+        .fullScreenCover(item: $zoomPhoto) { photo in
+            ZoomablePhoto(data: photo.data)
         }
         .alert("Can't add to Wallet",
                isPresented: Binding(get: { model.errorMessage != nil },
@@ -251,8 +271,54 @@ struct ContentView: View {
         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Brand.hairline))
     }
 
-    private var setupPrompt: some View {
+    /// Front/back photos of the physical card, tappable to zoom.
+    @ViewBuilder
+    private var cardPhotosRow: some View {
+        if model.card.cardFrontPhoto != nil || model.card.cardBackPhoto != nil {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Physical card")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Brand.neutralText)
+                HStack(spacing: 10) {
+                    if let front = model.card.cardFrontPhoto {
+                        photoThumb("Front", front)
+                    }
+                    if let back = model.card.cardBackPhoto {
+                        photoThumb("Back", back)
+                    }
+                }
+            }
+            .padding(16)
+            .background(Brand.surface)
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Brand.hairline))
+        }
+    }
+
+    private func photoThumb(_ label: String, _ data: Data) -> some View {
         Button {
+            zoomPhoto = ZoomPhoto(data: data)
+        } label: {
+            VStack(spacing: 4) {
+                if let image = UIImage(data: data) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(height: 92)
+                        .frame(maxWidth: .infinity)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Brand.hairline))
+                }
+                Text(label)
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(Brand.neutralText)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(label) of the physical card, tap to zoom")
+    }
+
+    private var setupPrompt: some View {        Button {
             model.activeSheet = .settings
         } label: {
             VStack(spacing: 6) {
@@ -340,5 +406,44 @@ struct ContentView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Brand.surface)
             .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+}
+
+/// Fullscreen, pinch-to-zoom card photo with a tap-to-dismiss background.
+struct ZoomablePhoto: View {
+    let data: Data
+    @Environment(\.dismiss) private var dismiss
+    @State private var scale: CGFloat = 1
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea().onTapGesture { dismiss() }
+            if let image = UIImage(data: data) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .scaleEffect(scale)
+                    .gesture(
+                        MagnificationGesture()
+                            .onChanged { scale = max(1, min($0, 5)) }
+                            .onEnded { _ in withAnimation { scale = max(1, min(scale, 5)) } }
+                    )
+                    .onTapGesture { if scale == 1 { dismiss() } }
+            }
+            VStack {
+                HStack {
+                    Spacer()
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.title)
+                            .foregroundStyle(.white.opacity(0.85))
+                    }
+                    .padding(20)
+                }
+                Spacer()
+            }
+        }
     }
 }

@@ -24,7 +24,13 @@ final class RealCertificatePassKitTests: XCTestCase {
         store.importPKCS12(data: p12, password: password)
         XCTAssertTrue(store.isReady, "identity must import and parse (passTypeIdentifier + team)")
 
-        let pkpass = try PassAssembler.buildSignedPkpass(card: StudentCard.sample(), certs: store)
+        var card = StudentCard.sample()
+        // Exercise the card-photo path: front becomes strip.jpg, back rides in
+        // the signed bundle — PassKit must accept the pass with both present.
+        card.cardFrontPhoto = PassImages.logoPNG(schoolName: "Springfield University", theme: .savanna)
+        card.cardBackPhoto = PassImages.iconPNG(theme: .savanna)
+
+        let pkpass = try PassAssembler.buildSignedPkpass(card: card, certs: store)
 
         do {
             let pass = try PKPass(data: pkpass)

@@ -4,6 +4,8 @@ import PhotosUI
 struct CardFormView: View {
     @ObservedObject var model: AppModel
     @State private var photoItem: PhotosPickerItem?
+    @State private var frontItem: PhotosPickerItem?
+    @State private var backItem: PhotosPickerItem?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -11,6 +13,7 @@ struct CardFormView: View {
             field("School", text: $model.card.schoolName, prompt: "Springfield University")
             field("Student ID number", text: $model.card.studentID, prompt: "88123456")
             field("Valid through", text: $model.card.validThrough, prompt: "05/2027")
+            field("Prepaid balance", text: $model.card.prepaidBalance, prompt: "USD 42.50 (if your card is also prepaid)")
 
             VStack(alignment: .leading, spacing: 6) {
                 Text("Barcode")
@@ -87,6 +90,8 @@ struct CardFormView: View {
                     .font(.footnote)
                     .foregroundStyle(Brand.neutralText)
             }
+
+            cardPhotosSection
         }
         .padding(16)
         .background(Brand.surface)
@@ -99,6 +104,90 @@ struct CardFormView: View {
                     model.card.photoData = data
                 }
             }
+        }
+        .onChange(of: frontItem) { _, newItem in
+            guard let newItem else { return }
+            Task { @MainActor in
+                if let data = try? await newItem.loadTransferable(type: Data.self),
+                   let small = PassImages.downscaled(data, maxDimension: 1600) {
+                    model.card.cardFrontPhoto = small
+                }
+            }
+        }
+        .onChange(of: backItem) { _, newItem in
+            guard let newItem else { return }
+            Task { @MainActor in
+                if let data = try? await newItem.loadTransferable(type: Data.self),
+                   let small = PassImages.downscaled(data, maxDimension: 1600) {
+                    model.card.cardBackPhoto = small
+                }
+            }
+        }
+    }
+
+    /// Photos of the physical card — the front becomes the image strip on
+    /// the Wallet pass, the back is embedded in the signed pass file.
+    private var cardPhotosSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Card photos")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Brand.neutralText)
+            HStack(spacing: 10) {
+                cardPhotoSlot(label: "Front", data: model.card.cardFrontPhoto, item: $frontItem) {
+                    model.card.cardFrontPhoto = nil
+                }
+                cardPhotoSlot(label: "Back", data: model.card.cardBackPhoto, item: $backItem) {
+                    model.card.cardBackPhoto = nil
+                }
+            }
+            Text("The front photo is shown on the face of the Wallet pass; both photos are embedded in the signed pass file.")
+                .font(.caption2)
+                .foregroundStyle(Brand.neutralText)
+        }
+    }
+
+    private func cardPhotoSlot(label: String, data: Data?, item: Binding<PhotosPickerItem?>, onRemove: @escaping () -> Void) -> some View {
+        VStack(spacing: 6) {
+            PhotosPicker(selection: item, matching: .images) {
+                ZStack(alignment: .bottomTrailing) {
+                    if let data, let image = UIImage(data: data) {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(height: 96)
+                            .frame(maxWidth: .infinity)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Brand.hairline))
+                    } else {
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(Brand.field)
+                            .frame(height: 96)
+                            .overlay(
+                                VStack(spacing: 4) {
+                                    Image(systemName: "creditcard")
+                                        .font(.title3)
+                                    Text("Add \(label.lowercased())")
+                                        .font(.caption2)
+                                }
+                                .foregroundStyle(Brand.neutralText)
+                            )
+                            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Brand.hairline, style: StrokeStyle(lineWidth: 1, dash: [5])))
+                    }
+                    if data != nil {
+                        Button(role: .destructive, action: onRemove) {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.title3)
+                                .symbolRenderingMode(.hierarchical)
+                                .foregroundStyle(.white, .black.opacity(0.65))
+                        }
+                        .offset(x: 6, y: 6)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            Text(label)
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(Brand.neutralText)
         }
     }
 

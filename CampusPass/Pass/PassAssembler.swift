@@ -51,6 +51,25 @@ enum PassAssembler {
         if !card.nfcUID.isEmpty {
             backFields.append(.init("nfc", "CARD CHIP ID", "\(sanitized(card.nfcUID, cap: 64))\(card.nfcTech.isEmpty ? "" : " (\(sanitized(card.nfcTech, cap: 64)))")"))
         }
+        if card.cardFrontPhoto != nil || card.cardBackPhoto != nil {
+            backFields.append(.init("photos", "PHYSICAL CARD",
+                                    "Photos of the front and back of the card are embedded in this pass file and shown in CampusPass."))
+        }
+
+        let prepaid = sanitized(card.prepaidBalance, cap: 40)
+        if !prepaid.isEmpty {
+            backFields.insert(.init("prepaid", "PREPAID BALANCE",
+                                    "\(prepaid) — this card also works as a prepaid/stored-value card. Balance is maintained in CampusPass; ask card services to reload the physical card."),
+                              at: 1)
+        }
+
+        var aux: [PassSpec.Field] = [
+            .init("valid", "VALID", validThrough.isEmpty ? "—" : "Through \(validThrough)"),
+            .init("status", "STATUS", "Active"),
+        ]
+        if !prepaid.isEmpty {
+            aux.append(.init("balance", "PREPAID", prepaid))
+        }
 
         let theme = card.theme
         let spec = PassSpec(
@@ -66,10 +85,7 @@ enum PassAssembler {
             headerFields: [.init("studentid", "STUDENT ID", studentID)],
             primaryFields: [.init("name", "NAME", name.uppercased())],
             secondaryFields: [.init("school", "SCHOOL", school)],
-            auxiliaryFields: [
-                .init("valid", "VALID", validThrough.isEmpty ? "—" : "Through \(validThrough)"),
-                .init("status", "STATUS", "Active"),
-            ],
+            auxiliaryFields: aux,
             backFields: backFields,
             barcode: barcodeMessage.isEmpty
                 ? nil
@@ -85,6 +101,16 @@ enum PassAssembler {
             initials: card.initials,
             theme: theme
         )
+        // The physical card's face becomes the pass strip (Wallet renders it
+        // on the front); the back photo rides inside the signed bundle.
+        if let front = card.cardFrontPhoto,
+           let strip = PassImages.downscaled(front, maxDimension: 1125, aspect: 375.0 / 123.0) {
+            files["strip.jpg"] = strip
+        }
+        if let back = card.cardBackPhoto,
+           let embedded = PassImages.downscaled(back, maxDimension: 1400) {
+            files["cardBack.jpg"] = embedded
+        }
 
         do {
             // Manifest formats: classic base64 SHA-1 first, then the hex

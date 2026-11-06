@@ -34,9 +34,43 @@ struct StudentCard: Codable, Equatable {
     var nfcUID: String = ""
     var nfcTech: String = ""
     var photoData: Data?
+    // Photos of the physical card: front becomes the pass strip image,
+    // back rides inside the signed bundle + shows in the app.
+    var cardFrontPhoto: Data?
+    var cardBackPhoto: Data?
+    // The card doubles as a prepaid/stored-value card; balance is
+    // user-maintained (CampusPass is offline by design).
+    var prepaidBalance: String = ""
     // Stable across edits so re-adding the pass updates it in Wallet
     // instead of creating a duplicate.
     var serialNumber: String = "NYU-" + UUID().uuidString
+
+    private enum CodingKeys: String, CodingKey {
+        case fullName, schoolName, studentID, validThrough
+        case barcodeMessage, barcodeKind, themeID, nfcUID, nfcTech
+        case photoData, cardFrontPhoto, cardBackPhoto, prepaidBalance, serialNumber
+    }
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        fullName = try c.decodeIfPresent(String.self, forKey: .fullName) ?? ""
+        schoolName = try c.decodeIfPresent(String.self, forKey: .schoolName) ?? ""
+        studentID = try c.decodeIfPresent(String.self, forKey: .studentID) ?? ""
+        validThrough = try c.decodeIfPresent(String.self, forKey: .validThrough) ?? ""
+        barcodeMessage = try c.decodeIfPresent(String.self, forKey: .barcodeMessage) ?? ""
+        barcodeKind = try c.decodeIfPresent(BarcodeKind.self, forKey: .barcodeKind) ?? .pdf417
+        themeID = try c.decodeIfPresent(String.self, forKey: .themeID) ?? PassTheme.savanna.rawValue
+        nfcUID = try c.decodeIfPresent(String.self, forKey: .nfcUID) ?? ""
+        nfcTech = try c.decodeIfPresent(String.self, forKey: .nfcTech) ?? ""
+        photoData = try c.decodeIfPresent(Data.self, forKey: .photoData)
+        cardFrontPhoto = try c.decodeIfPresent(Data.self, forKey: .cardFrontPhoto)
+        cardBackPhoto = try c.decodeIfPresent(Data.self, forKey: .cardBackPhoto)
+        prepaidBalance = try c.decodeIfPresent(String.self, forKey: .prepaidBalance) ?? ""
+        serialNumber = try c.decodeIfPresent(String.self, forKey: .serialNumber)
+            ?? "NYU-" + UUID().uuidString
+    }
 
     var theme: PassTheme {
         PassTheme(rawValue: themeID) ?? .savanna
@@ -61,6 +95,7 @@ struct StudentCard: Codable, Equatable {
         c.barcodeKind = .pdf417
         c.nfcUID = "04A21BC3"
         c.nfcTech = "MIFARE DESFire"
+        c.prepaidBalance = "USD 42.50"
         return c
     }
 }
