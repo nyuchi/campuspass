@@ -321,7 +321,9 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = CampusPass;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				DEVELOPMENT_TEAM = JR69YNVYL6;
+				INFOPLIST_KEY_CFBundleDisplayName = "CampusPass by Nyuchi";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				INFOPLIST_KEY_NFCReaderUsageDescription = "CampusPass uses NFC to read the chip type and chip ID of your student ID card.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "CampusPass uses the camera to scan the barcode printed on your student ID card.";
@@ -351,7 +353,9 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = CampusPass;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				DEVELOPMENT_TEAM = JR69YNVYL6;
+				INFOPLIST_KEY_CFBundleDisplayName = "CampusPass by Nyuchi";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				INFOPLIST_KEY_NFCReaderUsageDescription = "CampusPass uses NFC to read the chip type and chip ID of your student ID card.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "CampusPass uses the camera to scan the barcode printed on your student ID card.";
