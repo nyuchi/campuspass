@@ -29,6 +29,9 @@ final class AppModel: ObservableObject {
     @Published var walletPassData: Data?
     @Published var statusMessage: String?
     @Published var errorMessage: String?
+    /// Tab selection lives on the model so sheets (scanner, NFC) can route
+    /// the user straight to manual entry on the Save tab.
+    @Published var selectedTab = 0
 
     let certs = CertificateStore()
 

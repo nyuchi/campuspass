@@ -6,7 +6,6 @@ import AVFoundation
 final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsDelegate {
 
     var onResult: ((String, BarcodeKind) -> Void)?
-    var onClose: (() -> Void)?
 
     private let session = AVCaptureSession()
     private let metadataOutput = AVCaptureMetadataOutput()
@@ -46,34 +45,6 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
         layer.videoGravity = .resizeAspectFill
         view.layer.addSublayer(layer)
         previewLayer = layer
-
-        let label = UILabel()
-        label.text = "Point the camera at the barcode on your student ID"
-        label.textColor = .white
-        label.backgroundColor = UIColor(white: 0, alpha: 0.55)
-        label.textAlignment = .center
-        label.font = .preferredFont(forTextStyle: .subheadline)
-        label.numberOfLines = 0
-        label.layer.cornerRadius = 8
-        label.clipsToBounds = true
-        label.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(label)
-        NSLayoutConstraint.activate([
-            label.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-            label.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            label.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -24),
-        ])
-
-        let close = UIButton(type: .system)
-        close.setTitle("Close", for: .normal)
-        close.tintColor = .white
-        close.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
-        close.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(close)
-        NSLayoutConstraint.activate([
-            close.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
-            close.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-        ])
     }
 
     override func viewDidLayoutSubviews() {
@@ -97,24 +68,10 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
         }
     }
 
-    @objc private func closeTapped() { onClose?() }
-
-    private func showUnavailableMessage() {
-        let label = UILabel()
-        label.text = "Camera unavailable.\nYou're probably in the Simulator — enter the card details manually or load the sample card."
-        label.textColor = .white
-        label.textAlignment = .center
-        label.font = .preferredFont(forTextStyle: .body)
-        label.numberOfLines = 0
-        label.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(label)
-        NSLayoutConstraint.activate([
-            label.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            label.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            label.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 24),
-            label.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -24),
-        ])
-    }
+    // The SwiftUI layer owns all chrome (toolbar close, hint, manual entry);
+    // the unavailable branch never shows this controller because ScannerScreen
+    // gates on cameraAvailable() first.
+    private func showUnavailableMessage() {}
 
     // iOS 27 SDK: the requirement takes [AVMetadataObject] (__kindof array).
     func metadataOutput(_ output: AVCaptureMetadataOutput,
@@ -159,21 +116,46 @@ struct ScannerScreen: View {
                         model.card.barcodeMessage = value
                         model.card.barcodeKind = kind
                         model.statusMessage = "Scanned \(kind.displayName) — check the card details below."
+                        model.selectedTab = 1
                         dismiss()
                     }
                     .ignoresSafeArea()
+                    .overlay(alignment: .bottom) {
+                        scannerFooter(
+                            hint: "Point the camera at the barcode on your student ID — it captures automatically.",
+                            hintColor: .white
+                        )
+                        .background(
+                            LinearGradient(colors: [.black.opacity(0), .black.opacity(0.65)],
+                                           startPoint: .top, endPoint: .bottom)
+                            .allowsHitTesting(false)
+                        )
+                    }
                 } else {
-                    VStack(spacing: 12) {
-                        Image(systemName: "camera.badge.ellipsis")
+                    VStack(spacing: 16) {
+                        Spacer()
+                        Image(systemName: authDenied ? "video.slash" : "camera.badge.ellipsis")
                             .font(.system(size: 42))
                             .foregroundStyle(Brand.accentText)
                         Text(authDenied
                              ? "Camera access is denied. Allow it in Settings → CampusPass, or enter the details manually."
-                             : "Camera unavailable — likely the Simulator. Enter the card details manually or load the sample card.")
+                             : "Camera unavailable — likely the Simulator. Real devices open the camera here; you can also enter the details manually.")
                             .multilineTextAlignment(.center)
                             .foregroundStyle(Brand.neutralText)
+                        Spacer()
+                        manualEntryButton
+                        Button {
+                            model.loadSample()
+                            model.selectedTab = 1
+                            dismiss()
+                        } label: {
+                            Label("Load sample card", systemImage: "wand.and.stars")
+                                .font(.subheadline.weight(.medium))
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                        }
+                        .buttonStyle(.bordered)
                     }
-                    .padding(32)
+                    .padding(20)
                 }
             }
             .navigationTitle("Scan ID Barcode")
@@ -185,6 +167,38 @@ struct ScannerScreen: View {
             }
             .onAppear(perform: checkPermission)
         }
+    }
+
+    private func scannerFooter(hint: String, hintColor: Color) -> some View {
+        VStack(spacing: 10) {
+            Text(hint)
+                .font(.footnote)
+                .foregroundStyle(hintColor.opacity(0.9))
+                .multilineTextAlignment(.center)
+            manualEntryButton
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 28)
+        .padding(.bottom, 16)
+    }
+
+    /// The manual escape hatch — always available, even mid-scan.
+    private var manualEntryButton: some View {
+        Button {
+            model.statusMessage = "Manual entry — type the card details and barcode yourself."
+            model.selectedTab = 1
+            dismiss()
+        } label: {
+            Label("Enter details manually", systemImage: "square.and.pencil")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Brand.actionLabel)
+                .frame(maxWidth: .infinity, minHeight: 49)
+                .padding(.horizontal, 16)
+                .background(Brand.actionBackground)
+                .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Closes the scanner and opens the card details form")
     }
 
     private func checkPermission() {

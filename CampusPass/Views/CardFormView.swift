@@ -18,10 +18,14 @@ struct CardFormView: View {
                     .foregroundStyle(Brand.neutralText)
                 TextField("Barcode contents (fill this by scanning)", text: $model.card.barcodeMessage, axis: .vertical)
                     .textFieldStyle(.plain)
-                    .padding(10)
+                    .font(.body.monospaced())
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                    .padding(14)
+                    .frame(minHeight: 46, alignment: .topLeading)
                     .background(Brand.field)
-                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Brand.hairline))
-                    .lineLimit(1...3)
+                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Brand.hairline))
+                    .lineLimit(1...2)
                 Picker("Barcode type", selection: $model.card.barcodeKind) {
                     ForEach(BarcodeKind.allCases) { kind in
                         Text(kind.displayName).tag(kind)
@@ -34,13 +38,11 @@ struct CardFormView: View {
                 Text("Pass theme")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Brand.neutralText)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
-                        ForEach(PassTheme.allCases) { theme in
-                            themePill(theme)
-                        }
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
+                          spacing: 10) {
+                    ForEach(PassTheme.allCases) { theme in
+                        themePill(theme)
                     }
-                    .padding(.vertical, 4)
                 }
                 Text(model.card.theme.tagline)
                     .font(.caption2)
@@ -101,24 +103,27 @@ struct CardFormView: View {
     }
 
     /// Theme pills — the whole button carries the theme: deep heritage fill,
-    /// bright accent dot, white label. White on these deep fills is ≥7:1 by
-    /// symmetry (each is a text role that passes 7:1 on white).
+    /// bright accent dot, white label, filling its grid cell. White on these
+    /// deep fills is ≥7:1 by symmetry (each is a text role that passes 7:1 on
+    /// white).
     private func themePill(_ theme: PassTheme) -> some View {
         let selected = model.card.theme == theme
         return Button {
             model.card.themeID = theme.rawValue
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 Circle()
                     .fill(theme.accent2)
-                    .frame(width: 13, height: 13)
+                    .frame(width: 12, height: 12)
                 Text(theme.displayName)
                     .font(.footnote.weight(selected ? .bold : .medium))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             .foregroundStyle(.white)
-            .padding(.horizontal, 22)
-            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 13)
             .background(Color(hex: theme.textHex))
             .clipShape(Capsule())
             .overlay(
@@ -137,9 +142,10 @@ struct CardFormView: View {
                 .foregroundStyle(Brand.neutralText)
             TextField(prompt, text: text)
                 .textFieldStyle(.plain)
-                .padding(10)
+                .padding(14)
+                .frame(minHeight: 48, alignment: .leading)
                 .background(Brand.field)
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Brand.hairline))
+                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Brand.hairline))
         }
     }
 }

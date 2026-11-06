@@ -6,7 +6,7 @@ struct ContentView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        TabView {
+        TabView(selection: $model.selectedTab) {
             NavigationStack {
                 ScrollView {
                     VStack(spacing: 20) {
@@ -24,6 +24,7 @@ struct ContentView: View {
                 .navigationTitle("CampusPass")
             }
             .tabItem { Label("Scan", systemImage: "barcode.viewfinder") }
+            .tag(0)
 
             NavigationStack {
                 ScrollView {
@@ -39,6 +40,7 @@ struct ContentView: View {
                 .navigationTitle("Card Details")
             }
             .tabItem { Label("Save", systemImage: "square.and.arrow.down") }
+            .tag(1)
 
             NavigationStack {
                 ScrollView {
@@ -93,6 +95,7 @@ struct ContentView: View {
                 }
             }
             .tabItem { Label("View Pass", systemImage: "wallet.pass") }
+            .tag(2)
         }
         .sheet(item: $model.activeSheet) { sheet in
             sheetView(sheet)
@@ -131,6 +134,13 @@ struct ContentView: View {
         if args.contains("-openSettings") { model.activeSheet = .settings }
         if args.contains("-openScanner") { model.activeSheet = .scanner }
         if args.contains("-openNFC") { model.activeSheet = .nfc }
+        if let i = args.firstIndex(of: "-openTab"), i + 1 < args.count {
+            switch args[i + 1] {
+            case "save": model.selectedTab = 1
+            case "pass": model.selectedTab = 2
+            default: model.selectedTab = 0
+            }
+        }
     }
 
     // MARK: Sections
@@ -194,14 +204,25 @@ struct ContentView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Brand.hairline))
             }
-            Button {
-                model.loadSample()
-            } label: {
-                Label("Load sample card (for Simulator)", systemImage: "wand.and.stars")
-                    .font(.footnote)
+            HStack(spacing: 16) {
+                Button {
+                    model.loadSample()
+                } label: {
+                    Label("Load sample card (for Simulator)", systemImage: "wand.and.stars")
+                        .font(.footnote)
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(Brand.accentText)
+                Button {
+                    model.selectedTab = 1
+                } label: {
+                    Label("Enter manually", systemImage: "square.and.pencil")
+                        .font(.footnote)
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(Brand.accentText)
             }
-            .buttonStyle(.borderless)
-            .foregroundStyle(Brand.accentText)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(16)
         .background(Brand.surface)
