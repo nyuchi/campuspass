@@ -16,9 +16,21 @@ struct CardFormView: View {
                 TextField("School", text: $model.card.schoolName, prompt: Text("Springfield University"))
                 TextField("Student ID number", text: $model.card.studentID, prompt: Text("88123456"))
                 TextField("Valid through", text: $model.card.validThrough, prompt: Text("05/2027"))
-                TextField("Prepaid balance", text: $model.card.prepaidBalance,
-                          prompt: Text("USD 42.50 — if your card is also prepaid"))
                 avatarRow
+            }
+
+            if !model.card.prepaidBalance.isEmpty {
+                Section {
+                    HStack {
+                        Label("Prepaid balance", systemImage: "banknote")
+                        Spacer()
+                        Text(model.card.prepaidBalance)
+                            .font(.body.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(Brand.accentText)
+                    }
+                } footer: {
+                    Text("Read-only — this is the balance on your card records. CampusPass is offline and never guesses or edits it.")
+                }
             }
 
             Section {
