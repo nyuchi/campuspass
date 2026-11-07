@@ -138,9 +138,9 @@ The repo is everything you need — no build artifacts travel through git.
    `CampusPass.xcodeproj`, and let Xcode sign in (Settings → Accounts) with
    an Apple ID on team `JR69YNVYL6`.
 2. Either run the script above (`TEAM_ID=JR69YNVYL6 ./release-testflight.sh`),
-   or from Xcode: scheme **CampusPass**, destination *Any iOS Device*,
+   or from Xcode: scheme **CampusPass**, destination _Any iOS Device_,
    **Product → Archive**, then **Organizer → Distribute App → App Store
-   Connect → Upload** (team *Nyuchi Africa (private)limited*, defaults).
+   Connect → Upload** (team _Nyuchi Africa (private)limited_, defaults).
 3. Apple processes for a few minutes; the build then appears in App Store
    Connect → TestFlight.
 
