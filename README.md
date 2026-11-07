@@ -130,6 +130,25 @@ export (`ExportOptions-Upload.plist` carries the `teamID`), and uploads via
 the Xcode account session. App Store profiles need no registered devices;
 never fall back to the old archive path.
 
+### Releasing from another Mac
+
+The repo is everything you need — no build artifacts travel through git.
+
+1. Clone `git@github.com:nyuchi/campuspass.git` (or `gh repo clone`), open
+   `CampusPass.xcodeproj`, and let Xcode sign in (Settings → Accounts) with
+   an Apple ID on team `JR69YNVYL6`.
+2. Either run the script above (`TEAM_ID=JR69YNVYL6 ./release-testflight.sh`),
+   or from Xcode: scheme **CampusPass**, destination _Any iOS Device_,
+   **Product → Archive**, then **Organizer → Distribute App → App Store
+   Connect → Upload** (team _Nyuchi Africa (private)limited_, defaults).
+3. Apple processes for a few minutes; the build then appears in App Store
+   Connect → TestFlight.
+
+Current release state (Nov 7 2026): version **1.0 (4)** carries the native
+app shell + Mzizi brand card, card photos (strip + embedded back), read-only
+prepaid balance, and the real-cert signing fixes (signingTime + manifest
+negotiation). Builds 2–3 are already live in TestFlight.
+
 ## NFC entitlement (optional)
 
 CoreNFC tag reading requires the `com.apple.developer.nfc.readersession.formats`
