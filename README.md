@@ -144,10 +144,12 @@ The repo is everything you need — no build artifacts travel through git.
 3. Apple processes for a few minutes; the build then appears in App Store
    Connect → TestFlight.
 
-Current release state (Nov 7 2026): version **1.0 (4)** carries the native
-app shell + Mzizi brand card, card photos (strip + embedded back), read-only
-prepaid balance, and the real-cert signing fixes (signingTime + manifest
-negotiation). Builds 2–3 are already live in TestFlight.
+Current release state (Nov 8 2026): version **1.0 (5)** — same app as
+1.0 (4): native app shell + Mzizi brand card, card photos (strip +
+embedded back), read-only prepaid balance, and the real-cert signing
+fixes (signingTime + manifest negotiation). Build 5 re-cuts the binary
+from a docs-only tree (age-rating brief + age-suitability URL); builds
+2–4 are already live in TestFlight.
 
 ## NFC entitlement (optional)
 
