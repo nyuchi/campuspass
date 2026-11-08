@@ -105,36 +105,29 @@ struct ContentView: View {
     private var scanSections: some View {
         Group {
             Section {
-                // Brand moment inside native chrome: the Nyuchi mark on the
-                // gold container — identity as content, shell stays Apple.
-                VStack(alignment: .leading, spacing: Floor.gap) {
-                    HStack(spacing: Floor.inset) {
-                        if let mark = NyuchiLogo.markImage(forDarkSurface: colorSchemeDark) {
-                            Image(uiImage: mark)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 44, height: 44)
-                        }
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("CampusPass")
-                                .font(.title3.weight(.semibold))
-                            Text("by Nyuchi Tools · Workspace Tools")
-                                .font(.caption)
-                                .foregroundStyle(Brand.onContainer.opacity(0.85))
-                        }
+                // Same row pattern as the actions below: mark in the icon
+                // column, title and subtitle on the same leading axis.
+                HStack(spacing: Floor.inset) {
+                    if let mark = NyuchiLogo.markImage(forDarkSurface: colorSchemeDark) {
+                        Image(uiImage: mark)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 28, height: 28)
                     }
-                    Text("Turn your physical student ID into an Apple Wallet pass. Scan the card's barcode, tap it with NFC, then add the signed pass to Wallet.")
-                        .font(.footnote)
-                        .foregroundStyle(Brand.onContainer.opacity(0.92))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("CampusPass")
+                            .font(.title3.weight(.semibold))
+                        Text("by Nyuchi")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
                 }
-                .padding(Floor.inset)
-                .background(Brand.container)
-                .clipShape(RoundedRectangle(cornerRadius: 14))
-                .listRowInsets(EdgeInsets())
+                .frame(minHeight: Floor.hitRegion)
                 .listRowBackground(Color.clear)
             }
 
-            Section("Add your card") {
+            Section {
                 ActionRow(title: "Scan barcode",
                           subtitle: "Point the camera at the printed barcode",
                           icon: "barcode.viewfinder") {
@@ -155,29 +148,27 @@ struct ContentView: View {
                           icon: "wand.and.stars") {
                     model.loadSample()
                 }
+            } header: {
+                Text("Add your card")
+            } footer: {
+                Text("Turn your physical student ID into an Apple Wallet pass. Scan the card's barcode, tap it with NFC, then add the signed pass to Wallet.")
             }
 
             if let status = model.statusMessage {
                 Section {
-                    Label(status, systemImage: "info.circle")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                } footer: {
+                    Text(status)
                 }
             }
 
             Section {
             } footer: {
-                Label("Works anywhere a person or scanner reads your card's printed barcode or checks your ID visually — dining, library, events, printing. Contactless door taps can't be cloned into Wallet by any app: that credential is issued cryptographically by your school through Apple's official student ID program. This pass carries your barcode and ID — the most any app can legitimately do.",
-                      systemImage: "scope")
-                    .font(.footnote)
+                Text("Works anywhere a person or scanner reads your card's printed barcode or checks your ID visually — dining, library, events, printing. Contactless door taps can't be cloned into Wallet by any app: that credential is issued cryptographically by your school through Apple's official student ID program. This pass carries your barcode and ID — the most any app can legitimately do.")
             }
 
             Section {
             } footer: {
-                Label("Private by design — everything stays on this iPhone. No servers, no accounts, zero network requests. Your card details, photos and signing certificate live only in the app's sandbox and the keychain.",
-                      systemImage: "lock.shield")
-                    .font(.footnote)
-                    .foregroundStyle(Brand.accentText)
+                Text("Private by design — everything stays on this iPhone. No servers, no accounts, zero network requests. Your card details, photos and signing certificate live only in the app's sandbox and the keychain.")
             }
         }
     }
