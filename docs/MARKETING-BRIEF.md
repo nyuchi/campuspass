@@ -76,12 +76,24 @@ Contactless door taps cannot be cloned into Wallet by _any_ app — that credent
 | Subtitle (30)    | **Student ID → Apple Wallet**                                                                            |
 | Bundle ID        | com.nyuchi.campuspass (set)                                                                              |
 | Primary category | **Education** (secondary: Utilities)                                                                     |
-| Age rating       | 4+ (no data, no user content)                                                                            |
+| Age rating       | **4+** — but **not** Made for Kids; see the warning below                                                |
 | Privacy label    | **Data Not Collected** — matches the zero-network codebase exactly; do not claim less                    |
 | Keywords (100)   | `student id, wallet pass, student card, campus card, pkpass, id card, barcode, college, university, nfc` |
 | Requires         | iOS 17.0+, iPhone only                                                                                   |
 | Support URL      | **<https://support.nyuchi.com>**                                                                         |
 | Marketing URL    | nyuchi.com/campuspass                                                                                    |
+
+**Age rating — never select Made for Kids (irreversible).** CampusPass is built
+for schools, universities and companies; the primary user is a 17–24 student
+holding an ID card, not a young child. In the App Store Connect age-rating
+questionnaire, answer **No** to "Made for Ages 5 and under" / the Kids
+questions, and leave the calculated rating at **4+**. Once a Made for Kids app
+is approved, the app **and every subsequent update** are bound to the Kids
+Category guidelines and the app cannot ship on visionOS — the only way out is a
+new app record, losing the listing's history. If the form currently shows
+"Ages 4+, Made for Ages 5 and under", correct it **before submitting for
+review**: App Store Connect → the app → App Store tab → Age Rating → Edit →
+set the kids question to No, keep 4+.
 
 **Description skeleton** (first 3 lines render before "more" — lead with the outcome):
 
