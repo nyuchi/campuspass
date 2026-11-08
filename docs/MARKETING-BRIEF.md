@@ -70,18 +70,19 @@ Contactless door taps cannot be cloned into Wallet by _any_ app — that credent
 
 ## 4. App Store presence
 
-| Field            | Value                                                                                                    |
-| ---------------- | -------------------------------------------------------------------------------------------------------- |
-| Name (30)        | **CampusPass by Nyuchi**                                                                                 |
-| Subtitle (30)    | **Student ID → Apple Wallet**                                                                            |
-| Bundle ID        | com.nyuchi.campuspass (set)                                                                              |
-| Primary category | **Education** (secondary: Utilities)                                                                     |
-| Age rating       | **4+** — but **not** Made for Kids; see the warning below                                                |
-| Privacy label    | **Data Not Collected** — matches the zero-network codebase exactly; do not claim less                    |
-| Keywords (100)   | `student id, wallet pass, student card, campus card, pkpass, id card, barcode, college, university, nfc` |
-| Requires         | iOS 17.0+, iPhone only                                                                                   |
-| Support URL      | **<https://support.nyuchi.com>**                                                                         |
-| Marketing URL    | nyuchi.com/campuspass                                                                                    |
+| Field               | Value                                                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Name (30)           | **CampusPass by Nyuchi**                                                                                             |
+| Subtitle (30)       | **Student ID → Apple Wallet**                                                                                        |
+| Bundle ID           | com.nyuchi.campuspass (set)                                                                                          |
+| Primary category    | **Education** (secondary: Utilities)                                                                                 |
+| Age rating          | **4+** — but **not** Made for Kids; see the warning below                                                            |
+| Privacy label       | **Data Not Collected** — matches the zero-network codebase exactly; do not claim less                                |
+| Keywords (100)      | `student id, wallet pass, student card, campus card, pkpass, id card, barcode, college, university, nfc`             |
+| Requires            | iOS 17.0+, iPhone only                                                                                               |
+| Support URL         | **<https://support.nyuchi.com>**                                                                                     |
+| Marketing URL       | nyuchi.com/campuspass                                                                                                |
+| Age Suitability URL | **<https://nyuchi.com/campuspass/age-suitability>** — the optional ASC field; states 4+, audience, kids questions No |
 
 **Age rating — never select Made for Kids (irreversible).** CampusPass is built
 for schools, universities and companies; the primary user is a 17–24 student
