@@ -46,8 +46,25 @@ xcodebuild archive -project CampusPass.xcodeproj -scheme CampusPass \
   DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGNING_ALLOWED=NO 2>&1 | grep -aE "ARCHIVE (SUCCEEDED|FAILED)|error:"
 
 echo "==> 3/5 + 4/5 Sign with Apple Distribution and upload to App Store Connect"
+# Auth, in order of preference:
+#   1. App Store Connect API key (ASC_KEY_PATH/ASC_KEY_ID/ASC_ISSUER_ID) —
+#      no Xcode account session involved; the robust path. Get the issuer
+#      ID from App Store Connect → Users and Access → Integrations.
+#   2. The Xcode account session (needs a signed-in Apple ID; breaks with
+#      "missing Xcode-Username" when the keychain session record goes
+#      stale — re-add the account in Xcode → Settings → Accounts).
+AUTH_ARGS=()
+if [[ -n "${ASC_KEY_PATH:-}" && -n "${ASC_KEY_ID:-}" && -n "${ASC_ISSUER_ID:-}" ]]; then
+  AUTH_ARGS=(-authenticationKeyPath "$ASC_KEY_PATH"
+             -authenticationKeyID "$ASC_KEY_ID"
+             -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+  echo "    auth: App Store Connect API key ${ASC_KEY_ID}"
+else
+  echo "    auth: Xcode account session (set ASC_KEY_PATH/ASC_KEY_ID/ASC_ISSUER_ID for API-key auth)"
+fi
 xcodebuild -exportArchive -archivePath build/CampusPass.xcarchive \
   -exportOptionsPlist ExportOptions-Upload.plist \
+  "${AUTH_ARGS[@]}" \
   -allowProvisioningUpdates DEVELOPMENT_TEAM="$TEAM_ID" 2>&1 | tail -6
 
 echo "==> 5/5 Done — Apple emails when processing finishes; then App Store Connect → TestFlight."
