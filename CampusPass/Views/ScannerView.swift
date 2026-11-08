@@ -132,7 +132,7 @@ struct ScannerScreen: View {
                         )
                     }
                 } else {
-                    VStack(spacing: 16) {
+                    VStack(spacing: Floor.inset) {
                         Spacer()
                         Image(systemName: authDenied ? "video.slash" : "camera.badge.ellipsis")
                             .font(.system(size: 42))
@@ -152,11 +152,12 @@ struct ScannerScreen: View {
                             Label("Load sample card", systemImage: "wand.and.stars")
                                 .font(.subheadline.weight(.medium))
                                 .frame(maxWidth: .infinity)
+                                .frame(minHeight: Floor.hitRegion)
                         }
                         .buttonStyle(.bordered)
                         .controlSize(.large)
                     }
-                    .padding(20)
+                    .padding(Floor.inset)
                 }
             }
             .navigationTitle("Scan ID Barcode")
@@ -171,16 +172,18 @@ struct ScannerScreen: View {
     }
 
     private func scannerFooter(hint: String, hintColor: Color) -> some View {
-        VStack(spacing: 10) {
+        VStack(spacing: Floor.gap) {
             Text(hint)
                 .font(.footnote)
                 .foregroundStyle(hintColor.opacity(0.9))
                 .multilineTextAlignment(.center)
             manualEntryButton
         }
-        .padding(.horizontal, 16)
+        // Above the floor on purpose: the top padding clears the scrim
+        // gradient so the hint never sits on raw camera pixels.
+        .padding(.horizontal, Floor.inset)
         .padding(.top, 28)
-        .padding(.bottom, 16)
+        .padding(.bottom, Floor.inset)
     }
 
     /// The manual escape hatch — always available, even mid-scan.
@@ -193,6 +196,7 @@ struct ScannerScreen: View {
             Label("Enter details manually", systemImage: "square.and.pencil")
                 .font(.subheadline.weight(.semibold))
                 .frame(maxWidth: .infinity)
+                .frame(minHeight: Floor.hitRegion)
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
