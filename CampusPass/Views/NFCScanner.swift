@@ -114,9 +114,9 @@ struct NFCScreen: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
+            VStack(spacing: Floor.inset) {
                 ScrollView {
-                    VStack(spacing: 16) {
+                    VStack(spacing: Floor.inset) {
                         if scanner.scanning {
                             scanningCard
                         } else if let result = scanner.result {
@@ -129,10 +129,9 @@ struct NFCScreen: View {
                             .font(.footnote)
                             .foregroundStyle(Brand.neutralText)
                             .multilineTextAlignment(.center)
-                            .padding(.horizontal, 4)
                     }
-                    .padding(.horizontal)
-                    .padding(.top, 8)
+                    .padding(.horizontal, Floor.inset)
+                    .padding(.top, Floor.gap)
                 }
 
                 Button {
@@ -147,14 +146,14 @@ struct NFCScreen: View {
                           systemImage: scanner.scanning ? "stop.circle.fill" : "wave.3.right.circle.fill")
                         .font(.headline)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 15)
+                        .frame(minHeight: Floor.hitRegion)
                 }
                 .buttonStyle(.plain)
                 .background(Brand.actionBackground)
                 .foregroundStyle(Brand.actionLabel)
                 .clipShape(RoundedRectangle(cornerRadius: 14))
-                .padding(.horizontal)
-                .padding(.bottom, 8)
+                .padding(.horizontal, Floor.inset)
+                .padding(.bottom, Floor.gap)
             }
             .navigationTitle("Tap to Read Card")
             .navigationBarTitleDisplayMode(.inline)
@@ -167,7 +166,7 @@ struct NFCScreen: View {
     }
 
     private var introCard: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: Floor.inset) {
             Image(systemName: "wave.3.right.circle")
                 .font(.system(size: 52))
                 .foregroundStyle(Brand.accentText)
@@ -176,13 +175,13 @@ struct NFCScreen: View {
                 .foregroundStyle(Brand.neutralText)
         }
         .frame(maxWidth: .infinity)
-        .padding(24)
+        .padding(Floor.inset)
         .background(Brand.container)
         .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 
     private var scanningCard: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: Floor.inset) {
             ProgressView()
                 .controlSize(.large)
             Text("Listening for your card…")
@@ -190,14 +189,14 @@ struct NFCScreen: View {
                 .foregroundStyle(Brand.onContainer)
         }
         .frame(maxWidth: .infinity)
-        .padding(24)
+        .padding(Floor.inset)
         .background(Brand.container)
         .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 
     @ViewBuilder
     private func resultCard(_ result: NFCScanResult) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Floor.gap) {
             if let error = result.error {
                 Label(error, systemImage: "exclamationmark.triangle")
                     .foregroundStyle(Brand.errorText)
@@ -225,7 +224,7 @@ struct NFCScreen: View {
                         Label("Use this card", systemImage: "square.and.arrow.down")
                             .font(.headline)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
+                            .frame(minHeight: Floor.hitRegion)
                     }
                     .buttonStyle(.plain)
                     .background(Brand.goldTextLight)
@@ -234,7 +233,7 @@ struct NFCScreen: View {
                 }
             }
         }
-        .padding(16)
+        .padding(Floor.inset)
         .background(Brand.container)
         .clipShape(RoundedRectangle(cornerRadius: 14))
     }
