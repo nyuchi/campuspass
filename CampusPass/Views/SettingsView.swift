@@ -176,7 +176,7 @@ struct SettingsView: View {
     }
 
     private func numberedStep(_ n: Int, _ text: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: Floor.gap) {
             Text("\(n)")
                 .font(.caption.weight(.bold))
                 .frame(width: 22, height: 22)

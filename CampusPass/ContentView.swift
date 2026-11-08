@@ -107,8 +107,8 @@ struct ContentView: View {
             Section {
                 // Brand moment inside native chrome: the Nyuchi mark on the
                 // gold container — identity as content, shell stays Apple.
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: Floor.gap) {
+                    HStack(spacing: Floor.inset) {
                         if let mark = NyuchiLogo.markImage(forDarkSurface: colorSchemeDark) {
                             Image(uiImage: mark)
                                 .resizable()
@@ -127,7 +127,7 @@ struct ContentView: View {
                         .font(.footnote)
                         .foregroundStyle(Brand.onContainer.opacity(0.92))
                 }
-                .padding(16)
+                .padding(Floor.inset)
                 .background(Brand.container)
                 .clipShape(RoundedRectangle(cornerRadius: 14))
                 .listRowInsets(EdgeInsets())
@@ -193,7 +193,6 @@ struct ContentView: View {
             if model.card.isComplete {
                 Section {
                     PassPreviewView(card: model.card, theme: model.card.theme)
-                        .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16))
                 }
 
                 cardPhotosSection
@@ -215,27 +214,27 @@ struct ContentView: View {
                             Label("Add to Apple Wallet", systemImage: "wallet.pass.fill")
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
+                                .frame(minHeight: Floor.hitRegion)
                         }
                         .buttonStyle(.borderedProminent)
                         .tint(.black)
                         .controlSize(.large)
-                        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                         .listRowBackground(Color.clear)
                     } else {
                         Button {
                             model.activeSheet = .settings
                         } label: {
-                            VStack(spacing: 4) {
+                            VStack(spacing: Floor.gap) {
                                 Label("Add to Apple Wallet", systemImage: "wallet.pass.fill")
                                     .font(.headline)
                                 Text("Needs a one-time Pass Type ID certificate — tap to set up")
                                     .font(.caption2)
                             }
                             .frame(maxWidth: .infinity)
+                            .frame(minHeight: Floor.hitRegion)
                         }
                         .buttonStyle(.bordered)
                         .controlSize(.large)
-                        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                         .listRowBackground(Color.clear)
                     }
 
@@ -244,10 +243,10 @@ struct ContentView: View {
                     } label: {
                         Label("Save / share .pkpass file", systemImage: "square.and.arrow.up")
                             .frame(maxWidth: .infinity)
+                            .frame(minHeight: Floor.hitRegion)
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.large)
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                     .listRowBackground(Color.clear)
                 }
             } else {
@@ -278,7 +277,7 @@ struct ContentView: View {
     private var cardPhotosSection: some View {
         if model.card.cardFrontPhoto != nil || model.card.cardBackPhoto != nil {
             Section("Physical card") {
-                HStack(spacing: 12) {
+                HStack(spacing: Floor.gap) {
                     if let front = model.card.cardFrontPhoto {
                         photoThumb("Front", front)
                     }
@@ -286,8 +285,6 @@ struct ContentView: View {
                         photoThumb("Back", back)
                     }
                 }
-                .padding(.vertical, 4)
-                .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
             }
         }
     }
@@ -296,7 +293,7 @@ struct ContentView: View {
         Button {
             zoomPhoto = ZoomPhoto(data: data)
         } label: {
-            VStack(spacing: 8) {
+            VStack(spacing: Floor.gap) {
                 // Fixed-size clipped container: scaledToFill alone overflows
                 // and inflates the row.
                 ZStack {
@@ -325,7 +322,7 @@ struct ContentView: View {
         if let data = model.walletPassData, let pass = try? PKPass(data: data) {
             AddPassSheet(pass: pass)
         } else {
-            VStack(spacing: 12) {
+            VStack(spacing: Floor.inset) {
                 Image(systemName: "exclamationmark.shield")
                     .font(.system(size: 40))
                     .foregroundStyle(Brand.errorText)
@@ -334,7 +331,7 @@ struct ContentView: View {
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
             }
-            .padding(24)
+            .padding(Floor.inset)
         }
     }
 }

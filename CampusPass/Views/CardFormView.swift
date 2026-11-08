@@ -52,8 +52,8 @@ struct CardFormView: View {
             }
 
             Section {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
-                          spacing: 10) {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: Floor.gap), GridItem(.flexible(), spacing: Floor.gap)],
+                          spacing: Floor.gap) {
                     ForEach(PassTheme.allCases) { theme in
                         themePill(theme)
                     }
@@ -67,7 +67,7 @@ struct CardFormView: View {
             }
 
             Section {
-                HStack(spacing: 12) {
+                HStack(spacing: Floor.gap) {
                     cardPhotoSlot(label: "Front", data: model.card.cardFrontPhoto, item: $frontItem) {
                         model.card.cardFrontPhoto = nil
                     }
@@ -75,8 +75,6 @@ struct CardFormView: View {
                         model.card.cardBackPhoto = nil
                     }
                 }
-                .padding(.vertical, 4)
-                .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
             } header: {
                 Text("Card photos")
             } footer: {
@@ -122,7 +120,7 @@ struct CardFormView: View {
 
     /// Optional ID photo for the pass thumbnail.
     private var avatarRow: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: Floor.inset) {
             if let data = model.card.photoData, let image = UIImage(data: data) {
                 Image(uiImage: image)
                     .resizable()
@@ -160,7 +158,7 @@ struct CardFormView: View {
         return Button {
             model.card.themeID = theme.rawValue
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: Floor.gap) {
                 Circle()
                     .fill(theme.accent2)
                     .frame(width: 12, height: 12)
@@ -170,8 +168,8 @@ struct CardFormView: View {
                     .minimumScaleFactor(0.75)
             }
             .foregroundStyle(.white)
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: Floor.hitRegion)
+            .padding(.horizontal, Floor.inset)
             .background(Color(hex: theme.textHex))
             .clipShape(Capsule())
             .overlay(
@@ -188,7 +186,7 @@ struct CardFormView: View {
     /// frame and inflates the surrounding row.
     private func cardPhotoSlot(label: String, data: Data?, item: Binding<PhotosPickerItem?>, onRemove: @escaping () -> Void) -> some View {
         PhotosPicker(selection: item, matching: .images) {
-            VStack(spacing: 8) {
+            VStack(spacing: Floor.gap) {
                 ZStack(alignment: .bottomTrailing) {
                     ZStack {
                         if let data, let image = UIImage(data: data) {
@@ -199,7 +197,7 @@ struct CardFormView: View {
                             Rectangle()
                                 .fill(.quaternary.opacity(0.5))
                                 .overlay(
-                                    VStack(spacing: 6) {
+                                    VStack(spacing: Floor.gap) {
                                         Image(systemName: "creditcard")
                                             .font(.title3)
                                         Text("Add \(label.lowercased())")

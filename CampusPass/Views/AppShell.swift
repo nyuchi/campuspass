@@ -2,10 +2,11 @@ import SwiftUI
 
 /// The app shell — the one global screen layout every tab renders inside.
 ///
-/// Apple-native chrome (large-title navigation over an inset-grouped form,
-/// system rows and insets so spacing is the OS's, not ours) with the Nyuchi
-/// accent as the single tint. Pages contribute *sections*; the shell owns
-/// navigation, background, and rhythm.
+/// Apple-native chrome (large-title navigation over an inset-grouped form)
+/// with the Nyuchi accent as the single tint. Pages contribute *sections*;
+/// the shell owns navigation, background, and rhythm — including the Bundu
+/// floor: every row keeps `Floor.rowInsets` (14 to the edges), so views
+/// never set their own row insets.
 ///
 ///     AppShell(title: "Card Details") {
 ///         Section("Card details") { … }
@@ -19,6 +20,7 @@ struct AppShell<Content: View>: View {
             Form {
                 content()
             }
+            .listRowInsets(Floor.rowInsets)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.large)
         }
@@ -35,7 +37,7 @@ struct ActionRow: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 14) {
+            HStack(spacing: Floor.inset) {
                 Image(systemName: icon)
                     .font(.title3)
                     .frame(width: 28)
@@ -54,6 +56,7 @@ struct ActionRow: View {
                     .foregroundStyle(.tertiary)
             }
             .padding(.vertical, 2)
+            .frame(minHeight: Floor.hitRegion)
         }
     }
 }
