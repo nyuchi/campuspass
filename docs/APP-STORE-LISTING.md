@@ -26,7 +26,7 @@ and need no typing.
 | Description                    | See "Description skeleton" in `MARKETING-BRIEF.md` §4 — paste verbatim (lead with the outcome; the first 3 lines render before "more").                                                                          |
 | Keywords (100)                 | the keyword list below this table                                                                                                                                                                                |
 | Support URL                    | **<https://support.nyuchi.com>**                                                                                                                                                                                 |
-| Marketing URL                  | **<https://nyuchi.com/campuspass>**                                                                                                                                                                              |
+| Marketing URL                  | **<https://www.nyuchi.com/campuspass>**                                                                                                                                                                          |
 | Age Suitability URL (optional) | `nyuchi.com/campuspass/age-suitability`                                                                                                                                                                          |
 | Copyright                      | **2026 Nyuchi Africa (Pvt) Ltd**                                                                                                                                                                                 |
 
