@@ -82,7 +82,7 @@ Contactless door taps cannot be cloned into Wallet by _any_ app — that credent
 | Requires            | iOS 17.0+, iPhone only                                                                                               |
 | Support URL         | **<https://support.nyuchi.com>**                                                                                     |
 | Marketing URL       | nyuchi.com/campuspass                                                                                                |
-| Age Suitability URL | **<https://nyuchi.com/campuspass/age-suitability>** — the optional ASC field; states 4+, audience, kids questions No |
+| Age Suitability URL | **<https://www.nyuchi.com/campuspass/age-suitability>** — the optional ASC field; states 4+, audience, kids questions No |
 
 **Age rating — never select Made for Kids (irreversible).** CampusPass is built
 for schools, universities and companies; the primary user is a 17–24 student
