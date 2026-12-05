@@ -1,7 +1,7 @@
 # Nyuchi Pass — Marketing Site & App Store Brief
 
 **Product:** Nyuchi Pass (Tools · Workspace Tools)
-**Audience of this brief:** whoever builds the nyuchi.com/pass page and the App Store listing
+**Audience of this brief:** whoever builds the pass.nyuchi.com page and the App Store listing
 **Status:** app feature-complete in `nyuchi/campuspass`; real Apple Pass Type ID certificate obtained and the full signing path is PassKit-verified; TestFlight builds uploading (build 3+ carry card photos + prepaid + the native app shell). Public listing still needs the privacy-policy URL page.
 
 ---
@@ -39,7 +39,7 @@ Contactless door taps cannot be cloned into Wallet by _any_ app — that credent
 - **Voice:** Nyuchi = _technical, reliable, industrious_. Short declaratives. No exclamation marks. African grounding, not African cliché.
 - **Enemy:** "just photograph your card" (loses barcode scanning, looks fake, no Wallet integration) and sketchy pass makers that upload your ID to a server.
 
-## 3. Marketing site — `nyuchi.com/pass`
+## 3. Marketing site — `pass.nyuchi.com`
 
 ### Structure (single page + two thin pages)
 
@@ -72,19 +72,19 @@ Contactless door taps cannot be cloned into Wallet by _any_ app — that credent
 
 ## 4. App Store presence
 
-| Field               | Value                                                                                                              |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Name (30)           | **Nyuchi Pass**                                                                                                    |
-| Subtitle (30)       | **Access cards → Apple Wallet**                                                                                    |
-| Bundle ID           | com.nyuchi.campuspass (set)                                                                                        |
-| Primary category    | **Utilities** (secondary: Education): the audience is no longer students only                                      |
-| Age rating          | **4+** — but **not** Made for Kids; see the warning below                                                          |
-| Privacy label       | **Data Not Collected** — matches the zero-network codebase exactly; do not claim less                              |
-| Keywords (100)      | `access card, id card, wallet pass, student card, staff id, campus card, badge, pkpass, barcode, nfc`              |
-| Requires            | iOS 17.0+, iPhone only                                                                                             |
-| Support URL         | **<https://support.nyuchi.com>**                                                                                   |
-| Marketing URL       | nyuchi.com/pass                                                                                                    |
-| Age Suitability URL | **<https://www.nyuchi.com/pass/age-suitability>** — the optional ASC field; states 4+, audience, kids questions No |
+| Field               | Value                                                                                                          |
+| ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Name (30)           | **Nyuchi Pass**                                                                                                |
+| Subtitle (30)       | **Access cards → Apple Wallet**                                                                                |
+| Bundle ID           | com.nyuchi.campuspass (set)                                                                                    |
+| Primary category    | **Utilities** (secondary: Education): the audience is no longer students only                                  |
+| Age rating          | **4+** — but **not** Made for Kids; see the warning below                                                      |
+| Privacy label       | **Data Not Collected** — matches the zero-network codebase exactly; do not claim less                          |
+| Keywords (100)      | `access card, id card, wallet pass, student card, staff id, campus card, badge, pkpass, barcode, nfc`          |
+| Requires            | iOS 17.0+, iPhone only                                                                                         |
+| Support URL         | **<https://support.nyuchi.com>**                                                                               |
+| Marketing URL       | pass.nyuchi.com                                                                                                |
+| Age Suitability URL | **<https://pass.nyuchi.com/age-suitability>** — the optional ASC field; states 4+, audience, kids questions No |
 
 **Age rating — never select Made for Kids (irreversible).** Nyuchi Pass is built
 for students and adults who carry access cards on any campus or property, and
@@ -168,7 +168,7 @@ Production: real simulator captures at 6.9" (1320×2868, iPhone 18 Pro Max); add
 ## 6. Launch sequence
 
 1. Signing unblocks → TestFlight internal (Nyuchi team) → shoot gated screenshots
-2. Product page: nyuchi.com/pass (TestFlight CTA)
+2. Product page: pass.nyuchi.com (TestFlight CTA)
 3. External TestFlight group (first Beta App Review — submit with the honesty copy above)
 4. App Store submit (same copy; Education/Utilities, 4+, Data Not Collected)
 5. Launch: Product Page Optimization A/B on subtitle variants ("Access cards → Apple Wallet" vs "Your card, in Wallet")

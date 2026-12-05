@@ -9,7 +9,7 @@ grounding, not African cliché.
 - **Truth list is the ceiling.** The app scans a card's barcode, reads
   its NFC chip type/ID, photographs the card, and builds a signed Apple
   Wallet pass — entirely on the phone. Nothing more.
-- **Beta status**: every post points at `nyuchi.com/pass`. No App
+- **Beta status**: every post points at `pass.nyuchi.com`. No App
   Store link exists yet. When the public TestFlight link exists, switch
   the CTA to it; at App Store launch, to the store link.
 - **Never imply door access.** Contactless door credentials are
@@ -34,7 +34,7 @@ grounding, not African cliché.
 > signed pass — entirely on your iPhone. No servers. No accounts.
 > Nothing leaves the phone.
 >
-> Built by Nyuchi in Harare. Beta now: nyuchi.com/pass
+> Built by Nyuchi in Harare. Beta now: pass.nyuchi.com
 
 ### LinkedIn (longer, institution-facing)
 
@@ -53,7 +53,7 @@ grounding, not African cliché.
 > a university, polytech, company or NGO, we would like to hear what
 > would make your holders' lives easier.
 >
-> nyuchi.com/pass
+> pass.nyuchi.com
 
 ### Instagram (visual: Indigo Dusk pass on dark mode)
 
@@ -78,7 +78,7 @@ grounding, not African cliché.
 > 2. Pick one of seven heritage themes.
 > 3. Add the signed pass to Wallet.
 >
-> nyuchi.com/pass
+> pass.nyuchi.com
 
 **Instagram (visual: the seven themes side by side):**
 
@@ -94,7 +94,7 @@ grounding, not African cliché.
 > The dining hall doesn't care that you left your card in your other
 > jacket. Your phone is the one thing you didn't leave behind.
 >
-> Nyuchi Pass. Your ID, in Wallet. nyuchi.com/pass
+> Nyuchi Pass. Your ID, in Wallet. pass.nyuchi.com
 
 **X (privacy):**
 
@@ -102,7 +102,7 @@ grounding, not African cliché.
 > your data" — the code to send it does not exist.
 >
 > Your card, your photos, your pass. They stay on your iPhone.
-> nyuchi.com/pass
+> pass.nyuchi.com
 
 ### Universities, higher ed, polytech
 
@@ -120,14 +120,14 @@ grounding, not African cliché.
 >
 > Running an official program, or thinking about it? Talk to us — > <hello.com>. The stopgap and the destination can be cousins.
 >
-> nyuchi.com/pass
+> pass.nyuchi.com
 
 **X:**
 
 > For university ID offices: your students' cards live in their
 > camera roll today. Nyuchi Pass puts them in Wallet — signed, on-device,
 > Data Not Collected. The official door-credential program stays yours.
-> Talk to us. nyuchi.com/pass
+> Talk to us. pass.nyuchi.com
 
 ### Companies
 
@@ -143,13 +143,13 @@ grounding, not African cliché.
 > file.
 >
 > iPhone beta now. <hello@nyuchi.com> for the company conversation.
-> nyuchi.com/pass
+> pass.nyuchi.com
 
 **X:**
 
 > Your staff's ID cards, in Wallet, without a single byte leaving their
 > phones. Nyuchi Pass builds the signed pass on-device — the barcode your
-> turnstiles and tills already scan, in Apple Wallet. nyuchi.com/pass
+> turnstiles and tills already scan, in Apple Wallet. pass.nyuchi.com
 
 ### NGOs and missions
 
@@ -166,7 +166,7 @@ grounding, not African cliché.
 > to go.
 >
 > Built in Harare, for the environments we work in. <hello.com>.
-> nyuchi.com/pass
+> pass.nyuchi.com
 
 ---
 
@@ -180,20 +180,20 @@ grounding, not African cliché.
 > image on the Wallet pass; both live inside the signed pass file,
 > pinch-to-zoom in the app. The physical card can stay in the drawer.
 >
-> nyuchi.com/pass
+> pass.nyuchi.com
 
 **Prepaid (X):**
 
 > If your card doubles as a prepaid card, keep the balance on the pass
 > — a PREPAID field, updated by you. Nyuchi Pass is offline by design;
-> it never guesses your money. nyuchi.com/pass
+> it never guesses your money. pass.nyuchi.com
 
 **NFC (X):**
 
 > Tap the card. Nyuchi Pass reads the chip type and chip ID, so the pass
 > references the exact card in your hand. (Honest note: the tap
 > identifies the card. Access credentials stay with your school's
-> issuer program.) nyuchi.com/pass
+> issuer program.) pass.nyuchi.com
 
 **Honesty (X / LinkedIn):**
 
@@ -205,7 +205,7 @@ grounding, not African cliché.
 > issued by your school through Apple's official program, and anyone
 > who tells you otherwise is selling your data.
 >
-> nyuchi.com/pass
+> pass.nyuchi.com
 
 ---
 

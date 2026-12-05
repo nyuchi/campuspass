@@ -26,8 +26,9 @@ and need no typing.
 | Description                    | See "Description skeleton" in `MARKETING-BRIEF.md` §4 — paste verbatim (lead with the outcome; the first 3 lines render before "more").                                                                          |
 | Keywords (100)                 | the keyword list below this table                                                                                                                                                                                |
 | Support URL                    | **<https://support.nyuchi.com>**                                                                                                                                                                                 |
-| Marketing URL                  | **<https://www.nyuchi.com/pass>**                                                                                                                                                                                |
-| Age Suitability URL (optional) | `nyuchi.com/pass/age-suitability`                                                                                                                                                                                |
+| Marketing URL                  | **<https://pass.nyuchi.com>**                                                                                                                                                                                    |
+| Privacy Policy URL             | **<https://pass.nyuchi.com/privacy>**                                                                                                                                                                            |
+| Age Suitability URL (optional) | `pass.nyuchi.com/age-suitability`                                                                                                                                                                                |
 | Copyright                      | **2026 Nyuchi Africa (Pvt) Ltd**                                                                                                                                                                                 |
 
 Keywords (100 characters, paste as one line):
