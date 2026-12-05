@@ -39,6 +39,23 @@ entitlements, committed files. Method: line review of `CampusPass/`
   `KeychainStore` — benign (the read path surfaces failures), noted for
   polish only.
 
+## Nyuchi's bundled signing identity (owner decision, 2026-12-05)
+
+Release builds now carry Nyuchi's Pass Type ID identity
+(`NyuchiPassIdentity.p12` and its password) so anyone can add a pass with
+no Apple Developer account. Accepted trade-off:
+
+- The key ships inside every copy of the app, so a determined person can
+  extract it and sign passes that Wallet shows as Nyuchi's. The password
+  file adds no protection and is not meant to.
+- Mitigations: the identity can only sign Wallet passes (a Pass Type ID
+  certificate, not code signing or TLS); it is never committed (git-ignored,
+  copied in by `release-testflight.sh` and removed after the archive); if it
+  is abused, Apple revokes the certificate and the next build ships a new
+  one. Use a Pass Type ID dedicated to CampusPass, never one shared with
+  other Nyuchi passes.
+- A user-imported identity always takes precedence.
+
 ## Guard added
 
 `CampusPassTests/NFCWiringTests.swift` fails the build if the NFC

@@ -39,6 +39,26 @@ echo "==> Team: $TEAM_ID"
 # archive UNSIGNED, then let -exportArchive sign with the Apple Distribution
 # cert (teamID in ExportOptions-Upload.plist) and upload in one step — App
 # Store profiles need no devices.
+# --- Nyuchi's pass certificate: every pass is signed with it, so anyone can
+# add a pass to Wallet with no setup. It comes from outside the repository
+# (never committed) and is removed again after the archive.
+#   NYUCHI_PASS_P12=~/secure/NyuchiPass.p12 NYUCHI_PASS_P12_PASSWORD=... ./release-testflight.sh
+# ALLOW_NO_NYUCHI_PASS=1 builds without it (users then import their own).
+RES=CampusPass/Resources
+if [[ -n "${NYUCHI_PASS_P12:-}" ]]; then
+  [[ -f "$NYUCHI_PASS_P12" ]] || { echo "✗ NYUCHI_PASS_P12 not found: $NYUCHI_PASS_P12"; exit 2; }
+  [[ -n "${NYUCHI_PASS_P12_PASSWORD:-}" ]] || { echo "✗ NYUCHI_PASS_P12_PASSWORD is not set"; exit 2; }
+  cp "$NYUCHI_PASS_P12" "$RES/NyuchiPassIdentity.p12"
+  printf '%s' "$NYUCHI_PASS_P12_PASSWORD" > "$RES/NyuchiPassIdentity.password"
+  trap 'rm -f "$RES/NyuchiPassIdentity.p12" "$RES/NyuchiPassIdentity.password"' EXIT
+  echo "==> Nyuchi pass certificate bundled"
+elif [[ "${ALLOW_NO_NYUCHI_PASS:-}" != "1" ]]; then
+  echo "✗ NYUCHI_PASS_P12 is not set. Release builds sign passes with Nyuchi's"
+  echo "  certificate; set NYUCHI_PASS_P12 and NYUCHI_PASS_P12_PASSWORD, or"
+  echo "  ALLOW_NO_NYUCHI_PASS=1 to build without it."
+  exit 2
+fi
+
 echo "==> 2/5 Archive (device, unsigned; signing happens at export)"
 rm -rf build/CampusPass.xcarchive build/ipa
 xcodebuild archive -project CampusPass.xcodeproj -scheme CampusPass \

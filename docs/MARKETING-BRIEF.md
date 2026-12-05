@@ -8,17 +8,17 @@
 
 ## 1. Product snapshot
 
-**One-liner:** CampusPass turns a physical student ID into a signed Apple Wallet pass, entirely on the phone — scan the card's barcode, tap its NFC chip, pick a theme, add to Wallet.
+**One-liner:** CampusPass turns the access card of any campus or property into a signed Apple Wallet pass, for any student or adult, entirely on the phone — scan the card's barcode, tap its NFC chip, pick a theme, add to Wallet.
 
 **Tagline options (pick one, use everywhere):**
 
-- "Your student ID, in Apple Wallet."
+- "Your access card, in Apple Wallet."
 - "Scan your card. Keep it in Wallet."
-- "The student ID you can't forget at home."
+- "The access card you can't forget at home."
 
 **What it actually does (truth list — marketing may not exceed this):**
 
-1. Scans the printed barcode on a student ID (QR, PDF417, Code 128, Aztec) with the camera — or type the details manually.
+1. Scans the printed barcode on an access or ID card (QR, PDF417, Code 128, Aztec) with the camera — or type the details manually.
 2. Reads the card's NFC chip type and chip ID by tap (iPhone 7+; entitlement-gated).
 3. Builds a **cryptographically signed** pass (real PassKit signing: CMS/PKCS#7, Apple WWDR chain) and adds it to Apple Wallet — or exports a `.pkpass` to share.
 4. Seven pass themes from the Mzizi heritage palette (Savanna, Baobab, Indigo Dusk, Sunset, River, Kalahari, Hematite); the pass carries the same barcode, so optical readers accept it.
@@ -27,13 +27,14 @@
 7. Everything stays on device: no accounts, no servers, zero network requests.
 
 **The honesty pillar (differentiator — make it marketing, not fine print):**
-Contactless door taps cannot be cloned into Wallet by _any_ app — that credential is issued by schools through Apple's official program. CampusPass says this plainly in-app ("How far this pass goes") and the site should too. The promise is: _your barcode and your ID, in Wallet, private by design._ Never imply door-access cloning.
+Contactless door taps cannot be cloned into Wallet by _any_ app — that credential is issued by the card's owner (a university, employer or building) through Apple's official program. CampusPass says this plainly in-app ("How far this pass goes") and the site should too. The promise is: _your barcode and your ID, in Wallet, private by design._ Never imply door-access cloning.
 
 ## 2. Positioning
 
 - **Category:** personal utility / education life, sold on **privacy + craft** (real signing engine, Mzizi design system, Nyuchi gold brand).
-- **Primary user:** university/college students (17–24) who forget or damage cards.
-- **Secondary:** parents buying a solution for a student; school admins evaluating a stopgap before an official issuer program.
+- **Who it is for (owner, 5 Dec 2026):** any student or adult who carries an access card, on any campus or property that uses them: universities, colleges, schools, offices, residential estates, gyms and clubs. Not a student-only product.
+- **Primary users:** people who forget or damage their cards: students, staff and employees, residents and members.
+- **Secondary:** parents buying a solution for a student; card issuers (campus ID offices, facilities and building managers) evaluating a stopgap before an official Wallet programme.
 - **Voice:** Nyuchi = _technical, reliable, industrious_. Short declaratives. No exclamation marks. African grounding, not African cliché.
 - **Enemy:** "just photograph your card" (loses barcode scanning, looks fake, no Wallet integration) and sketchy pass makers that upload your ID to a server.
 
@@ -73,20 +74,22 @@ Contactless door taps cannot be cloned into Wallet by _any_ app — that credent
 | Field               | Value                                                                                                                    |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Name (30)           | **CampusPass by Nyuchi**                                                                                                 |
-| Subtitle (30)       | **Student ID → Apple Wallet**                                                                                            |
+| Subtitle (30)       | **Access cards → Apple Wallet**                                                                                          |
 | Bundle ID           | com.nyuchi.campuspass (set)                                                                                              |
-| Primary category    | **Education** (secondary: Utilities)                                                                                     |
+| Primary category    | **Utilities** (secondary: Education): the audience is no longer students only                                            |
 | Age rating          | **4+** — but **not** Made for Kids; see the warning below                                                                |
 | Privacy label       | **Data Not Collected** — matches the zero-network codebase exactly; do not claim less                                    |
-| Keywords (100)      | `student id, wallet pass, student card, campus card, pkpass, id card, barcode, college, university, nfc`                 |
+| Keywords (100)      | `access card, id card, wallet pass, student card, staff id, campus card, badge, pkpass, barcode, nfc`                    |
 | Requires            | iOS 17.0+, iPhone only                                                                                                   |
 | Support URL         | **<https://support.nyuchi.com>**                                                                                         |
 | Marketing URL       | nyuchi.com/campuspass                                                                                                    |
 | Age Suitability URL | **<https://www.nyuchi.com/campuspass/age-suitability>** — the optional ASC field; states 4+, audience, kids questions No |
 
 **Age rating — never select Made for Kids (irreversible).** CampusPass is built
-for schools, universities and companies; the primary user is a 17–24 student
-holding an ID card, not a young child. In the App Store Connect age-rating
+for students and adults who carry access cards on any campus or property, and
+it can be used from daycare up: for a young child, a parent adds the card on
+their own iPhone. That is what **4+** means. "Made for Kids" is something else:
+a Kids Category designation that would bind every future update. In the App Store Connect age-rating
 questionnaire, answer **No** to "Made for Ages 5 and under" / the Kids
 questions, and leave the calculated rating at **4+**. Once a Made for Kids app
 is approved, the app **and every subsequent update** are bound to the Kids
@@ -99,8 +102,9 @@ set the kids question to No, keep 4+.
 **Description skeleton** (first 3 lines render before "more" — lead with the outcome):
 
 ```
-Your student ID, in Apple Wallet.
+Your access card, in Apple Wallet.
 
+For any student or adult whose campus, office or building uses access cards.
 Scan your card's barcode, tap its chip, choose a theme — and add a real,
 signed pass to Apple Wallet. Everything happens on your iPhone: no account,
 no upload, no servers. CampusPass contains zero networking code.
@@ -114,21 +118,23 @@ WHY IT'S DIFFERENT
 • Private by design — no data collection, nothing to leak
 • Seven heritage themes from the Mzizi design system
 • NFC tap reads your card's chip ID to identify the exact card
-• Works anywhere your card's barcode is scanned: dining, library, printing
+• Works anywhere your card's barcode is scanned or your card is shown:
+  front desks, dining, libraries, printing, gyms, events
 
 AN HONEST NOTE
-No app can clone contactless door access — that credential is issued by your
-school through Apple's official program. CampusPass gives you the next best
+No app can clone contactless door or gate access — that credential is issued
+by whoever owns the card (your university, employer or building) through
+Apple's official program. CampusPass gives you the next best
 thing done right: your barcode and your ID, always in Wallet.
 
 REQUIREMENTS
-iPhone, iOS 17 or later. Adding passes to Wallet requires a one-time
-Pass Type ID certificate from your Apple Developer account (guided in-app).
+iPhone, iOS 17 or later. No account and no setup: passes are signed on
+your iPhone with Nyuchi's certificate.
 ```
 
-(Note for TestFlight phase: certificate step is per-user; when Nyuchi publishes with its own pass certificate the certificate line changes — confirm before App Review.)
+(Signing, owner, 5 December 2026: Nyuchi signs every pass with its own Pass Type ID certificate, bundled with release builds by `release-testflight.sh`. A user may still import their own in Signing & Setup. Builds before this change needed a per-user certificate.)
 
-**Promotional text (170, editable anytime):** "Now in beta — scan, theme, and add your student ID to Apple Wallet. Nothing leaves your phone."
+**Promotional text (170, editable anytime):** "Now in beta: scan, theme and add your campus, office or building access card to Apple Wallet. For any student or adult. Nothing leaves your phone."
 
 ### Screenshots (6.9" — captured Nov 6 2026, `store-assets/screenshots/`)
 
@@ -164,7 +170,7 @@ Production: real simulator captures at 6.9" (1320×2868, iPhone 18 Pro Max); add
 2. Product page: nyuchi.com/campuspass (TestFlight CTA)
 3. External TestFlight group (first Beta App Review — submit with the honesty copy above)
 4. App Store submit (same copy; Education/Utilities, 4+, Data Not Collected)
-5. Launch: Product Page Optimization A/B on subtitle variants ("Student ID → Apple Wallet" vs "Your card, in Wallet")
+5. Launch: Product Page Optimization A/B on subtitle variants ("Access cards → Apple Wallet" vs "Your card, in Wallet")
 6. Post-launch: school-issuer conversation page (the "For schools" CTA graduates to a real program pitch)
 
 ## 7. Out of scope (deliberate)

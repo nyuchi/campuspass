@@ -23,10 +23,10 @@ struct PassPreviewView: View {
                         .frame(width: 28, height: 28)
                 }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(card.schoolName.isEmpty ? "School Name" : card.schoolName)
+                    Text(card.schoolName.isEmpty ? "Organisation" : card.schoolName)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(theme.ink)
-                    Text("STUDENT ID")
+                    Text("ID")
                         .font(.caption2)
                         .foregroundStyle(theme.label)
                 }

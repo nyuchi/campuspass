@@ -31,10 +31,11 @@ enum PassAssembler {
     }
 
     static func buildSignedPkpass(card: StudentCard, certs: CertificateStore) throws -> Data {
-        guard certs.identityImported, let (identity, _) = certs.loadIdentity() else {
-            throw AssembleError.notConfigured("import your Pass Type ID certificate (.p12) in Signing & Setup first.")
+        guard let (identity, _) = certs.loadIdentity() else {
+            throw AssembleError.notConfigured("this build has no Nyuchi pass certificate. Import your own Pass Type ID certificate (.p12) in Signing & Setup.")
         }
-        guard !certs.config.teamIdentifier.isEmpty, !certs.config.passTypeIdentifier.isEmpty else {
+        let ids = certs.effectiveConfig
+        guard !ids.teamIdentifier.isEmpty, !ids.passTypeIdentifier.isEmpty else {
             throw AssembleError.notConfigured("Team ID and Pass Type Identifier must be set in Signing & Setup.")
         }
 
@@ -73,18 +74,18 @@ enum PassAssembler {
 
         let theme = card.theme
         let spec = PassSpec(
-            teamIdentifier: certs.config.teamIdentifier,
-            passTypeIdentifier: certs.config.passTypeIdentifier,
+            teamIdentifier: ids.teamIdentifier,
+            passTypeIdentifier: ids.passTypeIdentifier,
             organizationName: school,
-            description: "\(school) Student ID",
+            description: "\(school) card",
             serialNumber: sanitized(card.serialNumber, cap: 64),
             logoText: school,
             backgroundColor: theme.passBackground,
             foregroundColor: theme.passForeground,
             labelColor: theme.passLabel,
-            headerFields: [.init("studentid", "STUDENT ID", studentID)],
+            headerFields: [.init("studentid", "ID", studentID)],
             primaryFields: [.init("name", "NAME", name.uppercased())],
-            secondaryFields: [.init("school", "SCHOOL", school)],
+            secondaryFields: [.init("school", "ISSUED BY", school)],
             auxiliaryFields: aux,
             backFields: backFields,
             barcode: barcodeMessage.isEmpty

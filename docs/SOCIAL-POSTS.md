@@ -27,9 +27,10 @@ grounding, not African cliché.
 
 ### X / Twitter
 
-> Your student ID, in Apple Wallet.
+> Your access card, in Apple Wallet.
 >
-> CampusPass scans the card's barcode, photographs it, and builds a real
+> For any student or adult whose campus, office or building uses access
+> cards. CampusPass scans the card's barcode, photographs it, and builds a real
 > signed pass — entirely on your iPhone. No servers. No accounts.
 > Nothing leaves the phone.
 >
@@ -37,11 +38,13 @@ grounding, not African cliché.
 
 ### LinkedIn (longer, institution-facing)
 
-> We built CampusPass because students lose things — and the one thing
-> they can't lose is their ID.
+> We built CampusPass because people lose things — and the one thing
+> they can't lose is the card that gets them in.
 >
-> CampusPass turns a physical student or staff ID into a signed Apple
-> Wallet pass. Scan the barcode, photograph the card, pick a theme, add
+> CampusPass turns a physical access card into a signed Apple Wallet
+> pass: a university ID, a staff badge, a residential estate or gym card.
+> It is for any student or adult, on any campus or property that uses
+> access cards. Scan the barcode, photograph the card, pick a theme, add
 > to Wallet. The signing happens on the phone: no servers, no accounts,
 > zero network requests. The App Store privacy label is Data Not
 > Collected — by architecture, not policy.
@@ -65,7 +68,7 @@ grounding, not African cliché.
 
 ## 2. Audience posts
 
-### Students and staff (individuals — the primary user)
+### Students, staff, residents and members (individuals — the primary user)
 
 **X:**
 
@@ -208,7 +211,7 @@ grounding, not African cliché.
 
 ## 4. Hashtag bank (two or three per post, never all)
 
-`#CampusPass` `#StudentID` `#AppleWallet` `#Highered` `#EdTech`
+`#CampusPass` `#AccessCard` `#StudentID` `#AppleWallet` `#Highered` `#EdTech`
 `#BuiltInZimbabwe` `#Nyuchi` `#PrivacyByDesign` `#DataNotCollected`
 `#Polytech` `#CampusLife` `#FieldOps` (NGO posts)
 

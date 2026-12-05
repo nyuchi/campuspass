@@ -17,7 +17,7 @@ enum ActiveSheet: Identifiable {
     }
 }
 
-/// Holds the student card and app navigation state; persists the card.
+/// Holds the card and app navigation state; persists the card.
 /// Private by design: everything stays on device — no servers, no accounts,
 /// zero network requests.
 @MainActor
@@ -73,7 +73,7 @@ final class AppModel: ObservableObject {
     func addToWallet() {
         do {
             let data = try PassAssembler.buildSignedPkpass(card: card, certs: certs)
-            try writePassData(data, name: "student-id.pkpass")
+            try writePassData(data, name: "campuspass-card.pkpass")
             walletPassData = data
             activeSheet = .addPass
         } catch {
@@ -84,9 +84,9 @@ final class AppModel: ObservableObject {
     func exportPkpass() {
         do {
             let data = try PassAssembler.buildSignedPkpass(card: card, certs: certs)
-            try writePassData(data, name: "student-id.pkpass")
-            statusMessage = "student-id.pkpass saved — share it and open it on your iPhone to add to Wallet."
-            activeSheet = .share(FileManager.default.temporaryDirectory.appendingPathComponent("student-id.pkpass"))
+            try writePassData(data, name: "campuspass-card.pkpass")
+            statusMessage = "campuspass-card.pkpass saved — share it and open it on your iPhone to add to Wallet."
+            activeSheet = .share(FileManager.default.temporaryDirectory.appendingPathComponent("campuspass-card.pkpass"))
         } catch {
             errorMessage = error.localizedDescription
         }

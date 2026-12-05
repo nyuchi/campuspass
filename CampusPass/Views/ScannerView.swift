@@ -122,7 +122,7 @@ struct ScannerScreen: View {
                     .ignoresSafeArea()
                     .overlay(alignment: .bottom) {
                         scannerFooter(
-                            hint: "Point the camera at the barcode on your student ID — it captures automatically.",
+                            hint: "Point the camera at the barcode on your card — it captures automatically.",
                             hintColor: .white
                         )
                         .background(

@@ -55,9 +55,10 @@ docs/MARKETING-BRIEF.md     marketing site + App Store copy brief
 - Xcode with an iOS simulator (built and tested with Xcode on iOS 26
   simulators; this Mac needs `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`
   if `xcode-select` points at Command Line Tools).
-- To **add passes to Wallet**: an Apple Developer Program membership. Wallet
-  cryptographically verifies every pass against Apple's chain — there is no
-  way around this, by design.
+- To **add passes to Wallet**: a Pass Type ID certificate. Wallet
+  cryptographically verifies every pass against Apple's chain. Release builds
+  bundle **Nyuchi's** certificate, so people using the app need nothing; a
+  build without it asks the user to import their own (see below).
 - To **run on a real iPhone**: any signing team in Xcode (free teams work for
   the app itself; only the pass certificate needs the paid program).
 
@@ -82,6 +83,21 @@ CMS sign→verify round trip, and — when `TEST_RUNNER_REAL_P12_PATH` /
 `TEST_RUNNER_REAL_P12_PASSWORD` point at your real `.p12` — an end-to-end
 **PassKit acceptance test** that signs a photo-bearing pass with your real
 Apple certificate and asserts iOS PassKit accepts it.
+
+## Nyuchi signs every pass (release builds)
+
+`release-testflight.sh` bundles Nyuchi's pass identity from outside the
+repository and removes it again after the archive:
+
+```zsh
+NYUCHI_PASS_P12=~/secure/NyuchiPass.p12 NYUCHI_PASS_P12_PASSWORD=... ./release-testflight.sh
+```
+
+It is copied to `CampusPass/Resources/NyuchiPassIdentity.p12` (plus a
+`.password` file), both git-ignored. Without `NYUCHI_PASS_P12` the script
+stops, unless `ALLOW_NO_NYUCHI_PASS=1`. The trade-off (the key ships inside
+the app) is in `docs/SECURITY-REVIEW.md`. Make the `.p12` with the steps
+below, using a Pass Type ID dedicated to CampusPass.
 
 ## Setting up real pass signing (one time)
 

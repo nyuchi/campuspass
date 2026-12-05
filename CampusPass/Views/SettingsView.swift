@@ -16,6 +16,15 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                if certs.usingNyuchiIdentity {
+                    Section {
+                        Label("Passes are signed by Nyuchi", systemImage: "checkmark.seal.fill")
+                            .foregroundStyle(Brand.successText)
+                    } footer: {
+                        Text("Nothing to set up: add your pass to Apple Wallet. Everything below is optional, for people who want to sign with their own Apple Developer certificate.")
+                    }
+                }
+
                 Section {
                     if certs.identityImported {
                         Label("Pass signing identity imported", systemImage: "checkmark.seal.fill")
@@ -29,8 +38,10 @@ struct SettingsView: View {
                             certs.removeIdentity()
                         }
                     } else {
-                        Label("No signing identity yet", systemImage: "key.slash")
-                            .foregroundStyle(Brand.warningText)
+                        if !certs.usingNyuchiIdentity {
+                            Label("No signing identity yet", systemImage: "key.slash")
+                                .foregroundStyle(Brand.warningText)
+                        }
                         Button {
                             importingP12 = true
                         } label: {
@@ -38,7 +49,7 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Text("Signing identity")
+                    Text(certs.usingNyuchiIdentity ? "Your own certificate (optional)" : "Signing identity")
                 } footer: {
                     Text("Passes must be signed with a Pass Type ID certificate issued by Apple. Import the .p12 you exported from Keychain Access (private key included).")
                 }

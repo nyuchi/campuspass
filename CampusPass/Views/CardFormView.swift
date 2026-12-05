@@ -13,8 +13,8 @@ struct CardFormView: View {
         Group {
             Section("Card details") {
                 TextField("Full name", text: $model.card.fullName, prompt: Text("Bryan Fawcett"))
-                TextField("School", text: $model.card.schoolName, prompt: Text("Springfield University"))
-                TextField("Student ID number", text: $model.card.studentID, prompt: Text("88123456"))
+                TextField("Campus or organisation", text: $model.card.schoolName, prompt: Text("Springfield University"))
+                TextField("ID number", text: $model.card.studentID, prompt: Text("88123456"))
                 TextField("Valid through", text: $model.card.validThrough, prompt: Text("05/2027"))
                 avatarRow
             }
