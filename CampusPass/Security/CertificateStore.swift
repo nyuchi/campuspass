@@ -4,6 +4,13 @@ import Security
 /// Loads / stores the Pass Type ID signing identity (a .p12 with private key)
 /// plus the Apple WWDR intermediates, and derives teamIdentifier /
 /// passTypeIdentifier from the certificate automatically.
+///
+/// Two identities, in order of precedence:
+/// 1. one the user imported (their own Apple Developer certificate);
+/// 2. Nyuchi's, bundled with release builds, so anyone can add a pass with
+///    no setup. `release-testflight.sh` copies `NyuchiPassIdentity.p12` and
+///    its `.password` into Resources from outside the repository; they are
+///    git-ignored and never committed. A build without them falls back to (1).
 @MainActor
 final class CertificateStore: ObservableObject {
 
@@ -16,6 +23,9 @@ final class CertificateStore: ObservableObject {
     @Published private(set) var identityImported = false
     @Published private(set) var identityDescription = ""   // issuer CN for display
     @Published private(set) var lastError: String?
+    /// True when passes will be signed with Nyuchi's bundled identity.
+    @Published private(set) var usingNyuchiIdentity = false
+    private var bundledInfo: CertificateInfo?
 
     private var p12URL: URL { AppFolders.support.appendingPathComponent("identity.p12") }
     private var configURL: URL { AppFolders.support.appendingPathComponent("config.json") }
@@ -27,10 +37,46 @@ final class CertificateStore: ObservableObject {
         if identityImported, let (_, info) = loadIdentity() {
             identityDescription = info.commonName ?? "Pass Type ID certificate"
         }
+        refreshBundledIdentity()
+    }
+
+    /// The identifiers passes are built with: the user's own when they
+    /// imported a certificate, otherwise those of Nyuchi's bundled one.
+    var effectiveConfig: Config {
+        if identityImported { return config }
+        guard let info = bundledInfo else { return config }
+        return Config(teamIdentifier: info.teamIdentifier ?? "",
+                      passTypeIdentifier: info.passTypeIdentifier ?? "")
     }
 
     var isReady: Bool {
-        identityImported && !config.teamIdentifier.isEmpty && !config.passTypeIdentifier.isEmpty
+        let c = effectiveConfig
+        return (identityImported || usingNyuchiIdentity)
+            && !c.teamIdentifier.isEmpty && !c.passTypeIdentifier.isEmpty
+    }
+
+    // MARK: Nyuchi's bundled identity
+
+    private static let bundledName = "NyuchiPassIdentity"
+
+    private func loadBundledIdentity() -> (SecIdentity, CertificateInfo)? {
+        guard let p12 = Bundle.main.url(forResource: Self.bundledName, withExtension: "p12"),
+              let pwURL = Bundle.main.url(forResource: Self.bundledName, withExtension: "password"),
+              let data = try? Data(contentsOf: p12),
+              let password = try? String(contentsOf: pwURL, encoding: .utf8) else { return nil }
+        let trimmed = password.trimmingCharacters(in: .whitespacesAndNewlines)
+        return try? importAndValidate(data: data, password: trimmed)
+    }
+
+    private func refreshBundledIdentity() {
+        if identityImported {
+            bundledInfo = nil
+            usingNyuchiIdentity = false
+            return
+        }
+        bundledInfo = loadBundledIdentity()?.1
+        usingNyuchiIdentity = bundledInfo?.teamIdentifier != nil
+            && bundledInfo?.passTypeIdentifier != nil
     }
 
     // MARK: Import
@@ -53,6 +99,7 @@ final class CertificateStore: ObservableObject {
             saveConfig()
             identityImported = true
             identityDescription = info.commonName ?? "Pass Type ID certificate"
+            refreshBundledIdentity()
             lastError = nil
             _ = identity // validated above
         } catch {
@@ -83,6 +130,7 @@ final class CertificateStore: ObservableObject {
     // MARK: Load at pass-build time
 
     func loadIdentity() -> (SecIdentity, CertificateInfo)? {
+        if !identityImported { return loadBundledIdentity() }
         guard let data = try? Data(contentsOf: p12URL),
               let password = KeychainStore.password() else { return nil }
         guard let (identity, info) = try? importAndValidate(data: data, password: password) else { return nil }
@@ -130,6 +178,7 @@ final class CertificateStore: ObservableObject {
         KeychainStore.removePassword()
         identityImported = false
         identityDescription = ""
+        refreshBundledIdentity()
     }
 
     // MARK: Persistence

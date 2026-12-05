@@ -67,7 +67,7 @@ enum PassImages {
                 mark.draw(in: CGRect(x: 10, y: 24, width: 48, height: 48))
             }
 
-            let name = schoolName.isEmpty ? "STUDENT ID" : schoolName.uppercased()
+            let name = schoolName.isEmpty ? "ACCESS CARD" : schoolName.uppercased()
             drawFittingText(name, in: CGRect(x: 70, y: 0, width: 244, height: 96),
                             color: textColor, maxFontSize: 26, bold: true)
         }

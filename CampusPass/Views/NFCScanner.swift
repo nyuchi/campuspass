@@ -26,7 +26,7 @@ final class NFCScanner: NSObject, ObservableObject, NFCNDEFReaderSessionDelegate
         let s = NFCNDEFReaderSession(delegate: self,
                                      queue: nil,
                                      invalidateAfterFirstRead: false)
-        s.alertMessage = "Hold your student ID flat against the back of the iPhone."
+        s.alertMessage = "Hold your card flat against the back of the iPhone."
         session = s
         scanning = true
         s.begin()
@@ -170,7 +170,7 @@ struct NFCScreen: View {
             Image(systemName: "wave.3.right.circle")
                 .font(.system(size: 52))
                 .foregroundStyle(Brand.accentText)
-            Text("Hold your student ID flat against the back of the iPhone, near the top, then start scanning.")
+            Text("Hold your card flat against the back of the iPhone, near the top, then start scanning.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Brand.neutralText)
         }

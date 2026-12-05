@@ -12,7 +12,7 @@ struct ContentView: View {
 
     var body: some View {
         TabView(selection: $model.selectedTab) {
-            AppShell(title: "CampusPass") {
+            AppShell(title: "Nyuchi Pass") {
                 scanSections
             }
             .tabItem { Label("Scan", systemImage: "barcode.viewfinder") }
@@ -115,7 +115,7 @@ struct ContentView: View {
                             .frame(width: 28, height: 28)
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("CampusPass")
+                        Text("Nyuchi Pass")
                             .font(.title3.weight(.semibold))
                         Text("by Nyuchi")
                             .font(.caption)

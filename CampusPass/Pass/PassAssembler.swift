@@ -31,21 +31,22 @@ enum PassAssembler {
     }
 
     static func buildSignedPkpass(card: StudentCard, certs: CertificateStore) throws -> Data {
-        guard certs.identityImported, let (identity, _) = certs.loadIdentity() else {
-            throw AssembleError.notConfigured("import your Pass Type ID certificate (.p12) in Signing & Setup first.")
+        guard let (identity, _) = certs.loadIdentity() else {
+            throw AssembleError.notConfigured("this build has no Nyuchi pass certificate. Import your own Pass Type ID certificate (.p12) in Signing & Setup.")
         }
-        guard !certs.config.teamIdentifier.isEmpty, !certs.config.passTypeIdentifier.isEmpty else {
+        let ids = certs.effectiveConfig
+        guard !ids.teamIdentifier.isEmpty, !ids.passTypeIdentifier.isEmpty else {
             throw AssembleError.notConfigured("Team ID and Pass Type Identifier must be set in Signing & Setup.")
         }
 
         let name = sanitized(card.fullName, cap: 120)
         let school = sanitized(card.schoolName, cap: 120)
-        let studentID = sanitized(card.studentID, cap: 40)
+        let userID = sanitized(card.userID, cap: 40)
         let validThrough = sanitized(card.validThrough, cap: 40)
         let barcodeMessage = sanitized(card.barcodeMessage, cap: 500)
 
         var backFields: [PassSpec.Field] = [
-            .init("issued", "ISSUED VIA", "CampusPass by Nyuchi Tools"),
+            .init("issued", "ISSUED VIA", "Nyuchi Pass"),
             .init("app", "ABOUT", "This pass carries the same barcode as the physical card. Readers that optically scan the card's barcode will accept it."),
         ]
         if !card.nfcUID.isEmpty {
@@ -53,13 +54,13 @@ enum PassAssembler {
         }
         if card.cardFrontPhoto != nil || card.cardBackPhoto != nil {
             backFields.append(.init("photos", "PHYSICAL CARD",
-                                    "Photos of the front and back of the card are embedded in this pass file and shown in CampusPass."))
+                                    "Photos of the front and back of the card are embedded in this pass file and shown in Nyuchi Pass."))
         }
 
         let prepaid = sanitized(card.prepaidBalance, cap: 40)
         if !prepaid.isEmpty {
             backFields.insert(.init("prepaid", "PREPAID BALANCE",
-                                    "\(prepaid) — this card also works as a prepaid/stored-value card. Balance is maintained in CampusPass; ask card services to reload the physical card."),
+                                    "\(prepaid) — this card also works as a prepaid/stored-value card. Balance is maintained in Nyuchi Pass; ask card services to reload the physical card."),
                               at: 1)
         }
 
@@ -73,23 +74,23 @@ enum PassAssembler {
 
         let theme = card.theme
         let spec = PassSpec(
-            teamIdentifier: certs.config.teamIdentifier,
-            passTypeIdentifier: certs.config.passTypeIdentifier,
+            teamIdentifier: ids.teamIdentifier,
+            passTypeIdentifier: ids.passTypeIdentifier,
             organizationName: school,
-            description: "\(school) Student ID",
+            description: "\(school) card",
             serialNumber: sanitized(card.serialNumber, cap: 64),
             logoText: school,
             backgroundColor: theme.passBackground,
             foregroundColor: theme.passForeground,
             labelColor: theme.passLabel,
-            headerFields: [.init("studentid", "STUDENT ID", studentID)],
+            headerFields: [.init("userid", "ID", userID)],
             primaryFields: [.init("name", "NAME", name.uppercased())],
-            secondaryFields: [.init("school", "SCHOOL", school)],
+            secondaryFields: [.init("school", "ISSUED BY", school)],
             auxiliaryFields: aux,
             backFields: backFields,
             barcode: barcodeMessage.isEmpty
                 ? nil
-                : .init(message: barcodeMessage, format: card.barcodeKind.passFormat, altText: studentID)
+                : .init(message: barcodeMessage, format: card.barcodeKind.passFormat, altText: userID)
         )
 
         var files: [String: Data] = [:]

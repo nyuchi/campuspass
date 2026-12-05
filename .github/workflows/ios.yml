@@ -1,0 +1,35 @@
+# Builds the iOS app and runs its XCTests on every pull request and every
+# push to main, on a GitHub-hosted Mac with no signing. TestFlight uploads
+# still run from release-testflight.sh on the owner's Mac.
+name: iOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: build and test
+    runs-on: macos-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Use the newest Xcode on the runner
+        run: |
+          xcode=$(find /Applications -maxdepth 1 -name 'Xcode*.app' | sort -V | tail -1)
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+      - name: Test on an iPhone simulator
+        run: |
+          udid=$(python3 .github/scripts/pick-simulator.py)
+          xcodebuild -project CampusPass.xcodeproj -scheme CampusPass \
+            -destination "id=$udid" test CODE_SIGNING_ALLOWED=NO

@@ -23,3 +23,8 @@ SigningTest/test-identity.p12
 pass-cert/campuspass.key
 pass-cert/campuspass.cer
 pass-cert/campuspass.p12
+
+# Nyuchi's bundled pass identity: copied in by release-testflight.sh at build
+# time, never committed
+CampusPass/Resources/NyuchiPassIdentity.p12
+CampusPass/Resources/NyuchiPassIdentity.password

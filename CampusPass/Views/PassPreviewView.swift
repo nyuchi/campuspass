@@ -7,7 +7,7 @@ struct PassPreviewView: View {
 
     // Deterministic barcode-looking stripes from the message content.
     private var stripeWidths: [CGFloat] {
-        let chars = Array(card.barcodeMessage.isEmpty ? "CampusPass" : card.barcodeMessage)
+        let chars = Array(card.barcodeMessage.isEmpty ? "Nyuchi Pass" : card.barcodeMessage)
         return chars.prefix(46).map { char in
             1 + CGFloat(Int(char.asciiValue ?? 65) % 4)
         }
@@ -23,15 +23,15 @@ struct PassPreviewView: View {
                         .frame(width: 28, height: 28)
                 }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(card.schoolName.isEmpty ? "School Name" : card.schoolName)
+                    Text(card.schoolName.isEmpty ? "Organisation" : card.schoolName)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(theme.ink)
-                    Text("STUDENT ID")
+                    Text("ID")
                         .font(.caption2)
                         .foregroundStyle(theme.label)
                 }
                 Spacer()
-                Text(card.studentID.isEmpty ? "—" : card.studentID)
+                Text(card.userID.isEmpty ? "—" : card.userID)
                     .font(.title3.weight(.bold).monospacedDigit())
                     .foregroundStyle(theme.ink)
             }

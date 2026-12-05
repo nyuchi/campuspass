@@ -1,9 +1,12 @@
-# CampusPass — by Nyuchi Tools
+# Nyuchi Pass — by Nyuchi Tools
 
-Turn a physical student ID card into an Apple Wallet pass, **signed entirely
-on-device**.
+Turn any access card (campus, office, building, gym or club) into an Apple
+Wallet pass, **signed entirely on-device**. Formerly CampusPass; renamed
+because an unrelated "campusPass" app is already on the App Store. The bundle
+ID (`com.nyuchi.campuspass`), the Xcode project and this repository keep the
+old name.
 
-CampusPass scans the card's printed barcode with the camera, optionally reads
+Nyuchi Pass scans the card's printed barcode with the camera, optionally reads
 the card's NFC chip type and chip ID, photographs the front and back of the
 card, and builds a properly **signed `.pkpass`** you can add to Apple Wallet.
 Built with the [Mzizi design system](https://mzizi.dev) — Nyuchi branding
@@ -47,7 +50,7 @@ release-testflight.sh       tests → unsigned archive → distribution-signed
                            export → App Store Connect upload (proven path)
 run-on-device.sh            Personal-Team sideload fallback
 store-assets/screenshots/   App Store screenshots (6.9" iPhone 18 Pro Max)
-docs/MARKETING-BRIEF.md     marketing site + App Store copy brief
+docs/APP-STORE-LISTING.md   paste-ready App Store Connect listing
 ```
 
 ## Requirements
@@ -55,9 +58,10 @@ docs/MARKETING-BRIEF.md     marketing site + App Store copy brief
 - Xcode with an iOS simulator (built and tested with Xcode on iOS 26
   simulators; this Mac needs `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`
   if `xcode-select` points at Command Line Tools).
-- To **add passes to Wallet**: an Apple Developer Program membership. Wallet
-  cryptographically verifies every pass against Apple's chain — there is no
-  way around this, by design.
+- To **add passes to Wallet**: a Pass Type ID certificate. Wallet
+  cryptographically verifies every pass against Apple's chain. Release builds
+  bundle **Nyuchi's** certificate, so people using the app need nothing; a
+  build without it asks the user to import their own (see below).
 - To **run on a real iPhone**: any signing team in Xcode (free teams work for
   the app itself; only the pass certificate needs the paid program).
 
@@ -83,6 +87,21 @@ CMS sign→verify round trip, and — when `TEST_RUNNER_REAL_P12_PATH` /
 **PassKit acceptance test** that signs a photo-bearing pass with your real
 Apple certificate and asserts iOS PassKit accepts it.
 
+## Nyuchi signs every pass (release builds)
+
+`release-testflight.sh` bundles Nyuchi's pass identity from outside the
+repository and removes it again after the archive:
+
+```zsh
+NYUCHI_PASS_P12=~/secure/NyuchiPass.p12 NYUCHI_PASS_P12_PASSWORD=... ./release-testflight.sh
+```
+
+It is copied to `CampusPass/Resources/NyuchiPassIdentity.p12` (plus a
+`.password` file), both git-ignored. Without `NYUCHI_PASS_P12` the script
+stops, unless `ALLOW_NO_NYUCHI_PASS=1`. The trade-off (the key ships inside
+the app) is in `docs/SECURITY-REVIEW.md`. Make the `.p12` with the steps
+below, using a Pass Type ID dedicated to Nyuchi Pass.
+
 ## Setting up real pass signing (one time)
 
 1. Generate a key + CSR:
@@ -93,7 +112,7 @@ Apple certificate and asserts iOS PassKit accepts it.
    upload the CSR → download the `.cer`.
 3. Package the identity:
    `openssl pkcs12 -export -out campuspass.p12 -inkey campuspass.key -in <downloaded>.cer`
-4. In CampusPass: Wallet Pass tab → key icon → **Import signing identity**.
+4. In Nyuchi Pass: Wallet Pass tab → key icon → **Import signing identity**.
    Team ID and Pass Type Identifier are derived from the certificate
    automatically (WWDR G4/G5/G6 are already bundled).
 5. **Add to Apple Wallet** now presents Apple's real add-pass sheet.
@@ -104,7 +123,7 @@ Apple certificate and asserts iOS PassKit accepts it.
   signatures without a signing date even though OpenSSL accepts them.
 - The iOS 26 PassKit build compares manifest values against **hex-string
   SHA-1** and rejects both classic base64 forms; older runtimes expect
-  base64. CampusPass therefore **negotiates**: it builds both manifest
+  base64. Nyuchi Pass therefore **negotiates**: it builds both manifest
   encodings, validates each with `PKPass(data:)`, and ships whichever the
   local OS accepts.
 - The signature has been verified externally with
@@ -138,7 +157,7 @@ The repo is everything you need — no build artifacts travel through git.
    `CampusPass.xcodeproj`, and let Xcode sign in (Settings → Accounts) with
    an Apple ID on team `JR69YNVYL6`.
 2. Either run the script above (`TEAM_ID=JR69YNVYL6 ./release-testflight.sh`),
-   or from Xcode: scheme **CampusPass**, destination _Any iOS Device_,
+   or from Xcode: scheme **Nyuchi Pass**, destination _Any iOS Device_,
    **Product → Archive**, then **Organizer → Distribute App → App Store
    Connect → Upload** (team _Nyuchi Africa (private)limited_, defaults).
 3. Apple processes for a few minutes; the build then appears in App Store
@@ -154,7 +173,7 @@ now works on real devices. Builds 2–6 are live in TestFlight.
 
 CoreNFC tag reading requires the `com.apple.developer.nfc.readersession.formats`
 entitlement and a paid developer team. Wired in since build 7:
-`CODE_SIGN_ENTITLEMENTS = CampusPass-NFC.entitlements` (NDEF + TAG), the
+`CODE_SIGN_ENTITLEMENTS = Nyuchi Pass-NFC.entitlements` (NDEF + TAG), the
 App ID has NFC Tag Reading enabled in the portal, and the distribution
 profile regenerated by `-allowProvisioningUpdates` carries it. The
 Simulator has no NFC; the NFC sheet says so.
