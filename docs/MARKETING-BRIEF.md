@@ -135,7 +135,7 @@ your iPhone with Nyuchi's certificate.
 
 (Signing, owner, 5 December 2026: Nyuchi signs every pass with its own Pass Type ID certificate, bundled with release builds by `release-testflight.sh`. A user may still import their own in Signing & Setup. Builds before this change needed a per-user certificate.)
 
-**Promotional text (170, editable anytime):** "Now in beta: scan, theme and add your campus, office or building access card to Apple Wallet. For any student or adult. Nothing leaves your phone."
+**Promotional text (170, editable anytime):** "Now in beta: add the access card from your school, office, estate, complex or hotel to Apple Wallet. For every age. Nothing leaves your phone."
 
 ### Screenshots (6.9" — captured Nov 6 2026, `store-assets/screenshots/`)
 
