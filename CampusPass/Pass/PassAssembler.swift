@@ -41,7 +41,7 @@ enum PassAssembler {
 
         let name = sanitized(card.fullName, cap: 120)
         let school = sanitized(card.schoolName, cap: 120)
-        let studentID = sanitized(card.studentID, cap: 40)
+        let userID = sanitized(card.userID, cap: 40)
         let validThrough = sanitized(card.validThrough, cap: 40)
         let barcodeMessage = sanitized(card.barcodeMessage, cap: 500)
 
@@ -83,14 +83,14 @@ enum PassAssembler {
             backgroundColor: theme.passBackground,
             foregroundColor: theme.passForeground,
             labelColor: theme.passLabel,
-            headerFields: [.init("studentid", "ID", studentID)],
+            headerFields: [.init("userid", "ID", userID)],
             primaryFields: [.init("name", "NAME", name.uppercased())],
             secondaryFields: [.init("school", "ISSUED BY", school)],
             auxiliaryFields: aux,
             backFields: backFields,
             barcode: barcodeMessage.isEmpty
                 ? nil
-                : .init(message: barcodeMessage, format: card.barcodeKind.passFormat, altText: studentID)
+                : .init(message: barcodeMessage, format: card.barcodeKind.passFormat, altText: userID)
         )
 
         var files: [String: Data] = [:]

@@ -26,7 +26,8 @@ enum BarcodeKind: String, CaseIterable, Codable, Identifiable {
 struct StudentCard: Codable, Equatable {
     var fullName: String = ""
     var schoolName: String = ""
-    var studentID: String = ""
+    /// The card holder's ID number: a student, staff, member or resident number.
+    var userID: String = ""
     var validThrough: String = ""
     var barcodeMessage: String = ""
     var barcodeKind: BarcodeKind = .pdf417
@@ -46,10 +47,13 @@ struct StudentCard: Codable, Equatable {
     var serialNumber: String = "NYU-" + UUID().uuidString
 
     private enum CodingKeys: String, CodingKey {
-        case fullName, schoolName, studentID, validThrough
+        case fullName, schoolName, userID, validThrough
         case barcodeMessage, barcodeKind, themeID, nfcUID, nfcTech
         case photoData, cardFrontPhoto, cardBackPhoto, prepaidBalance, serialNumber
     }
+
+    /// Cards saved before the field was renamed stored it as "studentID".
+    private enum LegacyKeys: String, CodingKey { case studentID }
 
     init() {}
 
@@ -57,7 +61,9 @@ struct StudentCard: Codable, Equatable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         fullName = try c.decodeIfPresent(String.self, forKey: .fullName) ?? ""
         schoolName = try c.decodeIfPresent(String.self, forKey: .schoolName) ?? ""
-        studentID = try c.decodeIfPresent(String.self, forKey: .studentID) ?? ""
+        userID = try c.decodeIfPresent(String.self, forKey: .userID)
+            ?? decoder.container(keyedBy: LegacyKeys.self).decodeIfPresent(String.self, forKey: .studentID)
+            ?? ""
         validThrough = try c.decodeIfPresent(String.self, forKey: .validThrough) ?? ""
         barcodeMessage = try c.decodeIfPresent(String.self, forKey: .barcodeMessage) ?? ""
         barcodeKind = try c.decodeIfPresent(BarcodeKind.self, forKey: .barcodeKind) ?? .pdf417
@@ -77,7 +83,7 @@ struct StudentCard: Codable, Equatable {
     }
 
     var isComplete: Bool {
-        !fullName.isEmpty && !schoolName.isEmpty && !studentID.isEmpty && !barcodeMessage.isEmpty
+        !fullName.isEmpty && !schoolName.isEmpty && !userID.isEmpty && !barcodeMessage.isEmpty
     }
 
     var initials: String {
@@ -89,7 +95,7 @@ struct StudentCard: Codable, Equatable {
         var c = StudentCard()
         c.fullName = "Bryan Fawcett"
         c.schoolName = "Springfield University"
-        c.studentID = "88123456"
+        c.userID = "88123456"
         c.validThrough = "05/2027"
         c.barcodeMessage = "SPU88123456|FAWCETT|BRYAN|2027"
         c.barcodeKind = .pdf417

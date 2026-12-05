@@ -31,7 +31,7 @@ struct PassPreviewView: View {
                         .foregroundStyle(theme.label)
                 }
                 Spacer()
-                Text(card.studentID.isEmpty ? "—" : card.studentID)
+                Text(card.userID.isEmpty ? "—" : card.userID)
                     .font(.title3.weight(.bold).monospacedDigit())
                     .foregroundStyle(theme.ink)
             }
