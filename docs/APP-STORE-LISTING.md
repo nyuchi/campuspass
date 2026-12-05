@@ -7,15 +7,15 @@ and need no typing.
 
 ## App Information (left sidebar → App Information)
 
-| Field                 | Value                                                           |
-| --------------------- | --------------------------------------------------------------- |
-| Name                  | **CampusPass by Nyuchi**                                        |
-| Subtitle              | **Access cards → Apple Wallet**                                 |
-| Primary category      | **Utilities**                                                   |
-| Secondary category    | **Education**                                                   |
-| Bundle ID **[build]** | com.nyuchi.campuspass                                           |
-| Content rights        | Contains no third-party content                                 |
-| Age rating            | See the questionnaire answers below — **4+, kids questions No** |
+| Field                 | Value                                                                                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Name                  | **Nyuchi Pass** (was CampusPass by Nyuchi: rename it in App Store Connect → App Information; an unrelated "campusPass" by solidBlau is already listed) |
+| Subtitle              | **Access cards → Apple Wallet**                                                                                                                        |
+| Primary category      | **Utilities**                                                                                                                                          |
+| Secondary category    | **Education**                                                                                                                                          |
+| Bundle ID **[build]** | com.nyuchi.campuspass                                                                                                                                  |
+| Content rights        | Contains no third-party content                                                                                                                        |
+| Age rating            | See the questionnaire answers below — **4+, kids questions No**                                                                                        |
 
 ## Version page (App Store tab, version 1.0)
 
@@ -26,8 +26,8 @@ and need no typing.
 | Description                    | See "Description skeleton" in `MARKETING-BRIEF.md` §4 — paste verbatim (lead with the outcome; the first 3 lines render before "more").                                                                          |
 | Keywords (100)                 | the keyword list below this table                                                                                                                                                                                |
 | Support URL                    | **<https://support.nyuchi.com>**                                                                                                                                                                                 |
-| Marketing URL                  | **<https://www.nyuchi.com/campuspass>**                                                                                                                                                                          |
-| Age Suitability URL (optional) | `nyuchi.com/campuspass/age-suitability`                                                                                                                                                                          |
+| Marketing URL                  | **<https://www.nyuchi.com/pass>**                                                                                                                                                                                |
+| Age Suitability URL (optional) | `nyuchi.com/pass/age-suitability`                                                                                                                                                                                |
 | Copyright                      | **2026 Nyuchi Africa (Pvt) Ltd**                                                                                                                                                                                 |
 
 Keywords (100 characters, paste as one line):
@@ -56,7 +56,7 @@ content, drugs, alcohol, tobacco, gambling, profanity, mature themes,
 unrestricted web access, user-generated content): **None / No**.
 "Made for Ages 5 and under" and every Kids Category question:
 **No.** Calculated rating stays **4+**, which means suitable for every
-age: CampusPass can be used from daycare up (owner, 5 December 2026); for a
+age: Nyuchi Pass can be used from daycare up (owner, 5 December 2026); for a
 young child, a parent adds the child's card on their own iPhone. Never
 select Made for Kids — that is a separate, irreversible Kids Category
 designation, not an age statement (see #4).

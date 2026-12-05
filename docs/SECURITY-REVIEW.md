@@ -1,4 +1,4 @@
-# Security review — CampusPass (2026-11-08, build 7)
+# Security review — Nyuchi Pass (2026-11-08, build 7)
 
 Scope: app code, signing/identity storage, on-disk data, export paths,
 entitlements, committed files. Method: line review of `CampusPass/`
@@ -52,7 +52,7 @@ no Apple Developer account. Accepted trade-off:
   certificate, not code signing or TLS); it is never committed (git-ignored,
   copied in by `release-testflight.sh` and removed after the archive); if it
   is abused, Apple revokes the certificate and the next build ships a new
-  one. Use a Pass Type ID dedicated to CampusPass, never one shared with
+  one. Use a Pass Type ID dedicated to Nyuchi Pass, never one shared with
   other Nyuchi passes.
 - A user-imported identity always takes precedence.
 

@@ -1,14 +1,14 @@
-# CampusPass — Marketing Site & App Store Brief
+# Nyuchi Pass — Marketing Site & App Store Brief
 
-**Product:** CampusPass by Nyuchi (Tools · Workspace Tools)
-**Audience of this brief:** whoever builds the nyuchi.com/campuspass page and the App Store listing
+**Product:** Nyuchi Pass (Tools · Workspace Tools)
+**Audience of this brief:** whoever builds the nyuchi.com/pass page and the App Store listing
 **Status:** app feature-complete in `nyuchi/campuspass`; real Apple Pass Type ID certificate obtained and the full signing path is PassKit-verified; TestFlight builds uploading (build 3+ carry card photos + prepaid + the native app shell). Public listing still needs the privacy-policy URL page.
 
 ---
 
 ## 1. Product snapshot
 
-**One-liner:** CampusPass turns the access card of any campus or property into a signed Apple Wallet pass, for any student or adult, entirely on the phone — scan the card's barcode, tap its NFC chip, pick a theme, add to Wallet.
+**One-liner:** Nyuchi Pass turns the access card of any campus or property into a signed Apple Wallet pass, for any student or adult, entirely on the phone — scan the card's barcode, tap its NFC chip, pick a theme, add to Wallet.
 
 **Tagline options (pick one, use everywhere):**
 
@@ -27,7 +27,7 @@
 7. Everything stays on device: no accounts, no servers, zero network requests.
 
 **The honesty pillar (differentiator — make it marketing, not fine print):**
-Contactless door taps cannot be cloned into Wallet by _any_ app — that credential is issued by the card's owner (a university, employer or building) through Apple's official program. CampusPass says this plainly in-app ("How far this pass goes") and the site should too. The promise is: _your barcode and your ID, in Wallet, private by design._ Never imply door-access cloning.
+Contactless door taps cannot be cloned into Wallet by _any_ app — that credential is issued by the card's owner (a university, employer or building) through Apple's official program. Nyuchi Pass says this plainly in-app ("How far this pass goes") and the site should too. The promise is: _your barcode and your ID, in Wallet, private by design._ Never imply door-access cloning.
 
 ## 2. Positioning
 
@@ -38,27 +38,27 @@ Contactless door taps cannot be cloned into Wallet by _any_ app — that credent
 - **Voice:** Nyuchi = _technical, reliable, industrious_. Short declaratives. No exclamation marks. African grounding, not African cliché.
 - **Enemy:** "just photograph your card" (loses barcode scanning, looks fake, no Wallet integration) and sketchy pass makers that upload your ID to a server.
 
-## 3. Marketing site — `nyuchi.com/campuspass`
+## 3. Marketing site — `nyuchi.com/pass`
 
 ### Structure (single page + two thin pages)
 
-| #   | Section                | Content                                                                                                                                                                                                                                                                                                                                 |
-| --- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Hero                   | Nyuchi mark + "CampusPass" wordmark, tagline, one-line sub: "Scan your card. Theme your pass. Add to Wallet. Nothing leaves your iPhone." CTA pill: **Get it on TestFlight** (until App Review) → later App Store badge. Hero right/under: the pass preview card in Savanna + Indigo Dusk side by side (real screenshots, not mockups). |
-| 2   | How it works           | 3 steps, Lucide icons: _Scan_ (camera/barcode) → _Style_ (theme pills + card photo) → _Add_ (wallet.pass). Each ≤ 12 words.                                                                                                                                                                                                             |
-| 3   | Privacy                | The zero-network claim, stated as an architecture fact: "No servers. No accounts. Zero network requests — the app literally contains no networking code." Lock glyph, hematite accent.                                                                                                                                                  |
-| 4   | Themes                 | Horizontal strip of the seven heritage-themed passes (reuse the in-app pill components on web). Name + meaning one-liner each (Savanna — sun-dried gold…).                                                                                                                                                                              |
-| 5   | How far this pass goes | Two columns: **Works** (dining, library, printing, events — any barcode reader or visual check) / **Not possible for anyone** (contactless door cloning — issuer-only). This honesty section is the brand.                                                                                                                              |
-| 6   | For schools            | One paragraph: "Running an official Apple Wallet ID program? Talk to Nyuchi" → contact. Positions us as credible, not circumventing.                                                                                                                                                                                                    |
-| 7   | Footer                 | Nyuchi Tools · Workspace Tools · Mzizi design system · repo link (public? keep private → omit).                                                                                                                                                                                                                                         |
-| —   | `/campuspass/support`  | FAQ (5 items: Why can't doors open? Which iPhones? What about my photo? Is my ID uploaded? Does it cost anything?) + contact.                                                                                                                                                                                                           |
-| —   | `/campuspass/privacy`  | Short, plain: collects nothing; App Store privacy label = "Data Not Collected".                                                                                                                                                                                                                                                         |
+| #   | Section                | Content                                                                                                                                                                                                                                                                                                                                  |
+| --- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Hero                   | Nyuchi mark + "Nyuchi Pass" wordmark, tagline, one-line sub: "Scan your card. Theme your pass. Add to Wallet. Nothing leaves your iPhone." CTA pill: **Get it on TestFlight** (until App Review) → later App Store badge. Hero right/under: the pass preview card in Savanna + Indigo Dusk side by side (real screenshots, not mockups). |
+| 2   | How it works           | 3 steps, Lucide icons: _Scan_ (camera/barcode) → _Style_ (theme pills + card photo) → _Add_ (wallet.pass). Each ≤ 12 words.                                                                                                                                                                                                              |
+| 3   | Privacy                | The zero-network claim, stated as an architecture fact: "No servers. No accounts. Zero network requests — the app literally contains no networking code." Lock glyph, hematite accent.                                                                                                                                                   |
+| 4   | Themes                 | Horizontal strip of the seven heritage-themed passes (reuse the in-app pill components on web). Name + meaning one-liner each (Savanna — sun-dried gold…).                                                                                                                                                                               |
+| 5   | How far this pass goes | Two columns: **Works** (dining, library, printing, events — any barcode reader or visual check) / **Not possible for anyone** (contactless door cloning — issuer-only). This honesty section is the brand.                                                                                                                               |
+| 6   | For schools            | One paragraph: "Running an official Apple Wallet ID program? Talk to Nyuchi" → contact. Positions us as credible, not circumventing.                                                                                                                                                                                                     |
+| 7   | Footer                 | Nyuchi Tools · Workspace Tools · Mzizi design system · repo link (public? keep private → omit).                                                                                                                                                                                                                                          |
+| —   | `/campuspass/support`  | FAQ (5 items: Why can't doors open? Which iPhones? What about my photo? Is my ID uploaded? Does it cost anything?) + contact.                                                                                                                                                                                                            |
+| —   | `/campuspass/privacy`  | Short, plain: collects nothing; App Store privacy label = "Data Not Collected".                                                                                                                                                                                                                                                          |
 
 ### Design rules (Mzizi doctrine — non-negotiable)
 
 - Tokens from the Mzizi registry only (N1): Nyuchi **gold** chrome (`#5D4037` / container `#FFF8E1` / `#FFD740`), hairline `#E7E5E0`, full light+dark. Pass-theme showcase uses the heritage tokens verbatim from `palette.canonical.json`.
 - Buttons are **pills**; body 17px, captions 14px, 49px hit regions, spacing floor (14px inset / 7px gaps) — the Bundu floor.
-- H1–H3 Noto Serif, body Noto Sans (wordmark "CampusPass" as a product name, brand lowercase `nyuchi` in running text).
+- H1–H3 Noto Serif, body Noto Sans (wordmark "Nyuchi Pass" as a product name, brand lowercase `nyuchi` in running text).
 - Rings over shadows, no gradients/glass; screenshots framed `ring-1` of border.
 - Build on the Discover/`@bundu/ui` components if available, else tokens + Tailwind from `tokens-update.css`.
 - **N11 discovery (required):** OG image (already generated — see assets), Twitter card, `SoftwareApplication` JSON-LD, canonical, sitemap entry, llms.txt mention, favicon/app-icon set from the 1024 icon.
@@ -67,25 +67,25 @@ Contactless door taps cannot be cloned into Wallet by _any_ app — that credent
 
 - Hero sub: "Scan your card. Theme your pass. Add to Wallet. Nothing leaves your iPhone."
 - Privacy: "No servers. No accounts. Zero network requests."
-- Honesty: "The most any app can legitimately do — and CampusPass does it properly: a real, signed Apple Wallet pass carrying your card's barcode and your ID."
+- Honesty: "The most any app can legitimately do — and Nyuchi Pass does it properly: a real, signed Apple Wallet pass carrying your card's barcode and your ID."
 
 ## 4. App Store presence
 
-| Field               | Value                                                                                                                    |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Name (30)           | **CampusPass by Nyuchi**                                                                                                 |
-| Subtitle (30)       | **Access cards → Apple Wallet**                                                                                          |
-| Bundle ID           | com.nyuchi.campuspass (set)                                                                                              |
-| Primary category    | **Utilities** (secondary: Education): the audience is no longer students only                                            |
-| Age rating          | **4+** — but **not** Made for Kids; see the warning below                                                                |
-| Privacy label       | **Data Not Collected** — matches the zero-network codebase exactly; do not claim less                                    |
-| Keywords (100)      | `access card, id card, wallet pass, student card, staff id, campus card, badge, pkpass, barcode, nfc`                    |
-| Requires            | iOS 17.0+, iPhone only                                                                                                   |
-| Support URL         | **<https://support.nyuchi.com>**                                                                                         |
-| Marketing URL       | nyuchi.com/campuspass                                                                                                    |
-| Age Suitability URL | **<https://www.nyuchi.com/campuspass/age-suitability>** — the optional ASC field; states 4+, audience, kids questions No |
+| Field               | Value                                                                                                              |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Name (30)           | **Nyuchi Pass**                                                                                                    |
+| Subtitle (30)       | **Access cards → Apple Wallet**                                                                                    |
+| Bundle ID           | com.nyuchi.campuspass (set)                                                                                        |
+| Primary category    | **Utilities** (secondary: Education): the audience is no longer students only                                      |
+| Age rating          | **4+** — but **not** Made for Kids; see the warning below                                                          |
+| Privacy label       | **Data Not Collected** — matches the zero-network codebase exactly; do not claim less                              |
+| Keywords (100)      | `access card, id card, wallet pass, student card, staff id, campus card, badge, pkpass, barcode, nfc`              |
+| Requires            | iOS 17.0+, iPhone only                                                                                             |
+| Support URL         | **<https://support.nyuchi.com>**                                                                                   |
+| Marketing URL       | nyuchi.com/pass                                                                                                    |
+| Age Suitability URL | **<https://www.nyuchi.com/pass/age-suitability>** — the optional ASC field; states 4+, audience, kids questions No |
 
-**Age rating — never select Made for Kids (irreversible).** CampusPass is built
+**Age rating — never select Made for Kids (irreversible).** Nyuchi Pass is built
 for students and adults who carry access cards on any campus or property, and
 it can be used from daycare up: for a young child, a parent adds the card on
 their own iPhone. That is what **4+** means. "Made for Kids" is something else:
@@ -107,7 +107,7 @@ Your access card, in Apple Wallet.
 For any student or adult whose campus, office or building uses access cards.
 Scan your card's barcode, tap its chip, choose a theme — and add a real,
 signed pass to Apple Wallet. Everything happens on your iPhone: no account,
-no upload, no servers. CampusPass contains zero networking code.
+no upload, no servers. Nyuchi Pass contains zero networking code.
 
 WHY IT'S DIFFERENT
 • A real Wallet pass — cryptographically signed, updates in place, carries
@@ -124,7 +124,7 @@ WHY IT'S DIFFERENT
 AN HONEST NOTE
 No app can clone contactless door or gate access — that credential is issued
 by whoever owns the card (your university, employer or building) through
-Apple's official program. CampusPass gives you the next best
+Apple's official program. Nyuchi Pass gives you the next best
 thing done right: your barcode and your ID, always in Wallet.
 
 REQUIREMENTS
@@ -167,7 +167,7 @@ Production: real simulator captures at 6.9" (1320×2868, iPhone 18 Pro Max); add
 ## 6. Launch sequence
 
 1. Signing unblocks → TestFlight internal (Nyuchi team) → shoot gated screenshots
-2. Product page: nyuchi.com/campuspass (TestFlight CTA)
+2. Product page: nyuchi.com/pass (TestFlight CTA)
 3. External TestFlight group (first Beta App Review — submit with the honesty copy above)
 4. App Store submit (same copy; Education/Utilities, 4+, Data Not Collected)
 5. Launch: Product Page Optimization A/B on subtitle variants ("Access cards → Apple Wallet" vs "Your card, in Wallet")

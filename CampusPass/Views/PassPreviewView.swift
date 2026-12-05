@@ -7,7 +7,7 @@ struct PassPreviewView: View {
 
     // Deterministic barcode-looking stripes from the message content.
     private var stripeWidths: [CGFloat] {
-        let chars = Array(card.barcodeMessage.isEmpty ? "CampusPass" : card.barcodeMessage)
+        let chars = Array(card.barcodeMessage.isEmpty ? "Nyuchi Pass" : card.barcodeMessage)
         return chars.prefix(46).map { char in
             1 + CGFloat(Int(char.asciiValue ?? 65) % 4)
         }

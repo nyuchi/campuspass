@@ -138,7 +138,7 @@ struct ScannerScreen: View {
                             .font(.system(size: 42))
                             .foregroundStyle(Brand.accentText)
                         Text(authDenied
-                             ? "Camera access is denied. Allow it in Settings → CampusPass, or enter the details manually."
+                             ? "Camera access is denied. Allow it in Settings → Nyuchi Pass, or enter the details manually."
                              : "Camera unavailable — likely the Simulator. Real devices open the camera here; you can also enter the details manually.")
                             .multilineTextAlignment(.center)
                             .foregroundStyle(Brand.neutralText)

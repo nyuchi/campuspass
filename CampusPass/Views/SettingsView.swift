@@ -106,7 +106,7 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Text("CampusPass · by Nyuchi Tools · Mzizi design system")
+                    Text("Nyuchi Pass · Mzizi design system")
                         .font(.caption)
                         .foregroundStyle(Brand.neutralText)
                 }

@@ -29,7 +29,7 @@ struct CardFormView: View {
                             .foregroundStyle(Brand.accentText)
                     }
                 } footer: {
-                    Text("Read-only — this is the balance on your card records. CampusPass is offline and never guesses or edits it.")
+                    Text("Read-only — this is the balance on your card records. Nyuchi Pass is offline and never guesses or edits it.")
                 }
             }
 

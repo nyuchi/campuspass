@@ -46,7 +46,7 @@ enum PassAssembler {
         let barcodeMessage = sanitized(card.barcodeMessage, cap: 500)
 
         var backFields: [PassSpec.Field] = [
-            .init("issued", "ISSUED VIA", "CampusPass by Nyuchi Tools"),
+            .init("issued", "ISSUED VIA", "Nyuchi Pass"),
             .init("app", "ABOUT", "This pass carries the same barcode as the physical card. Readers that optically scan the card's barcode will accept it."),
         ]
         if !card.nfcUID.isEmpty {
@@ -54,13 +54,13 @@ enum PassAssembler {
         }
         if card.cardFrontPhoto != nil || card.cardBackPhoto != nil {
             backFields.append(.init("photos", "PHYSICAL CARD",
-                                    "Photos of the front and back of the card are embedded in this pass file and shown in CampusPass."))
+                                    "Photos of the front and back of the card are embedded in this pass file and shown in Nyuchi Pass."))
         }
 
         let prepaid = sanitized(card.prepaidBalance, cap: 40)
         if !prepaid.isEmpty {
             backFields.insert(.init("prepaid", "PREPAID BALANCE",
-                                    "\(prepaid) — this card also works as a prepaid/stored-value card. Balance is maintained in CampusPass; ask card services to reload the physical card."),
+                                    "\(prepaid) — this card also works as a prepaid/stored-value card. Balance is maintained in Nyuchi Pass; ask card services to reload the physical card."),
                               at: 1)
         }
 
