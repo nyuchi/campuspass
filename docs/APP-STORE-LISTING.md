@@ -75,13 +75,14 @@ your iPhone with Nyuchi's certificate.
 
 1. `01-scan.png` — Scan tab (app shell, add-your-card actions)
 2. `02-card-details.png` — Card Details form: fields, theme grid, photo slots
-3. `03-pass-savanna.png` — Savanna pass with strip photo + PREPAID
+3. `03-pass-savanna.png` — Savanna pass: name beside photo, VALID THROUGH + PREPAID
 4. `04-add-to-wallet.png` — Apple's real add-pass sheet over a signed pass
 5. `05-pass-indigo-dark.png` — Indigo Dusk dark-mode pass
 6. `06-nfc.png` — NFC reader sheet
 
-Re-shoot after the build-6 layout pass if any screenshot shows the old
-edge insets. Device-framing + captions (Noto Sans 14pt+, gold accent
+Re-shoot 03 and 05 after the pass redesign (issue #30): they show the
+old white store-card layout. CI's `pass-renders` artifact shows the new
+face for every theme. Device-framing + captions (Noto Sans 14pt+, gold accent
 underline) are added at listing time.
 
 ## Age rating questionnaire — answer exactly this

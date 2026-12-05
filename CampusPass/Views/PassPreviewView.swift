@@ -13,99 +13,98 @@ struct PassPreviewView: View {
         }
     }
 
+    /// The same thumbnail Wallet shows: the holder's photo, or initials.
+    private var thumbnail: UIImage? {
+        UIImage(data: PassImages.thumbnailPNG(
+            photo: card.photoData.flatMap(UIImage.init(data:)),
+            initials: card.initials, theme: theme, scale: 3))
+    }
+
     var body: some View {
+        // Mirrors the generic Wallet layout PassAssembler builds: mark and
+        // organisation, ID top right, name beside the photo, then only the
+        // facts the card states, then the barcode.
         VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 10) {
-                if let mark = NyuchiLogo.markImage(forDarkSurface: theme.isDark) {
+            HStack(alignment: .center, spacing: 8) {
+                if let mark = NyuchiLogo.markImage(forDarkSurface: true) {
                     Image(uiImage: mark)
                         .resizable()
                         .scaledToFit()
-                        .frame(width: 28, height: 28)
+                        .frame(width: 26, height: 26)
+                        .accessibilityHidden(true)
                 }
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(card.schoolName.isEmpty ? "Organisation" : card.schoolName)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(theme.ink)
-                    Text("ID")
-                        .font(.caption2)
-                        .foregroundStyle(theme.label)
-                }
-                Spacer()
-                Text(card.userID.isEmpty ? "—" : card.userID)
-                    .font(.title3.weight(.bold).monospacedDigit())
+                Text(card.schoolName.isEmpty ? "Organisation" : card.schoolName)
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(theme.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Spacer(minLength: 8)
+                caption("ID", card.userID.isEmpty ? "—" : card.userID, alignment: .trailing)
             }
 
-            Divider().overlay(theme.label.opacity(0.3))
-
-            Text((card.fullName.isEmpty ? "Your Name" : card.fullName).uppercased())
-                .font(.system(.largeTitle, design: .default).weight(.bold))
-                .foregroundStyle(theme.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-
-            HStack(spacing: 24) {
-                caption("VALID", card.validThrough.isEmpty ? "—" : "Through \(card.validThrough)")
-                if !card.prepaidBalance.isEmpty {
-                    caption("PREPAID", card.prepaidBalance)
+            HStack(alignment: .center, spacing: 12) {
+                caption("NAME", card.fullName.isEmpty ? "Your Name" : card.fullName, large: true)
+                Spacer(minLength: 0)
+                if let thumbnail {
+                    Image(uiImage: thumbnail)
+                        .resizable()
+                        .frame(width: 64, height: 64)
+                        .accessibilityHidden(true)
                 }
-                Spacer()
-                Text("ACTIVE")
-                    .font(.footnote.weight(.bold))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(theme.container)
-                    .foregroundStyle(theme.onContainer)
-                    .clipShape(Capsule())
             }
 
-            // The physical card's front photo becomes the Wallet strip image.
-            if let front = card.cardFrontPhoto, let image = UIImage(data: front) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(height: 92)
-                    .frame(maxWidth: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(theme.label.opacity(0.3)))
+            if !card.validThrough.isEmpty || !card.prepaidBalance.isEmpty {
+                HStack(spacing: 24) {
+                    if !card.validThrough.isEmpty {
+                        caption("VALID THROUGH", card.validThrough)
+                    }
+                    if !card.prepaidBalance.isEmpty {
+                        caption("PREPAID", card.prepaidBalance)
+                    }
+                }
             }
 
-            // Barcode representation
+            // Wallet draws the barcode on a white plate; so does the preview.
             VStack(spacing: 4) {
                 HStack(spacing: 1.5) {
                     ForEach(Array(stripeWidths.enumerated()), id: \.offset) { _, width in
                         Rectangle()
-                            .fill(theme.ink)
+                            .fill(Color.black)
                             .frame(width: width, height: 34)
                     }
                 }
-                .frame(maxWidth: .infinity)
-                Text(card.barcodeKind.displayName)
-                    .font(.caption2)
-                    .foregroundStyle(theme.label)
+                Text(card.userID.isEmpty ? card.barcodeKind.displayName : card.userID)
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(Color.black)
             }
-            .padding(.top, 2)
+            .padding(.vertical, 10)
+            .padding(.horizontal, 14)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 6))
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(card.barcodeKind.displayName) barcode")
         }
         .padding(18)
         .background(
             RoundedRectangle(cornerRadius: 18)
                 .fill(theme.background)
-                .shadow(color: .black.opacity(0.10), radius: 10, y: 4)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .strokeBorder(theme.isDark ? theme.label.opacity(0.25) : Brand.lightStone, lineWidth: 1)
+                .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
         )
     }
 
-    private func caption(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
+    private func caption(_ label: String, _ value: String,
+                         alignment: HorizontalAlignment = .leading,
+                         large: Bool = false) -> some View {
+        VStack(alignment: alignment, spacing: 1) {
             Text(label)
                 .font(.caption2)
                 .foregroundStyle(theme.label)
             Text(value)
-                .font(.footnote.weight(.medium))
+                .font(large ? .title2.weight(.semibold) : .footnote.weight(.medium))
                 .foregroundStyle(theme.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
         }
+        .accessibilityElement(children: .combine)
     }
 }

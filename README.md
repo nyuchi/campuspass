@@ -18,8 +18,11 @@ sections with the Nyuchi accent as the single tint.
 
 - **Scan** the card's barcode (QR, PDF417, Code 128, Aztec) with the camera —
   or tap the card's NFC chip, or type the details manually.
-- **Card photos**: the front photo of the physical card becomes the **strip
-  image on the face of the Wallet pass**; front and back photos are embedded
+- **A pass that reads like an ID card**: the organisation once beside the
+  Nyuchi mark, the ID top right, the holder's name beside their photo (or
+  initials), then validity and balance only when the card states them.
+  Each theme colours the whole pass.
+- **Card photos**: front and back photos of the physical card are embedded
   inside the signed pass bundle and viewable (pinch-to-zoom) in the app.
 - **Prepaid cards**: if the card doubles as a stored-value card, a
   user-maintained balance shows as a `PREPAID` field on the pass.

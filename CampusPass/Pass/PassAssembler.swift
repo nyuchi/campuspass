@@ -39,6 +39,31 @@ enum PassAssembler {
             throw AssembleError.notConfigured("Team ID and Pass Type Identifier must be set in Signing & Setup.")
         }
 
+        let spec = makeSpec(card: card, teamIdentifier: ids.teamIdentifier,
+                            passTypeIdentifier: ids.passTypeIdentifier)
+        let files = bundleFiles(spec: spec, card: card)
+
+        do {
+            // Manifest formats: classic base64 SHA-1 first, then the hex
+            // SHA-1 form iOS 26's PassKit demands. Whichever the local
+            // PassKit accepts wins; if neither validates (older OS quirk),
+            // fall back to the documented classic form.
+            let chain = certs.wwdrCerts()
+            let classic = try PassSigner.build(files: files, identity: identity, chain: chain)
+            if (try? PKPass(data: classic)) != nil { return classic }
+            let hex = try PassSigner.build(files: files, identity: identity, chain: chain, encoding: .hexSHA1)
+            if (try? PKPass(data: hex)) != nil { return hex }
+            return classic
+        } catch let e as PassSigner.BuildError {
+            throw AssembleError.signing("\(e)")
+        } catch {
+            throw AssembleError.signing(error.localizedDescription)
+        }
+    }
+
+    /// pass.json content for a card: sanitised, generic layout. Pure, so
+    /// tests can check the layout without a certificate.
+    static func makeSpec(card: StudentCard, teamIdentifier: String, passTypeIdentifier: String) -> PassSpec {
         let name = sanitized(card.fullName, cap: 120)
         let school = sanitized(card.schoolName, cap: 120)
         let userID = sanitized(card.userID, cap: 40)
@@ -64,18 +89,20 @@ enum PassAssembler {
                               at: 1)
         }
 
-        var aux: [PassSpec.Field] = [
-            .init("valid", "VALID", validThrough.isEmpty ? "—" : "Through \(validThrough)"),
-            .init("status", "STATUS", "Active"),
-        ]
+        // Generic layout: organisation once (logoText), ID top right, the
+        // name beside the holder's photo, then only facts the card states.
+        var secondary: [PassSpec.Field] = []
+        if !validThrough.isEmpty {
+            secondary.append(.init("valid", "VALID THROUGH", validThrough))
+        }
         if !prepaid.isEmpty {
-            aux.append(.init("balance", "PREPAID", prepaid))
+            secondary.append(.init("balance", "PREPAID", prepaid))
         }
 
         let theme = card.theme
-        let spec = PassSpec(
-            teamIdentifier: ids.teamIdentifier,
-            passTypeIdentifier: ids.passTypeIdentifier,
+        return PassSpec(
+            teamIdentifier: teamIdentifier,
+            passTypeIdentifier: passTypeIdentifier,
             organizationName: school,
             description: "\(school) card",
             serialNumber: sanitized(card.serialNumber, cap: 64),
@@ -84,50 +111,38 @@ enum PassAssembler {
             foregroundColor: theme.passForeground,
             labelColor: theme.passLabel,
             headerFields: [.init("userid", "ID", userID)],
-            primaryFields: [.init("name", "NAME", name.uppercased())],
-            secondaryFields: [.init("school", "ISSUED BY", school)],
-            auxiliaryFields: aux,
+            primaryFields: [.init("name", "NAME", name)],
+            secondaryFields: secondary,
+            auxiliaryFields: [],
             backFields: backFields,
             barcode: barcodeMessage.isEmpty
                 ? nil
-                : .init(message: barcodeMessage, format: card.barcodeKind.passFormat, altText: userID)
+                : .init(message: barcodeMessage, format: card.barcodeKind.passFormat, altText: userID),
+            style: .generic
         )
+    }
 
-        var files: [String: Data] = [:]
-        files["pass.json"] = PassJSONBuilder.passJSON(spec: spec)
-        files["icon.png"] = PassImages.iconPNG(theme: theme)
-        files["logo.png"] = PassImages.logoPNG(schoolName: school, theme: theme)
-        files["thumbnail.png"] = PassImages.thumbnailPNG(
-            photo: card.photoData.flatMap(UIImage.init(data:)),
-            initials: card.initials,
-            theme: theme
-        )
-        // The physical card's face becomes the pass strip (Wallet renders it
-        // on the front); the back photo rides inside the signed bundle.
+    /// Every file in the pass bundle except the manifest and signature.
+    /// Split out so tests can check the layout without a certificate.
+    static func bundleFiles(spec: PassSpec, card: StudentCard) -> [String: Data] {
+        let theme = card.theme
+        let photo = card.photoData.flatMap(UIImage.init(data:))
+        var files: [String: Data] = ["pass.json": PassJSONBuilder.passJSON(spec: spec)]
+        files.merge(PassImages.allScales("icon") { PassImages.iconPNG(theme: theme, scale: $0) }) { $1 }
+        files.merge(PassImages.allScales("logo") { PassImages.logoPNG(theme: theme, scale: $0) }) { $1 }
+        files.merge(PassImages.allScales("thumbnail") {
+            PassImages.thumbnailPNG(photo: photo, initials: card.initials, theme: theme, scale: $0)
+        }) { $1 }
+        // Photos of the physical card ride inside the signed bundle for the
+        // app to show. They are not the strip: a strip would cover the name.
         if let front = card.cardFrontPhoto,
-           let strip = PassImages.downscaled(front, maxDimension: 1125, aspect: 375.0 / 123.0) {
-            files["strip.jpg"] = strip
+           let embedded = PassImages.downscaled(front, maxDimension: 1400) {
+            files["cardFront.jpg"] = embedded
         }
         if let back = card.cardBackPhoto,
            let embedded = PassImages.downscaled(back, maxDimension: 1400) {
             files["cardBack.jpg"] = embedded
         }
-
-        do {
-            // Manifest formats: classic base64 SHA-1 first, then the hex
-            // SHA-1 form iOS 26's PassKit demands. Whichever the local
-            // PassKit accepts wins; if neither validates (older OS quirk),
-            // fall back to the documented classic form.
-            let chain = certs.wwdrCerts()
-            let classic = try PassSigner.build(files: files, identity: identity, chain: chain)
-            if (try? PKPass(data: classic)) != nil { return classic }
-            let hex = try PassSigner.build(files: files, identity: identity, chain: chain, encoding: .hexSHA1)
-            if (try? PKPass(data: hex)) != nil { return hex }
-            return classic
-        } catch let e as PassSigner.BuildError {
-            throw AssembleError.signing("\(e)")
-        } catch {
-            throw AssembleError.signing(error.localizedDescription)
-        }
+        return files
     }
 }
