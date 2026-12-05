@@ -8,7 +8,7 @@
 
 ## 1. Product snapshot
 
-**One-liner:** Nyuchi Pass turns the access card of any campus or property into a signed Apple Wallet pass, for any student or adult, entirely on the phone — scan the card's barcode, tap its NFC chip, pick a theme, add to Wallet.
+**One-liner:** Nyuchi Pass, by Nyuchi Africa, turns the access card of any school, college, university, company, estate, complex or hotel into a signed Apple Wallet pass, entirely on the phone — scan the card's barcode, tap its NFC chip, pick a theme, add to Wallet.
 
 **Tagline options (pick one, use everywhere):**
 
@@ -32,7 +32,8 @@ Contactless door taps cannot be cloned into Wallet by _any_ app — that credent
 ## 2. Positioning
 
 - **Category:** personal utility / education life, sold on **privacy + craft** (real signing engine, Mzizi design system, Nyuchi gold brand).
-- **Who it is for (owner, 5 Dec 2026):** any student or adult who carries an access card, on any campus or property that uses them: universities, colleges, schools, offices, residential estates, gyms and clubs. Not a student-only product.
+- **Who it is for (owner, 5 Dec 2026):** Nyuchi Pass is by **Nyuchi Africa**, for anyone with an access card, at any campus or property: schools, colleges, universities, companies, estates, complexes and hotels. It is not tied to education; schools are where we deploy and market first.
+- **Where it fits:** part of Nyuchi Africa's sovereign identity infrastructure, beside Mukoko Identity, in the same domain and release train. The card and its details stay on the device, under the holder's control.
 - **Primary users:** people who forget or damage their cards: students, staff and employees, residents and members.
 - **Secondary:** parents buying a solution for a student; card issuers (campus ID offices, facilities and building managers) evaluating a stopgap before an official Wallet programme.
 - **Voice:** Nyuchi = _technical, reliable, industrious_. Short declaratives. No exclamation marks. African grounding, not African cliché.
