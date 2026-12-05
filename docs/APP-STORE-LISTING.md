@@ -1,8 +1,9 @@
 # App Store Connect — paste-ready listing sheet
 
 Everything the App Store version page needs, in the order ASC asks for
-it. Source of truth: `docs/MARKETING-BRIEF.md` (truth list — copy may
-not exceed it). Fields marked **[build]** come from the build itself
+it. Copy here may never claim more than the app does (see README and
+`docs/SECURITY-REVIEW.md`). Marketing material (site brief, social
+posts) lives in the separate, private marketing repository. Fields marked **[build]** come from the build itself
 and need no typing.
 
 ## App Information (left sidebar → App Information)
@@ -23,7 +24,7 @@ and need no typing.
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | What's New (1.0)               | First TestFlight release: scan your card's barcode, tap its NFC chip, photograph the front and back, pick one of seven heritage themes, and add a real, signed pass to Apple Wallet. Nothing leaves your iPhone. |
 | Promotional text (170)         | Now in beta: add the access card from your school, office, estate, complex or hotel to Apple Wallet. For every age. Nothing leaves your phone.                                                                   |
-| Description                    | See "Description skeleton" in `MARKETING-BRIEF.md` §4 — paste verbatim (lead with the outcome; the first 3 lines render before "more").                                                                          |
+| Description                    | The "Description" block below this table — paste verbatim (the first 3 lines render before "more").                                                                                              |
 | Keywords (100)                 | the keyword list below this table                                                                                                                                                                                |
 | Support URL                    | **<https://support.nyuchi.com>**                                                                                                                                                                                 |
 | Marketing URL                  | **<https://pass.nyuchi.com>**                                                                                                                                                                                    |
@@ -35,6 +36,39 @@ Keywords (100 characters, paste as one line):
 
 ```text
 access card, id card, wallet pass, student card, staff id, campus card, badge, pkpass, barcode, nfc
+```
+
+### Description
+
+```
+Your access card, in Apple Wallet.
+
+For any student or adult whose campus, office or building uses access cards.
+Scan your card's barcode, tap its chip, choose a theme — and add a real,
+signed pass to Apple Wallet. Everything happens on your iPhone: no account,
+no upload, no servers. Nyuchi Pass contains zero networking code.
+
+WHY IT'S DIFFERENT
+• A real Wallet pass — cryptographically signed, updates in place, carries
+  your card's barcode (PDF417 / QR / Code 128 / Aztec)
+• Your card's face on the pass — photograph the front and back; the front
+  photo renders on the Wallet pass itself, both live in the signed file
+• Prepaid card support — keep a PREPAID balance field on the pass
+• Private by design — no data collection, nothing to leak
+• Seven heritage themes from the Mzizi design system
+• NFC tap reads your card's chip ID to identify the exact card
+• Works anywhere your card's barcode is scanned or your card is shown:
+  front desks, dining, libraries, printing, gyms, events
+
+AN HONEST NOTE
+No app can clone contactless door or gate access — that credential is issued
+by whoever owns the card (your university, employer or building) through
+Apple's official program. Nyuchi Pass gives you the next best
+thing done right: your barcode and your ID, always in Wallet.
+
+REQUIREMENTS
+iPhone, iOS 17 or later. No account and no setup: passes are signed on
+your iPhone with Nyuchi's certificate.
 ```
 
 ### Screenshots (required: 6.9" iPhone; captured in `store-assets/screenshots/`)

@@ -50,7 +50,7 @@ release-testflight.sh       tests → unsigned archive → distribution-signed
                            export → App Store Connect upload (proven path)
 run-on-device.sh            Personal-Team sideload fallback
 store-assets/screenshots/   App Store screenshots (6.9" iPhone 18 Pro Max)
-docs/MARKETING-BRIEF.md     marketing site + App Store copy brief
+docs/APP-STORE-LISTING.md   paste-ready App Store Connect listing
 ```
 
 ## Requirements
