@@ -81,7 +81,7 @@ final class CoreSigningTests: XCTestCase {
             serialNumber: "S-1",
             logoText: "Test U"
         )
-        spec.headerFields = [.init("id", "STUDENT ID", "42")]
+        spec.headerFields = [.init("id", "ID", "42")]
         spec.barcode = .init(message: "MSG", format: "PKBarcodeFormatQR", altText: "42")
         let json = try JSONSerialization.jsonObject(with: PassJSONBuilder.passJSON(spec: spec)) as? [String: Any]
         XCTAssertEqual(json?["formatVersion"] as? Int, 1)
@@ -90,8 +90,23 @@ final class CoreSigningTests: XCTestCase {
         let barcode = json?["barcode"] as? [String: String]
         XCTAssertEqual(barcode?["format"], "PKBarcodeFormatQR")
         XCTAssertEqual(barcode?["message"], "MSG")
-        let storeCard = json?["storeCard"] as? [String: Any]
-        XCTAssertNotNil(storeCard?["primaryFields"])
+        let barcodes = json?["barcodes"] as? [[String: String]]
+        XCTAssertEqual(barcodes?.count, 1)
+        XCTAssertEqual(barcodes?.first?["message"], "MSG")
+        XCTAssertEqual(barcodes?.first?["altText"], "42")
+        let generic = json?["generic"] as? [String: Any]
+        XCTAssertNotNil(generic?["primaryFields"])
+        XCTAssertNil(json?["storeCard"], "one pass style only")
+    }
+
+    func testPassJSONStoreCardStyleStillAvailable() throws {
+        var spec = PassSpec(teamIdentifier: "T", passTypeIdentifier: "p", organizationName: "O",
+                            description: "d", serialNumber: "s", logoText: "O")
+        spec.style = .storeCard
+        let json = try JSONSerialization.jsonObject(with: PassJSONBuilder.passJSON(spec: spec)) as? [String: Any]
+        XCTAssertNotNil(json?["storeCard"])
+        XCTAssertNil(json?["generic"])
+        XCTAssertNil(json?["barcodes"], "no barcode set, no barcode keys")
     }
 
     // MARK: Certificate parsing

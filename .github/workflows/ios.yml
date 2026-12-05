@@ -33,3 +33,13 @@ jobs:
           udid=$(python3 .github/scripts/pick-simulator.py)
           xcodebuild -project CampusPass.xcodeproj -scheme CampusPass \
             -destination "id=$udid" test CODE_SIGNING_ALLOWED=NO
+        env:
+          # xcodebuild passes TEST_RUNNER_-prefixed variables to the tests.
+          TEST_RUNNER_PASS_RENDER_DIR: ${{ runner.temp }}/pass-renders
+      - name: Upload pass renders
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: pass-renders
+          path: ${{ runner.temp }}/pass-renders
+          if-no-files-found: warn

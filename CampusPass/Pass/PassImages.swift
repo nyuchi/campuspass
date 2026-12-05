@@ -1,18 +1,28 @@
 import UIKit
 
 /// Renders the pass bundle images in the selected pass theme, carrying the
-/// real Nyuchi icon mark: icon (58×58), logo (320×96), thumbnail (180×180).
+/// real Nyuchi icon mark. Sizes are Wallet's, in points, and every image
+/// ships at @1x, @2x and @3x: icon 29, logo 50 (mark only; logoText
+/// carries the organisation name), thumbnail 90.
 enum PassImages {
 
-    private static func renderer(_ width: CGFloat, _ height: CGFloat) -> UIGraphicsImageRenderer {
+    static let scales: [Int] = [1, 2, 3]
+
+    /// Bundle file name for a scale: icon.png, icon@2x.png, icon@3x.png.
+    static func fileName(_ base: String, scale: Int) -> String {
+        scale == 1 ? "\(base).png" : "\(base)@\(scale)x.png"
+    }
+
+    private static func renderer(_ width: CGFloat, _ height: CGFloat, scale: Int = 1,
+                                 opaque: Bool = false) -> UIGraphicsImageRenderer {
         let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
+        format.scale = CGFloat(scale)
+        format.opaque = opaque
         return UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format)
     }
 
     /// Downsizes a camera photo so the pass bundle stays small, then
-    /// center-crops to the requested aspect (width / height). Wallet store
-    /// card strips are 375×123 pt; @3x ≈ 1125×369.
+    /// center-crops to the requested aspect (width / height) when given.
     static func downscaled(_ data: Data, maxDimension: CGFloat, aspect ratio: CGFloat? = nil) -> Data? {
         guard let image = UIImage(data: data) else { return nil }
         let size = image.size
@@ -38,74 +48,69 @@ enum PassImages {
         return cropped.jpegData(compressionQuality: 0.85)
     }
 
-    static func iconPNG(theme: PassTheme) -> Data {
+    /// The app-icon style tile Wallet shows on the lock screen and in
+    /// notifications: the mark on the theme's accent.
+    static func iconPNG(theme: PassTheme, scale: Int = 2) -> Data {
         let bg = UIColor(hex: theme.accentHex)
         // Gold mark on deep accent fills; brown mark where the accent is light sand.
         let mark = NyuchiLogo.markImage(forDarkSurface: !theme.accentIsLight)
-        return renderer(58, 58).pngData { ctx in
+        return renderer(29, 29, scale: scale).pngData { ctx in
             let c = ctx.cgContext
-            let path = UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: 58, height: 58), cornerRadius: 13)
+            let path = UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: 29, height: 29), cornerRadius: 6.5)
             c.setFillColor(bg.cgColor)
             c.addPath(path.cgPath)
             c.fillPath()
-            if let mark {
-                mark.draw(in: CGRect(x: 13, y: 13, width: 32, height: 32))
-            }
+            mark?.draw(in: CGRect(x: 6.5, y: 6.5, width: 16, height: 16))
         }
     }
 
-    static func logoPNG(schoolName: String, theme: PassTheme) -> Data {
-        let textColor = theme.isDark ? UIColor.white : UIColor(hex: theme.textHex)
-        let bg = UIColor(hex: theme.backgroundHex)
-        let mark = NyuchiLogo.markImage(forDarkSurface: theme.isDark)
-        return renderer(320, 96).pngData { ctx in
-            let c = ctx.cgContext
-            c.setFillColor(bg.cgColor)
-            c.fill(CGRect(x: 0, y: 0, width: 320, height: 96))
-
-            if let mark {
-                mark.draw(in: CGRect(x: 10, y: 24, width: 48, height: 48))
-            }
-
-            let name = schoolName.isEmpty ? "ACCESS CARD" : schoolName.uppercased()
-            drawFittingText(name, in: CGRect(x: 70, y: 0, width: 244, height: 96),
-                            color: textColor, maxFontSize: 26, bold: true)
+    /// The mark alone on a transparent ground. Wallet draws logoText (the
+    /// organisation) beside it, so the name is never baked in twice.
+    static func logoPNG(theme: PassTheme, scale: Int = 2) -> Data {
+        // Every pass face is a deep heritage colour: the gold mark reads on all.
+        let mark = NyuchiLogo.markImage(forDarkSurface: true)
+        return renderer(50, 50, scale: scale).pngData { _ in
+            mark?.draw(in: CGRect(x: 5, y: 5, width: 40, height: 40))
         }
     }
 
-    static func thumbnailPNG(photo: UIImage?, initials: String, theme: PassTheme) -> Data {
-        // Deep heritage anchor behind a white monogram — 7:1+ by construction.
-        let container = UIColor(hex: theme.backgroundHex == 0x4527A0 ? theme.backgroundHex : theme.textHex)
-        return renderer(180, 180).pngData { ctx in
+    /// The holder's photo in a circle, or their initials in the face colour
+    /// on a light wash (5.6:1 or better on every theme). Wallet's generic
+    /// pass shows it beside the name.
+    static func thumbnailPNG(photo: UIImage?, initials: String, theme: PassTheme, scale: Int = 2) -> Data {
+        let rect = CGRect(x: 0, y: 0, width: 90, height: 90)
+        return renderer(90, 90, scale: scale).pngData { ctx in
             let c = ctx.cgContext
-            let rect = CGRect(x: 0, y: 0, width: 180, height: 180)
-            if let photo = photo {
+            if let photo {
                 c.saveGState()
                 c.addEllipse(in: rect)
                 c.clip()
                 // Aspect-fill the photo.
-                let img = photo.cgImage
-                let imgW = CGFloat(img?.width ?? 1), imgH = CGFloat(img?.height ?? 1)
-                let scale = max(rect.width / imgW, rect.height / imgH)
-                let drawW = imgW * scale, drawH = imgH * scale
-                let drawRect = CGRect(x: rect.midX - drawW / 2, y: rect.midY - drawH / 2,
-                                      width: drawW, height: drawH)
-                c.translateBy(x: 0, y: rect.height)
-                c.scaleBy(x: 1, y: -1)
-                if let img { c.draw(img, in: drawRect) }
+                let size = photo.size
+                let fill = max(rect.width / max(size.width, 1), rect.height / max(size.height, 1))
+                let drawW = size.width * fill, drawH = size.height * fill
+                photo.draw(in: CGRect(x: rect.midX - drawW / 2, y: rect.midY - drawH / 2,
+                                      width: drawW, height: drawH))
                 c.restoreGState()
             } else {
-                c.setFillColor(container.cgColor)
+                c.setFillColor(UIColor(hex: theme.passLabelHex).cgColor)
                 c.fillEllipse(in: rect)
                 let monogram = initials.isEmpty ? "ID" : initials
-                drawFittingText(monogram, in: rect.insetBy(dx: 20, dy: 20),
-                                color: .white, maxFontSize: 64, bold: true)
+                drawFittingText(monogram, in: rect.insetBy(dx: 14, dy: 14),
+                                color: UIColor(hex: theme.passFaceHex), maxFontSize: 34,
+                                bold: true, centered: true)
             }
         }
     }
 
+    /// One image at every Wallet scale, keyed by bundle file name.
+    static func allScales(_ base: String, _ render: (Int) -> Data) -> [String: Data] {
+        Dictionary(uniqueKeysWithValues: scales.map { (fileName(base, scale: $0), render($0)) })
+    }
+
     private static func drawFittingText(_ text: String, in rect: CGRect,
-                                        color: UIColor, maxFontSize: CGFloat, bold: Bool) {
+                                        color: UIColor, maxFontSize: CGFloat, bold: Bool,
+                                        centered: Bool = false) {
         var size = maxFontSize
         while size > 8 {
             let font = bold ? UIFont.boldSystemFont(ofSize: size) : UIFont.systemFont(ofSize: size)
@@ -113,7 +118,7 @@ enum PassImages {
             let str = NSAttributedString(string: text, attributes: attrs)
             let bounds = str.size()
             if bounds.width <= rect.width && bounds.height <= rect.height {
-                let drawRect = CGRect(x: rect.minX,
+                let drawRect = CGRect(x: centered ? rect.midX - bounds.width / 2 : rect.minX,
                                       y: rect.midY - bounds.height / 2,
                                       width: bounds.width, height: bounds.height)
                 str.draw(in: drawRect)

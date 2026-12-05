@@ -37,6 +37,14 @@ struct PassSpec {
         var altText: String
     }
     var barcode: Barcode?
+
+    /// Wallet layout. `generic` puts the name beside the holder's photo
+    /// (the thumbnail), which is how an ID card reads.
+    enum Style: String {
+        case generic
+        case storeCard
+    }
+    var style: Style = .generic
 }
 
 enum PassJSONBuilder {
@@ -60,15 +68,18 @@ enum PassJSONBuilder {
         ]
 
         if let barcode = spec.barcode {
-            json["barcode"] = [
+            let dict: [String: String] = [
                 "message": barcode.message,
                 "format": barcode.format,
                 "messageEncoding": "iso-8859-1",
                 "altText": barcode.altText,
-            ] as [String: String]
+            ]
+            // `barcodes` is current; `barcode` keeps iOS 8 and older readers.
+            json["barcodes"] = [dict]
+            json["barcode"] = dict
         }
 
-        json["storeCard"] = [
+        json[spec.style.rawValue] = [
             "headerFields": fieldDicts(spec.headerFields),
             "primaryFields": fieldDicts(spec.primaryFields),
             "secondaryFields": fieldDicts(spec.secondaryFields),

@@ -48,36 +48,40 @@ enum PassTheme: String, CaseIterable, Codable, Identifiable {
     var accentIsLight: Bool { self == .kalahari }
 
     // MARK: pass.json colours (Wallet)
+    //
+    // Every pass face is the theme's deep text role (7:1+ against white),
+    // so the theme shows in Wallet and white ink always reads. Labels are
+    // white washed 78% over the face: 5.6:1 or better on all seven.
 
-    var passBackground: String {
-        isDark ? "rgb(69, 39, 160)" : "rgb(255, 255, 255)"
+    var passFaceHex: UInt32 { textHex }
+
+    var passLabelHex: UInt32 {
+        func mix(_ shift: UInt32) -> UInt32 {
+            let c = Double((passFaceHex >> shift) & 0xFF)
+            return UInt32((c * 0.22 + 255 * 0.78).rounded(.down))
+        }
+        return (mix(16) << 16) | (mix(8) << 8) | mix(0)
     }
 
-    var passForeground: String {
-        isDark ? "rgb(255, 255, 255)" : "rgb(26, 26, 23)"
+    var passBackground: String { Self.rgb(passFaceHex) }
+    var passForeground: String { "rgb(255, 255, 255)" }
+    var passLabel: String { Self.rgb(passLabelHex) }
+
+    static func rgb(_ hex: UInt32) -> String {
+        "rgb(\((hex >> 16) & 0xFF), \((hex >> 8) & 0xFF), \(hex & 0xFF))"
     }
 
-    var passLabel: String {
-        isDark ? "rgb(221, 226, 245)" : "rgb(85, 81, 75)"
-    }
+    // MARK: preview + drawing colours (match the Wallet pass face)
 
-    // MARK: preview + drawing colours
-
-    var backgroundHex: UInt32 {
-        isDark ? 0x4527A0 : 0xFFFFFF
-    }
+    var backgroundHex: UInt32 { passFaceHex }
 
     var background: Color {
         Color(hex: backgroundHex)
     }
 
-    var ink: Color {
-        isDark ? .white : Color(hex: 0x1A1A17)
-    }
+    var ink: Color { .white }
 
-    var label: Color {
-        isDark ? Color(hex: 0xDDE2F5) : Color(hex: 0x55514B)
-    }
+    var label: Color { Color(hex: passLabelHex) }
 
     /// Deep anchor for the theme — heritage lightHex / textLight role.
     var accentHex: UInt32 {
