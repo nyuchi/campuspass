@@ -1,0 +1,5 @@
+{
+  "name": "nyuchi-pass-iphone",
+  "private": true,
+  "description": "Only for Expo, which reads app.json beside it. The app itself is Swift."
+}

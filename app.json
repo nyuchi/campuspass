@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "Nyuchi Pass",
+    "slug": "nyuchi-pass-iphone",
+    "owner": "nyuchi-web-services",
+    "platforms": ["ios"],
+    "ios": {
+      "bundleIdentifier": "com.nyuchi.campuspass",
+      "appleTeamId": "JR69YNVYL6",
+      "entitlements": {
+        "com.apple.developer.nfc.readersession.formats": ["NDEF", "TAG"]
+      }
+    }
+  }
+}
