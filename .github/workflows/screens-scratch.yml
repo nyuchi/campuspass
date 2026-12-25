@@ -1,0 +1,26 @@
+# Scratch branch only, never merged: draws the app with made-up cards.
+name: Screens scratch
+on:
+  push:
+    branches: [claude/screens-scratch]
+permissions:
+  contents: read
+concurrency:
+  group: screens-scratch
+  cancel-in-progress: true
+jobs:
+  draw:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          sudo xcode-select -s "$(find /Applications -maxdepth 1 -name 'Xcode*.app' | sort -V | tail -1)"
+          echo "UDID=$(python3 .github/scripts/pick-simulator.py)" >> "$GITHUB_ENV"
+      - run: |
+          xcodebuild -quiet -project CampusPass.xcodeproj -scheme CampusPass -destination "id=$UDID" -derivedDataPath /tmp/ddt -only-testing:CampusPassTests/ScratchTests test CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error|failed|passed" || true
+        env:
+          TEST_RUNNER_PASS_RENDER_DIR: ${{ runner.temp }}/pics
+      - run: scratch/run.sh "$RUNNER_TEMP/pics" "$UDID"
+      - if: always()
+        run: scratch/print.sh "$RUNNER_TEMP/pics"
