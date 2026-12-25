@@ -50,9 +50,13 @@ enum CardPhoto {
         request.maximumObservations = 1
         try? VNImageRequestHandler(cgImage: cgImage).perform([request])
         return request.results?.first.map { found in
-            // Vision measures from the bottom left.
-            Corners(points: [found.topLeft, found.topRight, found.bottomRight, found.bottomLeft]
-                .map { CGPoint(x: $0.x, y: 1 - $0.y) })
+            // Vision measures from the bottom left, and takes in a thin edge
+            // of the table around a card: draw the corners in a little.
+            let trim: CGFloat = 0.02
+            let (x, y) = (found.boundingBox.midX, found.boundingBox.midY)
+            return Corners(points: [found.topLeft, found.topRight, found.bottomRight, found.bottomLeft].map {
+                CGPoint(x: $0.x + (x - $0.x) * trim, y: 1 - ($0.y + (y - $0.y) * trim))
+            })
         }
     }
 

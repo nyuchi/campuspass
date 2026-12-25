@@ -26,6 +26,7 @@ struct CardFormView: View {
                 HStack(spacing: Floor.itemGap) {
                     ForEach(CardSide.allCases, content: cardPhotoSlot)
                 }
+                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                 // On this row, not on the group, which would present it once per section.
                 .photosPicker(isPresented: $showsPicker, selection: $cardItem, matching: .images)
                 .onChange(of: cardItem) {
