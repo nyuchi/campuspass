@@ -10,7 +10,7 @@ enum ActiveSheet: Identifiable {
     /// back of a new one.
     case photograph(CardSide?)
     /// A picture from the photo library, to cut to the edges of the card.
-    case crop(UIImage, CardSide, cardID: String)
+    case crop(UIImage, CardSide, cardID: String, isCut: Bool)
     case settings, addPass, share(URL)
 
     var id: String {

@@ -92,19 +92,17 @@ enum CardPhoto {
     /// The first barcode in a photo of a card that a pass can carry.
     static func barcode(in photo: Data) -> (message: String, kind: BarcodeKind)? {
         let kinds: [VNBarcodeSymbology: BarcodeKind] = [.qr: .qr, .pdf417: .pdf417, .code128: .code128, .aztec: .aztec]
-        let request = VNDetectBarcodesRequest()
-        request.symbologies = Array(kinds.keys)
-        #if targetEnvironment(simulator)
-        // A simulator on a virtual Mac, like the one that runs the tests, has only the processor for this.
-        for (stage, devices) in (try? request.supportedComputeStageDevices) ?? [:] {
-            let processor = devices.first { if case .cpu = $0 { true } else { false } }
-            if let processor { request.setComputeDevice(processor, for: stage) }
-        }
-        #endif
-        try? VNImageRequestHandler(data: photo).perform([request])
-        for found in request.results ?? [] {
-            if let message = found.payloadStringValue, !message.isEmpty, let kind = kinds[found.symbology] {
-                return (message, kind)
+        // The newest reader first. The older one is a second try, and the only
+        // one that reads anything in a simulator on a virtual Mac, as in CI.
+        for revision in [VNDetectBarcodesRequest.currentRevision, VNDetectBarcodesRequestRevision2] {
+            let request = VNDetectBarcodesRequest()
+            request.revision = revision
+            request.symbologies = Array(kinds.keys)
+            try? VNImageRequestHandler(data: photo).perform([request])
+            for found in request.results ?? [] {
+                if let message = found.payloadStringValue, !message.isEmpty, let kind = kinds[found.symbology] {
+                    return (message, kind)
+                }
             }
         }
         return nil

@@ -89,8 +89,8 @@ struct ContentView: View {
             NFCScreen(model: model, newCard: newCard)
         case .photograph(let side):
             PhotographScreen(model: model, side: side)
-        case .crop(let image, let side, let cardID):
-            CropScreen(image: image, side: side) { model.setPhoto($0, side, of: cardID) }
+        case .crop(let image, let side, let cardID, let isCut):
+            CropScreen(image: image, side: side, isCut: isCut) { model.setPhoto($0, side, of: cardID) }
         case .settings:
             SettingsView(certs: model.certs)
         case .addPass:

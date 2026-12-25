@@ -4,6 +4,8 @@ import SwiftUI
 /// the holder drags any corner that is off.
 struct CropScreen: View {
     let side: CardSide
+    /// A photo the pass already wears, which starts from its own edges.
+    let isCut: Bool
     let onUse: (Data) -> Void
     @State private var image: UIImage
     @State private var corners = CardPhoto.Corners.inset
@@ -11,8 +13,9 @@ struct CropScreen: View {
 
     private static let cornerNames = ["Top left", "Top right", "Bottom right", "Bottom left"]
 
-    init(image: UIImage, side: CardSide, onUse: @escaping (Data) -> Void) {
+    init(image: UIImage, side: CardSide, isCut: Bool = false, onUse: @escaping (Data) -> Void) {
         self.side = side
+        self.isCut = isCut
         self.onUse = onUse
         _image = State(initialValue: image)
     }
@@ -55,7 +58,7 @@ struct CropScreen: View {
     }
 
     private func findCard() {
-        corners = CardPhoto.findCard(in: image) ?? .inset
+        corners = isCut ? .full : CardPhoto.findCard(in: image) ?? .inset
     }
 
     private func fitted(in space: CGSize) -> CGSize {
