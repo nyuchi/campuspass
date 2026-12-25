@@ -109,6 +109,8 @@ final class NFCScanner: NSObject, ObservableObject, NFCNDEFReaderSessionDelegate
 
 struct NFCScreen: View {
     @ObservedObject var model: AppModel
+    /// Fill a new card, or the one that is open.
+    let newCard: Bool
     @Environment(\.dismiss) private var dismiss
     @StateObject private var scanner = NFCScanner()
 
@@ -207,9 +209,11 @@ struct NFCScreen: View {
                 }
                 if result.uidHex != nil {
                     Button {
+                        if newCard { model.startCard() }
                         model.card.nfcUID = result.uidHex ?? ""
                         model.card.nfcTech = result.tech ?? ""
                         model.statusMessage = "Card chip ID captured."
+                        model.selectedTab = 1
                         dismiss()
                     } label: {
                         Label("Use this card", mzizi: .save)

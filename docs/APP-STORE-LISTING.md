@@ -73,7 +73,7 @@ your iPhone with Nyuchi's certificate.
 
 ### Screenshots (required: 6.9" iPhone; captured in `store-assets/screenshots/`)
 
-1. `01-scan.png` — Scan tab (app shell, add-your-card actions)
+1. `01-scan.png` — Cards tab (your cards, add-a-card actions)
 2. `02-card-details.png` — Card Details form: fields, theme grid, photo slots
 3. `03-pass-savanna.png` — Savanna pass: name beside photo, VALID THROUGH + PREPAID
 4. `04-add-to-wallet.png` — Apple's real add-pass sheet over a signed pass
@@ -111,7 +111,7 @@ not set a price yet). Availability: all regions default.
 ## App Review information
 
 - Demo account: not needed — on the review device: tap **Load sample
-  card** (Scan tab), fill nothing else, then Wallet Pass tab → **Add to
+  card** (Cards tab), fill nothing else, then Wallet Pass tab → **Add to
   Apple Wallet**. The pass is signed on the device with Nyuchi's own
   Pass Type ID certificate, bundled with the build: no setup needed.
 - Notes for review: the app is offline-only and makes no network

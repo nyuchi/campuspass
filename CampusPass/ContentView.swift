@@ -20,9 +20,9 @@ struct ContentView: View {
     var body: some View {
         TabView(selection: $model.selectedTab) {
             AppShell(title: "Nyuchi Pass") {
-                scanSections
+                cardsSections
             }
-            .tabItem { tabLabel("Scan", .scan) }
+            .tabItem { tabLabel("Cards", .creditCard) }
             .tag(0)
 
             AppShell(title: "Card Details") {
@@ -52,6 +52,15 @@ struct ContentView: View {
         } message: {
             Text(model.errorMessage ?? "")
         }
+        .alert("Remove this card?",
+               isPresented: Binding(get: { model.cardToRemove != nil },
+                                    set: { if !$0 { model.cardToRemove = nil } }),
+               presenting: model.cardToRemove) { card in
+            Button("Remove", role: .destructive) { model.remove(card.id) }
+            Button("Cancel", role: .cancel) {}
+        } message: { card in
+            Text("\(card.title) and its photos are deleted from this iPhone. If you added its pass to Apple Wallet, the pass stays there until you remove it in Wallet.")
+        }
         .onAppear(perform: handleDemoLaunchArguments)
     }
 
@@ -64,10 +73,10 @@ struct ContentView: View {
     @ViewBuilder
     private func sheetView(_ sheet: ActiveSheet) -> some View {
         switch sheet {
-        case .scanner:
-            ScannerScreen(model: model)
-        case .nfc:
-            NFCScreen(model: model)
+        case .scanner(let newCard):
+            ScannerScreen(model: model, newCard: newCard)
+        case .nfc(let newCard):
+            NFCScreen(model: model, newCard: newCard)
         case .settings:
             SettingsView(certs: model.certs)
         case .addPass:
@@ -80,8 +89,8 @@ struct ContentView: View {
     private func handleDemoLaunchArguments() {
         let args = CommandLine.arguments
         if args.contains("-openSettings") { model.activeSheet = .settings }
-        if args.contains("-openScanner") { model.activeSheet = .scanner }
-        if args.contains("-openNFC") { model.activeSheet = .nfc }
+        if args.contains("-openScanner") { model.activeSheet = .scanner(newCard: true) }
+        if args.contains("-openNFC") { model.activeSheet = .nfc(newCard: true) }
         if let i = args.firstIndex(of: "-openTab"), i + 1 < args.count {
             switch args[i + 1] {
             case "save": model.selectedTab = 1
@@ -112,9 +121,9 @@ struct ContentView: View {
         #endif
     }
 
-    // MARK: Scan tab
+    // MARK: Cards tab
 
-    private var scanSections: some View {
+    private var cardsSections: some View {
         Group {
             Section {
                 // Same row pattern as the actions below: mark in the icon
@@ -140,31 +149,48 @@ struct ContentView: View {
                 .listRowBackground(Color.clear)
             }
 
+            if !model.cards.isEmpty {
+                Section("Your cards") {
+                    ForEach(model.cards) { card in
+                        CardRow(card: card) {
+                            model.open(card.id)
+                            model.selectedTab = card.isComplete ? 2 : 1
+                        }
+                        .swipeActions {
+                            Button("Remove") { model.cardToRemove = card }
+                                .tint(Brand.removeBackground)
+                        }
+                    }
+                }
+            }
+
             Section {
                 ActionRow(title: "Scan barcode",
                           subtitle: "Point the camera at the printed barcode",
                           icon: .scan) {
-                    model.activeSheet = .scanner
+                    model.activeSheet = .scanner(newCard: true)
                 }
                 ActionRow(title: "Tap NFC chip",
                           subtitle: "Read the card's chip type and ID",
                           icon: .smartphone) {
-                    model.activeSheet = .nfc
+                    model.activeSheet = .nfc(newCard: true)
                 }
                 ActionRow(title: "Enter details manually",
                           subtitle: "Type the card fields yourself",
                           icon: .edit) {
+                    model.startCard()
                     model.selectedTab = 1
                 }
                 ActionRow(title: "Load sample card",
-                          subtitle: "See a finished pass before you add yours",
+                          subtitle: "See a finished pass as a card of its own",
                           icon: .sparkles) {
-                    model.loadSample()
+                    model.openSample()
+                    model.selectedTab = 2
                 }
             } header: {
-                Text("Add your card")
+                Text(model.cards.isEmpty ? "Add your card" : "Add another card")
             } footer: {
-                Note("Turn your campus, office, building or club card into an Apple Wallet pass. Scan the card's barcode, tap it with NFC, then add the signed pass to Wallet.")
+                Note("Turn each campus, office, building or club card into its own Apple Wallet pass. Scan the card's barcode, tap it with NFC, then add the signed pass to Wallet.")
             }
 
             if let status = model.statusMessage {
@@ -190,6 +216,10 @@ struct ContentView: View {
 
     private var passSections: some View {
         Group {
+            if model.cards.count > 1 {
+                Section { CardPicker(model: model) }
+            }
+
             if model.card.isComplete {
                 Section {
                     PassPreviewView(card: model.card, theme: model.card.theme)
@@ -202,7 +232,9 @@ struct ContentView: View {
                         .listRowInsets(EdgeInsets())
                         .listRowBackground(Color.clear)
                 } footer: {
-                    if !model.certs.isReady {
+                    if model.certs.isReady {
+                        Note("Changed a detail? Add the pass again, and Wallet updates this card's pass only.")
+                    } else {
                         Note("This build has no Nyuchi certificate. Add your own Pass Type ID certificate once to make passes.")
                     }
                 }

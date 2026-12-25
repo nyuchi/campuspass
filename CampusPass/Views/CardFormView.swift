@@ -11,6 +11,15 @@ struct CardFormView: View {
 
     var body: some View {
         Group {
+            Section {
+                if model.cards.count > 1 {
+                    CardPicker(model: model)
+                }
+                TextField("Card name (optional)", text: $model.card.nickname)
+            } footer: {
+                Note("A name for your list of cards, like Library or Gym. It isn't on the pass.")
+            }
+
             Section("Card details") {
                 TextField("Full name", text: $model.card.fullName, prompt: Text("Tariro Moyo"))
                 TextField("Campus or organisation", text: $model.card.schoolName, prompt: Text("Springfield University"))
@@ -37,6 +46,11 @@ struct CardFormView: View {
                     }
                 }
                 .pickerStyle(.segmented)
+                Button {
+                    model.activeSheet = .scanner(newCard: false)
+                } label: {
+                    Label("Scan this card's barcode", mzizi: .scan)
+                }
             } header: {
                 Text("Barcode")
             } footer: {
@@ -71,39 +85,54 @@ struct CardFormView: View {
                 Note("Both photos are saved inside the signed pass file and shown in this app. They don't appear on the face of the Wallet pass.")
             }
 
-            if !model.card.nfcUID.isEmpty {
-                Section {
+            Section("Chip") {
+                if !model.card.nfcUID.isEmpty {
                     Label("Chip ID \(model.card.nfcUID)\(model.card.nfcTech.isEmpty ? "" : " · \(model.card.nfcTech)")",
                           mzizi: .smartphone)
                         .foregroundStyle(Brand.neutralText)
                 }
+                Button {
+                    model.activeSheet = .nfc(newCard: false)
+                } label: {
+                    Label("Read this card's chip", mzizi: .smartphone)
+                }
             }
-        }
-        .onChange(of: photoItem) { _, newItem in
-            guard let newItem else { return }
-            Task { @MainActor in
-                if let data = try? await newItem.loadTransferable(type: Data.self) {
-                    model.card.photoData = data
+
+            if model.cards.contains(where: { $0.id == model.card.id }) {
+                Section {
+                    Button(role: .destructive) {
+                        model.cardToRemove = model.card
+                    } label: {
+                        Label("Remove this card", mzizi: .trash)
+                            .foregroundStyle(Brand.errorText)
+                    }
                 }
             }
         }
-        .onChange(of: frontItem) { _, newItem in
-            guard let newItem else { return }
-            Task { @MainActor in
-                if let data = try? await newItem.loadTransferable(type: Data.self),
-                   let small = PassImages.downscaled(data, maxDimension: 1600) {
-                    model.card.cardFrontPhoto = small
-                }
-            }
+        .onChange(of: photoItem) { load($photoItem) { $0.photoData = $1 } }
+        .onChange(of: frontItem) {
+            load($frontItem, maxDimension: 1600) { $0.cardFrontPhoto = $1 }
         }
-        .onChange(of: backItem) { _, newItem in
-            guard let newItem else { return }
-            Task { @MainActor in
-                if let data = try? await newItem.loadTransferable(type: Data.self),
-                   let small = PassImages.downscaled(data, maxDimension: 1600) {
-                    model.card.cardBackPhoto = small
-                }
+        .onChange(of: backItem) {
+            load($backItem, maxDimension: 1600) { $0.cardBackPhoto = $1 }
+        }
+    }
+
+    /// Loads a picked photo into the card that was open when it was picked,
+    /// even if the holder opens another card while it loads. The picker is
+    /// cleared, so the same photo can be picked again for the next card.
+    private func load(_ item: Binding<PhotosPickerItem?>, maxDimension: CGFloat? = nil,
+                      into change: @escaping (inout StudentCard, Data) -> Void) {
+        guard let picked = item.wrappedValue else { return }
+        item.wrappedValue = nil
+        let id = model.card.id
+        Task { @MainActor in
+            guard var data = try? await picked.loadTransferable(type: Data.self) else { return }
+            if let maxDimension {
+                guard let small = PassImages.downscaled(data, maxDimension: maxDimension) else { return }
+                data = small
             }
+            model.update(id) { change(&$0, data) }
         }
     }
 

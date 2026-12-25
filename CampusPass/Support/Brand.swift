@@ -23,6 +23,9 @@ enum Brand {
     static let warningText = adaptive(Light.statusWarningText, Dark.statusWarningText)
     static let errorText = adaptive(Light.destructiveText, Dark.destructiveText)
 
+    /// Behind the system's white label on a swipe action, so one value.
+    static let removeBackground = Light.destructiveText
+
     /// Gold container and the text on it. The export carries the pair under
     /// the warning role, which Mzizi maps to the gold family.
     static let container = adaptive(Light.statusWarningContainer, Dark.statusWarningContainer)

@@ -8,18 +8,46 @@ import SwiftUI
 @MainActor
 final class ScreenRenderTests: XCTestCase {
 
+    private var documents = URL(fileURLWithPath: "/")
+
+    override func setUp() async throws {
+        documents = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: documents, withIntermediateDirectories: true)
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: documents)
+    }
+
+    /// Three cards: the finished sample, open, and two still missing details.
+    private func modelWithCards() -> AppModel {
+        let model = AppModel(documents: documents)
+        for (name, theme) in [("Library", PassTheme.river), ("Gym", .sunset)] {
+            model.startCard()
+            model.card.nickname = name
+            model.card.themeID = theme.rawValue
+        }
+        model.openSample()
+        return model
+    }
+
     func testEveryTabDraws() throws {
-        for (tab, name) in ["scan", "save", "pass"].enumerated() {
+        let model = modelWithCards()
+        for (tab, name) in ["cards", "save", "pass"].enumerated() {
+            model.selectedTab = tab
             for style in [UIUserInterfaceStyle.light, .dark] {
-                let model = AppModel()
-                model.card = .sample()
-                model.selectedTab = tab
                 let image = try draw(ContentView(model: model), style)
                 try save(image, "screen-\(name)-\(style == .dark ? "dark" : "light")")
             }
+            let large = ContentView(model: model).environment(\.dynamicTypeSize, .accessibility2)
+            try save(try draw(large, .light), "screen-\(name)-large-text")
         }
-        try save(try draw(SettingsView(certs: AppModel().certs), .light), "screen-setup-light")
-        try save(try draw(NFCScreen(model: AppModel()), .light), "screen-nfc-light")
+        try save(try draw(SettingsView(certs: model.certs), .light), "screen-setup-light")
+        try save(try draw(NFCScreen(model: model, newCard: true), .light), "screen-nfc-light")
+    }
+
+    func testTheFirstLaunchDraws() throws {
+        try save(try draw(ContentView(model: AppModel(documents: documents)), .light), "screen-first-launch")
     }
 
     private func draw(_ view: some View, _ style: UIUserInterfaceStyle) throws -> UIImage {

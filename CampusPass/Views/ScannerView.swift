@@ -87,7 +87,10 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
         case .aztec: kind = .aztec
         default: kind = .pdf417
         }
+        // The camera reports the code on every frame until the sheet closes;
+        // one scan must add one card.
         onResult?(value, kind)
+        onResult = nil
     }
 }
 
@@ -105,6 +108,8 @@ struct ScannerRepresentable: UIViewControllerRepresentable {
 
 struct ScannerScreen: View {
     @ObservedObject var model: AppModel
+    /// Fill a new card, or the one that is open.
+    let newCard: Bool
     @Environment(\.dismiss) private var dismiss
     @State private var authDenied = false
 
@@ -113,6 +118,7 @@ struct ScannerScreen: View {
             Group {
                 if ScannerViewController.cameraAvailable() && !authDenied {
                     ScannerRepresentable { value, kind in
+                        if newCard { model.startCard() }
                         model.card.barcodeMessage = value
                         model.card.barcodeKind = kind
                         model.statusMessage = "Scanned \(kind.displayName) — check the card details below."
@@ -144,8 +150,8 @@ struct ScannerScreen: View {
                         Spacer()
                         manualEntryButton
                         Button {
-                            model.loadSample()
-                            model.selectedTab = 1
+                            model.openSample()
+                            model.selectedTab = 2
                             dismiss()
                         } label: {
                             Label("Load sample card", mzizi: .sparkles)
@@ -184,6 +190,7 @@ struct ScannerScreen: View {
     /// The manual escape hatch — always available, even mid-scan.
     private var manualEntryButton: some View {
         Button {
+            if newCard { model.startCard() }
             model.statusMessage = "Manual entry — type the card details and barcode yourself."
             model.selectedTab = 1
             dismiss()
