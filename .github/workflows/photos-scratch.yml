@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [app]
+        part: [screens]
     runs-on: macos-latest
     timeout-minutes: 40
     steps:
@@ -23,7 +23,7 @@ jobs:
           echo "UDID=$(python3 .github/scripts/pick-simulator.py)" >> "$GITHUB_ENV"
       - if: matrix.part == 'screens'
         run: |
-          xcodebuild -quiet -project CampusPass.xcodeproj -scheme CampusPass -destination "id=$UDID" -derivedDataPath /tmp/ddt -only-testing:CampusPassTests/ScratchTests -only-testing:CampusPassTests/ScratchBarcodeTests test CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error|failed|passed" || true
+          xcodebuild -quiet -project CampusPass.xcodeproj -scheme CampusPass -destination "id=$UDID" -derivedDataPath /tmp/ddt -only-testing:CampusPassTests/ScratchBarcodeTests test CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error|failed|passed" || true
         env:
           TEST_RUNNER_PASS_RENDER_DIR: ${{ runner.temp }}/pics
           TEST_RUNNER_SCRATCH: ${{ github.workspace }}/scratch

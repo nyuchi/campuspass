@@ -4,6 +4,8 @@ import Vision
 @MainActor final class ScratchBarcodeTests: XCTestCase {
     func testVariants() throws {
         let photo = MadeUpCard.photo(barcode: "SAMPLE-1002003")
+        var said: [String] = []
+        func print(_ parts: Any...) { said.append(parts.map { "\($0)" }.joined(separator: " ")) }
         for v in ["default", "r1", "r2", "r3", "cpu"] {
             let r = VNDetectBarcodesRequest(); r.symbologies = [.qr, .pdf417, .code128, .aztec]
             if v == "r1" { r.revision = 1 }; if v == "r2" { r.revision = 2 }; if v == "r3" { r.revision = 3 }
@@ -16,5 +18,6 @@ import Vision
             do { try VNImageRequestHandler(data: photo).perform([r]) ; print("error-free", v, r.revision, r.results?.map { ($0.payloadStringValue ?? "nil", $0.symbology.rawValue) } ?? []) }
             catch { print("error thrown", v, error) }
         }
+        XCTFail(said.joined(separator: " || "))
     }
 }
