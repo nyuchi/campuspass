@@ -94,6 +94,13 @@ enum CardPhoto {
         let kinds: [VNBarcodeSymbology: BarcodeKind] = [.qr: .qr, .pdf417: .pdf417, .code128: .code128, .aztec: .aztec]
         let request = VNDetectBarcodesRequest()
         request.symbologies = Array(kinds.keys)
+        #if targetEnvironment(simulator)
+        // A simulator on a virtual Mac, like the one that runs the tests, has only the processor for this.
+        for (stage, devices) in (try? request.supportedComputeStageDevices) ?? [:] {
+            let processor = devices.first { if case .cpu = $0 { true } else { false } }
+            if let processor { request.setComputeDevice(processor, for: stage) }
+        }
+        #endif
         try? VNImageRequestHandler(data: photo).perform([request])
         for found in request.results ?? [] {
             if let message = found.payloadStringValue, !message.isEmpty, let kind = kinds[found.symbology] {
