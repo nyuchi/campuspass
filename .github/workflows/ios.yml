@@ -1,6 +1,6 @@
 # Builds the iOS app and runs its XCTests on every pull request and every
 # push to main, on a GitHub-hosted Mac with no signing. TestFlight uploads
-# still run from release-testflight.sh on the owner's Mac.
+# are started by hand: release.yml here, or release-testflight.sh on a Mac.
 name: iOS
 
 on:

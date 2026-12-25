@@ -1,0 +1,150 @@
+# The "Release to TestFlight" button: Actions, Release to TestFlight, Run
+# workflow. It tests and builds the app, signs it and sends it to TestFlight.
+# It never sends anything to the App Store or to Apple's review.
+#
+# The keys live in the `testflight` environment, which only the main branch can
+# use (setup-release-keys.sh). The build job, which runs the project's code,
+# never sees them. Apple keeps the signing certificate and signs for the App
+# Store Connect key, so no signing certificate is stored here.
+#
+# A pull request that changes how a release is made gets the build job only.
+name: Release to TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Send it to TestFlight. Untick for a practice run that stops before the keys are used.
+        type: boolean
+        default: true
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - .github/scripts/prepare-archive.sh
+      - ExportOptions-Upload.plist
+      - CampusPass-NFC.entitlements
+      - CampusPass.xcodeproj/**
+
+permissions: {}
+
+concurrency:
+  group: testflight-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Test and build
+    runs-on: macos-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      build: ${{ steps.number.outputs.build }}
+    steps:
+      - name: Only main is released
+        if: inputs.upload && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Choose the main branch, or untick the upload for a practice run."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Use the newest Xcode on the runner
+        run: |
+          xcode=$(find /Applications -maxdepth 1 -name 'Xcode*.app' | sort -V | tail -1)
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+      # Builds up to 9 were numbered by hand. These start above 100 and grow with
+      # every run, so none repeats while this file keeps its name.
+      - name: Number the build
+        id: number
+        run: echo "build=$((100 + GITHUB_RUN_NUMBER * 10 + GITHUB_RUN_ATTEMPT))" >> "$GITHUB_OUTPUT"
+      - name: Test on an iPhone simulator
+        run: |
+          udid=$(python3 .github/scripts/pick-simulator.py)
+          xcodebuild -project CampusPass.xcodeproj -scheme CampusPass \
+            -destination "id=$udid" test CODE_SIGNING_ALLOWED=NO
+      - name: Build the release, unsigned
+        env:
+          BUILD: ${{ steps.number.outputs.build }}
+        run: |
+          xcodebuild archive -project CampusPass.xcodeproj -scheme CampusPass \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/CampusPass.xcarchive" \
+            CURRENT_PROJECT_VERSION="$BUILD" CODE_SIGNING_ALLOWED=NO
+          ditto -c -k --keepParent "$RUNNER_TEMP/CampusPass.xcarchive" "$RUNNER_TEMP/archive.zip"
+      # Proves the next job's first step, with the certificate the tests use.
+      - name: Rehearse readying it for Apple's signature
+        env:
+          NYUCHI_PASS_P12_FILE: CampusPassTests/test-identity.p12
+          NYUCHI_PASS_P12_PASSWORD: test
+        run: .github/scripts/prepare-archive.sh "$RUNNER_TEMP/CampusPass.xcarchive"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: unsigned-archive
+          path: ${{ runner.temp }}/archive.zip
+          retention-days: 5
+
+  testflight:
+    name: Sign and send to TestFlight
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.upload
+    runs-on: macos-latest
+    timeout-minutes: 45
+    environment: testflight
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: unsigned-archive
+          path: ${{ runner.temp }}
+      - name: Use the newest Xcode on the runner
+        run: |
+          xcode=$(find /Applications -maxdepth 1 -name 'Xcode*.app' | sort -V | tail -1)
+          sudo xcode-select -s "$xcode"
+      - name: Sign it and send it
+        env:
+          BUILD: ${{ needs.build.outputs.build }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          NYUCHI_PASS_P12: ${{ secrets.NYUCHI_PASS_P12 }}
+          NYUCHI_PASS_P12_PASSWORD: ${{ secrets.NYUCHI_PASS_P12_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 NYUCHI_PASS_P12 NYUCHI_PASS_P12_PASSWORD; do
+            [ -n "${!name}" ] || { echo "::error::$name is missing: run setup-release-keys.sh."; exit 1; }
+          done
+          umask 077
+          keys=$(mktemp -d)
+          trap 'rm -rf "$keys" "$RUNNER_TEMP/CampusPass.xcarchive" "$RUNNER_TEMP/export"' EXIT
+          printf '%s\n' "$ASC_KEY_P8" > "$keys/key.p8"
+          printf '%s' "$NYUCHI_PASS_P12" | base64 -d > "$keys/pass.p12"
+
+          archive="$RUNNER_TEMP/CampusPass.xcarchive"
+          ditto -x -k "$RUNNER_TEMP/archive.zip" "$RUNNER_TEMP"
+          NYUCHI_PASS_P12_FILE="$keys/pass.p12" .github/scripts/prepare-archive.sh "$archive"
+
+          export_app() {
+            xcodebuild -exportArchive -archivePath "$archive" -allowProvisioningUpdates \
+              -authenticationKeyPath "$keys/key.p8" -authenticationKeyID "$ASC_KEY_ID" \
+              -authenticationKeyIssuerID "$ASC_ISSUER_ID" "$@"
+          }
+          # Signed once to look at, because an upload leaves nothing to check.
+          plutil -replace destination -string export -o "$keys/check.plist" ExportOptions-Upload.plist
+          export_app -exportOptionsPlist "$keys/check.plist" -exportPath "$RUNNER_TEMP/export"
+          unzip -q "$RUNNER_TEMP"/export/*.ipa -d "$RUNNER_TEMP/export"
+          app="$RUNNER_TEMP/export/Payload/CampusPass.app"
+          codesign --verify --strict "$app"
+          codesign -d --entitlements - --xml "$app" 2>/dev/null |
+            grep -q com.apple.developer.nfc.readersession.formats ||
+            { echo "::error::The signed app can't read chips. Nothing was sent."; exit 1; }
+          [ "$(plutil -extract CFBundleVersion raw "$app/Info.plist")" = "$BUILD" ] ||
+            { echo "::error::The signed app isn't build $BUILD. Nothing was sent."; exit 1; }
+
+          export_app -exportOptionsPlist ExportOptions-Upload.plist
+          echo "Build $BUILD is with Apple. It shows in TestFlight once Apple has processed it." >> "$GITHUB_STEP_SUMMARY"
