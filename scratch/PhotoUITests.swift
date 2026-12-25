@@ -27,9 +27,10 @@ final class PhotoUITests: XCTestCase {
     func choose(_ slot: String, _ index: Int, _ name: String) {
         app.buttons[slot].firstMatch.tap(); sleep(1); pic(name + "-a-menu")
         app.buttons["Choose a photo"].tap(); sleep(6); pic(name + "-b-library")
-        let photos = app.scrollViews.images.matching(NSPredicate(format: "label CONTAINS 'Photo'"))
-        print("STEP photos \(photos.count) all \(app.images.count)")
-        (photos.count > index ? photos.element(boundBy: index) : app.images.element(boundBy: index)).tap()
+        let photos = app.images.matching(NSPredicate(format: "label CONTAINS 'Photo, December 25'"))
+        print("STEP photos \(photos.count)")
+        let frame = photos.element(boundBy: index).frame
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
         sleep(5); pic(name + "-c-crop")
         app.buttons["Use photo"].tap(); sleep(2); pic(name + "-d-used")
     }
