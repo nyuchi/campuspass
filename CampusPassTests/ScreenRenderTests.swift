@@ -46,6 +46,13 @@ final class ScreenRenderTests: XCTestCase {
         try save(try draw(NFCScreen(model: model, newCard: true), .light), "screen-nfc-light")
     }
 
+    /// A font that failed to load would quietly fall back to the system's.
+    func testMzizisTypeIsInTheApp() {
+        for face in MziziType.allCases {
+            XCTAssertNotNil(UIFont(name: face.rawValue, size: 17), face.rawValue)
+        }
+    }
+
     func testTheFirstLaunchDraws() throws {
         try save(try draw(ContentView(model: AppModel(documents: documents)), .light), "screen-first-launch")
     }

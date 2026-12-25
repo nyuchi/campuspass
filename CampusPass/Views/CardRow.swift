@@ -11,10 +11,10 @@ struct CardRow: View {
                 swatch
                 VStack(alignment: .leading, spacing: 0) {
                     Text(card.title)
-                        .font(.body.weight(.medium))
+                        .font(.mzRow)
                         .foregroundStyle(Brand.ink)
                     Text(card.isComplete ? "ID \(card.userID)" : "Add the missing details")
-                        .font(.subheadline)
+                        .font(.mzNote)
                         .foregroundStyle(Brand.neutralText)
                 }
                 .multilineTextAlignment(.leading)
@@ -45,7 +45,7 @@ struct CardRow: View {
     }
 }
 
-/// Switches the open card on the Save and View Pass tabs.
+/// Switches the open card on the Save and View pass tabs.
 struct CardPicker: View {
     @ObservedObject var model: AppModel
 

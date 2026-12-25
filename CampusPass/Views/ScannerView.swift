@@ -162,7 +162,7 @@ struct ScannerScreen: View {
                     .background(Brand.page)
                 }
             }
-            .navigationTitle("Scan ID Barcode")
+            .navigationTitle("Scan ID barcode")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

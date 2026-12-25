@@ -7,8 +7,8 @@ import SwiftUI
 /// contribute *sections*; the shell owns navigation, background, the shared
 /// screen edge and the row insets, so views never set their own.
 ///
-///     AppShell(title: "Card Details") {
-///         Section("Card details") { … }
+///     AppShell(title: "Card details") {
+///         Section { … } header: { SectionTitle("Card details") }
 ///     }
 struct AppShell<Content: View>: View {
     let title: String
@@ -53,19 +53,69 @@ extension View {
             .contentMargins(.bottom, MziziRoles.spacingSection, for: .scrollContent)
             .scrollContentBackground(.hidden)
             .background(Brand.page)
+            .font(.mzBody)
+            .tint(Brand.accentText)
     }
 }
 
-/// Supporting text under a section. System footers are 13 points, under the
-/// 14-point minimum, so notes use subheadline (15) and scale from there.
-struct Note: View {
+/// The heading over a section. The system's grey is too faint on Mzizi's
+/// page colour, so this uses the text role.
+struct SectionTitle: View {
     let text: String
     init(_ text: String) { self.text = text }
 
     var body: some View {
         Text(text)
-            .font(.subheadline)
+            .font(.mzHeading)
             .foregroundStyle(Brand.neutralText)
+            .textCase(nil)
+    }
+}
+
+/// Supporting text under a section: 15 points on 1.5 lines, scaling from
+/// there. System footers are 13, under the 14-point minimum.
+struct Note: View {
+    let text: String
+    /// What takes Noto's own line height (1.362) up to 1.5.
+    @ScaledMetric(relativeTo: .subheadline) private var leading: CGFloat = 2.1
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(.mzNote)
+            .lineSpacing(leading)
+            .foregroundStyle(Brand.neutralText)
+    }
+}
+
+/// A text field under its label, which stays when the field is filled. The
+/// example inside an empty field is never the only thing that names it.
+struct LabeledField: View {
+    let label: String
+    @Binding var text: String
+    var example: String?
+    var axis = Axis.horizontal
+
+    init(_ label: String, text: Binding<String>, example: String? = nil, axis: Axis = .horizontal) {
+        self.label = label
+        _text = text
+        self.example = example
+        self.axis = axis
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Floor.gap) {
+            Text(label)
+                .font(.mzLabel)
+                .foregroundStyle(Brand.neutralText)
+                .accessibilityHidden(true)
+            TextField(label, text: $text,
+                      prompt: Text(example.map { "For example \($0)" } ?? "").foregroundStyle(Brand.hint),
+                      axis: axis)
+                .foregroundStyle(Brand.ink)
+                .accessibilityLabel(label)
+        }
+        .frame(minHeight: Floor.hitRegion)
     }
 }
 
@@ -83,10 +133,10 @@ struct ActionRow: View {
                     .foregroundStyle(Brand.accentText)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title)
-                        .font(.body.weight(.medium))
+                        .font(.mzRow)
                         .foregroundStyle(Brand.ink)
                     Text(subtitle)
-                        .font(.subheadline)
+                        .font(.mzNote)
                         .foregroundStyle(Brand.neutralText)
                 }
                 .multilineTextAlignment(.leading)
@@ -132,7 +182,7 @@ struct ActionTile: View {
         VStack(spacing: Floor.controlGap) {
             IconView(icon, size: 28)
             Text(title)
-                .font(.headline)
+                .font(.mzHeading)
                 .multilineTextAlignment(.center)
         }
         .padding(Floor.inset)
@@ -145,7 +195,7 @@ struct PillButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.headline)
+            .font(.mzHeading)
             .padding(.horizontal, MziziRoles.spacingControlX)
             .frame(maxWidth: .infinity, minHeight: Floor.hitRegion)
             .foregroundStyle(prominent ? Brand.actionLabel : Brand.ink)

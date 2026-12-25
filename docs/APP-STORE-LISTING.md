@@ -74,7 +74,7 @@ your iPhone with Nyuchi's certificate.
 ### Screenshots (required: 6.9" iPhone; captured in `store-assets/screenshots/`)
 
 1. `01-scan.png` — Cards tab (your cards, add-a-card actions)
-2. `02-card-details.png` — Card Details form: fields, theme grid, photo slots
+2. `02-card-details.png` — Card details form: fields, theme grid, photo slots
 3. `03-pass-savanna.png` — Savanna pass: name beside photo, VALID THROUGH + PREPAID
 4. `04-add-to-wallet.png` — Apple's real add-pass sheet over a signed pass
 5. `05-pass-indigo-dark.png` — Indigo Dusk dark-mode pass
@@ -116,7 +116,7 @@ not set a price yet). Availability: all regions default.
   Pass Type ID certificate, bundled with the build: no setup needed.
 - Notes for review: the app is offline-only and makes no network
   requests. A user may optionally sign with their own Pass Type ID
-  certificate (Signing & Setup); contact: <support@nyuchi.com>.
+  certificate (Signing & setup); contact: <support@nyuchi.com>.
 
 ## Why the icon may look missing
 

@@ -26,7 +26,7 @@ enum ActiveSheet: Identifiable {
 final class AppModel: ObservableObject {
     /// Every saved card, oldest first.
     @Published private(set) var cards: [StudentCard]
-    /// The card the Save and View Pass tabs show. Nil while a new card is
+    /// The card the Save and View pass tabs show. Nil while a new card is
     /// still blank: that one lives in `draft` and is not saved yet.
     @Published private var openID: String?
     @Published private var draft = StudentCard()

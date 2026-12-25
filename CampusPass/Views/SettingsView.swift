@@ -48,22 +48,24 @@ struct SettingsView: View {
                             }
                         }
                     } header: {
-                        Text(certs.usingNyuchiIdentity ? "Your own certificate (optional)" : "Signing identity")
+                        SectionTitle(certs.usingNyuchiIdentity ? "Your own certificate (optional)" : "Signing identity")
                     } footer: {
                         Note("Passes must be signed with a Pass Type ID certificate issued by Apple. Import the .p12 you exported from Keychain Access (private key included).")
                     }
 
-                    Section("Identifiers") {
-                        TextField("Team Identifier (10 characters)", text: $teamField)
+                    Section {
+                        LabeledField("Team Identifier", text: $teamField, example: "A1B2C3D4E5")
                             .textInputAutocapitalization(.characters)
                             .autocorrectionDisabled()
-                        TextField("Pass Type Identifier (pass.com.you.id)", text: $passTypeField)
+                        LabeledField("Pass Type Identifier", text: $passTypeField, example: "pass.com.you.id")
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                         Button("Save identifiers") {
                             certs.update(teamIdentifier: teamField, passTypeIdentifier: passTypeField)
                         }
                         .disabled(teamField.isEmpty || passTypeField.isEmpty)
+                    } header: {
+                        SectionTitle("Identifiers")
                     }
 
                     Section {
@@ -73,17 +75,19 @@ struct SettingsView: View {
                             Label("Import additional WWDR certificate (.cer)", mzizi: .award)
                         }
                     } header: {
-                        Text("Apple WWDR intermediates")
+                        SectionTitle("Apple WWDR intermediates")
                     } footer: {
                         Note("G4, G5 and G6 are bundled with the app and loaded automatically. Only import one if Apple has issued a newer generation.")
                     }
 
-                    Section("How to get a Pass Type ID certificate") {
+                    Section {
                         numberedStep(1, "Join the Apple Developer Program (US$99/year) at developer.apple.com — Pass Type IDs require the paid membership.")
                         numberedStep(2, "Certificates, Identifiers & Profiles → Identifiers → + → Pass Type IDs. Register e.g. pass.com.yourname.card.")
                         numberedStep(3, "Certificates → + → Pass Type ID Certificate → choose your identifier → download the .cer.")
                         numberedStep(4, "Double-click the .cer to add it to Keychain Access, select it, then File → Export Items as .p12 (set a password).")
                         numberedStep(5, "Import that .p12 here. Team ID and Pass Type Identifier fill in automatically.")
+                    } header: {
+                        SectionTitle("How to get a Pass Type ID certificate")
                     }
 
                     if let error = certs.lastError {
@@ -98,7 +102,7 @@ struct SettingsView: View {
                             .foregroundStyle(Brand.successText)
                         Note("No servers, no accounts, zero network requests. Your card, photo and signing certificate never leave the device.")
                     } header: {
-                        Text("Privacy")
+                        SectionTitle("Privacy")
                     }
 
                     Section {
@@ -108,7 +112,7 @@ struct SettingsView: View {
                 .mziziRows()
             }
             .mziziForm()
-            .navigationTitle("Signing & Setup")
+            .navigationTitle("Signing & setup")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -152,11 +156,13 @@ struct SettingsView: View {
                 Section {
                     SecureField("Export password", text: $p12Password)
                 } header: {
-                    Text(".p12 password")
+                    SectionTitle(".p12 password")
                 } footer: {
                     Note("The password protects your exported private key. It is stored in the iPhone keychain, never leaves the device, and is only used to load the signing identity.")
                 }
+                .mziziRows()
             }
+            .mziziForm()
             .navigationTitle("Unlock identity")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -186,7 +192,7 @@ struct SettingsView: View {
     private func numberedStep(_ n: Int, _ text: String) -> some View {
         HStack(alignment: .top, spacing: Floor.controlGap) {
             Text("\(n)")
-                .font(.subheadline.weight(.bold))
+                .font(.mzStrong)
                 .frame(width: MziziSpacing.lg, height: MziziSpacing.lg)
                 .background(Brand.container)
                 .foregroundStyle(Brand.onContainer)
