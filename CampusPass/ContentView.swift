@@ -2,8 +2,15 @@ import SwiftUI
 import PassKit
 
 struct ContentView: View {
-    @StateObject private var model = AppModel()
+    @StateObject private var model: AppModel
     @State private var zoomPhoto: ZoomPhoto?
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    @MainActor
+    init(model: AppModel? = nil) {
+        _model = StateObject(wrappedValue: model ?? AppModel())
+    }
 
     struct ZoomPhoto: Identifiable {
         let id = UUID()
@@ -15,19 +22,19 @@ struct ContentView: View {
             AppShell(title: "Nyuchi Pass") {
                 scanSections
             }
-            .tabItem { Label("Scan", systemImage: "barcode.viewfinder") }
+            .tabItem { tabLabel("Scan", .scan) }
             .tag(0)
 
             AppShell(title: "Card Details") {
                 CardFormView(model: model)
             }
-            .tabItem { Label("Save", systemImage: "square.and.arrow.down") }
+            .tabItem { tabLabel("Save", .save) }
             .tag(1)
 
-            AppShell(title: "Wallet Pass") {
+            AppShell(title: "Wallet Pass", openSetup: { model.activeSheet = .settings }) {
                 passSections
             }
-            .tabItem { Label("View Pass", systemImage: "wallet.pass") }
+            .tabItem { tabLabel("View Pass", .wallet) }
             .tag(2)
         }
         .tint(Brand.accentText)
@@ -46,6 +53,11 @@ struct ContentView: View {
             Text(model.errorMessage ?? "")
         }
         .onAppear(perform: handleDemoLaunchArguments)
+    }
+
+    /// Tab bars draw an image at its own size, so this skips `IconView`.
+    private func tabLabel(_ title: String, _ icon: MziziIcon) -> some View {
+        Label { Text(title) } icon: { icon.image }
     }
 
     /// One enum-driven sheet for everything.
@@ -108,18 +120,19 @@ struct ContentView: View {
                 // Same row pattern as the actions below: mark in the icon
                 // column, title and subtitle on the same leading axis.
                 HStack(spacing: Floor.inset) {
-                    if let mark = NyuchiLogo.markImage(forDarkSurface: colorSchemeDark) {
+                    if let mark = NyuchiLogo.markImage(forDarkSurface: colorScheme == .dark) {
                         Image(uiImage: mark)
                             .resizable()
                             .scaledToFit()
                             .frame(width: 28, height: 28)
                     }
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 0) {
                         Text("Nyuchi Pass")
                             .font(.title3.weight(.semibold))
+                            .foregroundStyle(Brand.ink)
                         Text("by Nyuchi")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .font(.subheadline)
+                            .foregroundStyle(Brand.neutralText)
                     }
                     Spacer()
                 }
@@ -130,51 +143,47 @@ struct ContentView: View {
             Section {
                 ActionRow(title: "Scan barcode",
                           subtitle: "Point the camera at the printed barcode",
-                          icon: "barcode.viewfinder") {
+                          icon: .scan) {
                     model.activeSheet = .scanner
                 }
                 ActionRow(title: "Tap NFC chip",
                           subtitle: "Read the card's chip type and ID",
-                          icon: "wave.3.right") {
+                          icon: .smartphone) {
                     model.activeSheet = .nfc
                 }
                 ActionRow(title: "Enter details manually",
                           subtitle: "Type the card fields yourself",
-                          icon: "square.and.pencil") {
+                          icon: .edit) {
                     model.selectedTab = 1
                 }
                 ActionRow(title: "Load sample card",
-                          subtitle: "Demo data, handy in the Simulator",
-                          icon: "wand.and.stars") {
+                          subtitle: "See a finished pass before you add yours",
+                          icon: .sparkles) {
                     model.loadSample()
                 }
             } header: {
                 Text("Add your card")
             } footer: {
-                Text("Turn your physical student ID into an Apple Wallet pass. Scan the card's barcode, tap it with NFC, then add the signed pass to Wallet.")
+                Note("Turn your campus, office, building or club card into an Apple Wallet pass. Scan the card's barcode, tap it with NFC, then add the signed pass to Wallet.")
             }
 
             if let status = model.statusMessage {
                 Section {
                 } footer: {
-                    Text(status)
+                    Note(status)
                 }
             }
 
             Section {
             } footer: {
-                Text("Works anywhere a person or scanner reads your card's printed barcode or checks your ID visually — dining, library, events, printing. Contactless door taps can't be cloned into Wallet by any app: that credential is issued cryptographically by your school through Apple's official student ID program. This pass carries your barcode and ID — the most any app can legitimately do.")
+                Note("Works anywhere a person or scanner reads your card's printed barcode or checks your ID by eye: front desks, dining, libraries, gyms, events. No app can copy a contactless door tap into Wallet. Only whoever issued your card can do that, through Apple's official program. This pass carries your barcode and your ID.")
             }
 
             Section {
             } footer: {
-                Text("Private by design — everything stays on this iPhone. No servers, no accounts, zero network requests. Your card details, photos and signing certificate live only in the app's sandbox and the keychain.")
+                Note("Private by design. Everything stays on this iPhone: no servers, no accounts, no network requests.")
             }
         }
-    }
-
-    private var colorSchemeDark: Bool {
-        UITraitCollection.current.userInterfaceStyle == .dark
     }
 
     // MARK: View Pass tab
@@ -184,81 +193,57 @@ struct ContentView: View {
             if model.card.isComplete {
                 Section {
                     PassPreviewView(card: model.card, theme: model.card.theme)
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                }
+
+                Section {
+                    passActions
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                } footer: {
+                    if !model.certs.isReady {
+                        Note("This build has no Nyuchi certificate. Add your own Pass Type ID certificate once to make passes.")
+                    }
                 }
 
                 cardPhotosSection
 
                 if !model.card.prepaidBalance.isEmpty {
                     Section {
-                        Label("Prepaid balance: \(model.card.prepaidBalance) — this card also works as a prepaid card",
-                              systemImage: "banknote")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                        Label("Prepaid balance: \(model.card.prepaidBalance)", mzizi: .banknote)
+                            .foregroundStyle(Brand.ink)
                     }
-                }
-
-                Section {
-                    if model.certs.isReady {
-                        Button {
-                            model.addToWallet()
-                        } label: {
-                            Label("Add to Apple Wallet", systemImage: "wallet.pass.fill")
-                                .font(.headline)
-                                .frame(maxWidth: .infinity)
-                                .frame(minHeight: Floor.hitRegion)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(.black)
-                        .controlSize(.large)
-                        .listRowBackground(Color.clear)
-                    } else {
-                        Button {
-                            model.activeSheet = .settings
-                        } label: {
-                            VStack(spacing: Floor.gap) {
-                                Label("Add to Apple Wallet", systemImage: "wallet.pass.fill")
-                                    .font(.headline)
-                                Text("Needs a one-time Pass Type ID certificate — tap to set up")
-                                    .font(.caption2)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .frame(minHeight: Floor.hitRegion)
-                        }
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
-                        .listRowBackground(Color.clear)
-                    }
-
-                    Button {
-                        model.exportPkpass()
-                    } label: {
-                        Label("Save / share .pkpass file", systemImage: "square.and.arrow.up")
-                            .frame(maxWidth: .infinity)
-                            .frame(minHeight: Floor.hitRegion)
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
-                    .listRowBackground(Color.clear)
                 }
             } else {
                 Section {
-                    Label("Fill in the name, school, ID number and barcode to unlock the Wallet pass.",
-                          systemImage: "checklist")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                    Label("Fill in the name, organisation, ID number and barcode to unlock the Wallet pass.",
+                          mzizi: .clipboard)
+                        .foregroundStyle(Brand.ink)
                 } footer: {
-                    Text("Switch to the Save tab to enter your card.")
+                    Note("Switch to the Save tab to enter your card.")
                 }
             }
         }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    model.activeSheet = .settings
-                } label: {
-                    Image(systemName: "key")
+    }
+
+    /// Two equal squares side by side; stacked at accessibility text sizes.
+    private var passActions: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: Floor.controlGap))
+            : AnyLayout(HStackLayout(spacing: Floor.controlGap))
+        return layout {
+            if model.certs.isReady {
+                ActionTile(title: "Add to Apple Wallet", icon: .wallet, prominent: true) {
+                    model.addToWallet()
                 }
-                .accessibilityLabel("Signing and setup")
+            } else {
+                ActionTile(title: "Set up signing", icon: .key, prominent: true) {
+                    model.activeSheet = .settings
+                }
+            }
+            ActionTile(title: "Save or share pass", icon: .shareUp) {
+                model.exportPkpass()
             }
         }
     }
@@ -268,7 +253,7 @@ struct ContentView: View {
     private var cardPhotosSection: some View {
         if model.card.cardFrontPhoto != nil || model.card.cardBackPhoto != nil {
             Section("Physical card") {
-                HStack(spacing: Floor.gap) {
+                HStack(spacing: Floor.itemGap) {
                     if let front = model.card.cardFrontPhoto {
                         photoThumb("Front", front)
                     }
@@ -297,11 +282,11 @@ struct ContentView: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 96)
                 .clipped()
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.quaternary))
+                .clipShape(RoundedRectangle(cornerRadius: Floor.cardRadius))
+                .overlay(RoundedRectangle(cornerRadius: Floor.cardRadius).strokeBorder(Brand.hairline))
                 Text(label)
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(.secondary)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Brand.neutralText)
             }
         }
         .buttonStyle(.plain)
@@ -314,13 +299,10 @@ struct ContentView: View {
             AddPassSheet(pass: pass)
         } else {
             VStack(spacing: Floor.inset) {
-                Image(systemName: "exclamationmark.shield")
-                    .font(.system(size: 40))
+                IconView(.shield, size: 42)
                     .foregroundStyle(Brand.errorText)
-                Text("PassKit rejected this pass. Passes must be signed by an Apple-issued Pass Type ID certificate whose chain leads to Apple's WWDR — a test certificate won't be accepted.")
-                    .font(.footnote)
+                Note("Apple Wallet rejected this pass. Passes must be signed with a Pass Type ID certificate issued by Apple; a test certificate isn't accepted.")
                     .multilineTextAlignment(.center)
-                    .foregroundStyle(.secondary)
             }
             .padding(Floor.inset)
         }
@@ -354,11 +336,13 @@ struct ZoomablePhoto: View {
                     Button {
                         dismiss()
                     } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.title)
-                            .foregroundStyle(.white.opacity(0.85))
+                        IconView(.closeCircle, size: 28)
+                            .foregroundStyle(.white)
+                            .frame(width: Floor.hitRegion, height: Floor.hitRegion)
+                            .contentShape(Circle())
                     }
-                    .padding(20)
+                    .accessibilityLabel("Close photo")
+                    .padding(Floor.page)
                 }
                 Spacer()
             }

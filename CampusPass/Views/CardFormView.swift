@@ -12,7 +12,7 @@ struct CardFormView: View {
     var body: some View {
         Group {
             Section("Card details") {
-                TextField("Full name", text: $model.card.fullName, prompt: Text("Bryan Fawcett"))
+                TextField("Full name", text: $model.card.fullName, prompt: Text("Tariro Moyo"))
                 TextField("Campus or organisation", text: $model.card.schoolName, prompt: Text("Springfield University"))
                 TextField("ID number", text: $model.card.userID, prompt: Text("88123456"))
                 TextField("Valid through", text: $model.card.validThrough, prompt: Text("05/2027"))
@@ -22,14 +22,14 @@ struct CardFormView: View {
             if !model.card.prepaidBalance.isEmpty {
                 Section {
                     HStack {
-                        Label("Prepaid balance", systemImage: "banknote")
+                        Label("Prepaid balance", mzizi: .banknote)
                         Spacer()
                         Text(model.card.prepaidBalance)
                             .font(.body.weight(.semibold).monospacedDigit())
                             .foregroundStyle(Brand.accentText)
                     }
                 } footer: {
-                    Text("Read-only — this is the balance on your card records. Nyuchi Pass is offline and never guesses or edits it.")
+                    Note("Read only. This is the balance saved with your card; Nyuchi Pass is offline and never guesses or edits it.")
                 }
             }
 
@@ -48,26 +48,24 @@ struct CardFormView: View {
             } header: {
                 Text("Barcode")
             } footer: {
-                Text("Fill this by scanning the card, or type the printed code.")
+                Note("Fill this by scanning the card, or type the printed code.")
             }
 
             Section {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: Floor.gap), GridItem(.flexible(), spacing: Floor.gap)],
-                          spacing: Floor.gap) {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: Floor.controlGap), GridItem(.flexible(), spacing: Floor.controlGap)],
+                          spacing: Floor.controlGap) {
                     ForEach(PassTheme.allCases) { theme in
                         themePill(theme)
                     }
                 }
-                .padding(.vertical, 6)
-                Text(model.card.theme.tagline)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                .padding(.vertical, Floor.gap)
+                Note(model.card.theme.tagline)
             } header: {
                 Text("Pass theme")
             }
 
             Section {
-                HStack(spacing: Floor.gap) {
+                HStack(spacing: Floor.itemGap) {
                     cardPhotoSlot(label: "Front", data: model.card.cardFrontPhoto, item: $frontItem) {
                         model.card.cardFrontPhoto = nil
                     }
@@ -78,15 +76,14 @@ struct CardFormView: View {
             } header: {
                 Text("Card photos")
             } footer: {
-                Text("The front photo is shown on the face of the Wallet pass; both photos are embedded in the signed pass file.")
+                Note("Both photos are saved inside the signed pass file and shown in this app. They don't appear on the face of the Wallet pass.")
             }
 
             if !model.card.nfcUID.isEmpty {
                 Section {
                     Label("Chip ID \(model.card.nfcUID)\(model.card.nfcTech.isEmpty ? "" : " · \(model.card.nfcTech)")",
-                          systemImage: "wave.3.right")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                          mzizi: .smartphone)
+                        .foregroundStyle(Brand.neutralText)
                 }
             }
         }
@@ -125,29 +122,31 @@ struct CardFormView: View {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
-                    .frame(width: 40, height: 40)
+                    .frame(width: Floor.hitRegion, height: Floor.hitRegion)
                     .clipShape(Circle())
             } else {
                 Circle()
                     .fill(Brand.container)
-                    .frame(width: 40, height: 40)
+                    .frame(width: Floor.hitRegion, height: Floor.hitRegion)
                     .overlay(Text(model.card.initials.isEmpty ? "ID" : model.card.initials)
-                        .font(.footnote.weight(.semibold))
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Brand.onContainer))
             }
             let hasPhoto = model.card.photoData != nil
             PhotosPicker(selection: $photoItem, matching: .images) {
                 Text(hasPhoto ? "Change photo" : "Add photo (optional)")
-                    .font(.subheadline)
+                    .frame(minHeight: Floor.hitRegion)
             }
             if model.card.photoData != nil {
                 Button("Remove", role: .destructive) {
                     model.card.photoData = nil
                 }
-                .font(.subheadline)
+                .frame(minHeight: Floor.hitRegion)
             }
-            Spacer()
+            Spacer(minLength: 0)
         }
+        // Two controls in one row: without this a tap fires both.
+        .buttonStyle(.borderless)
     }
 
     /// Theme pills — the whole button carries the theme: deep heritage fill,
@@ -158,14 +157,14 @@ struct CardFormView: View {
         return Button {
             model.card.themeID = theme.rawValue
         } label: {
-            HStack(spacing: Floor.gap) {
+            HStack(spacing: Floor.controlGap) {
                 Circle()
                     .fill(theme.accent2)
                     .frame(width: 12, height: 12)
                 Text(theme.displayName)
-                    .font(.footnote.weight(selected ? .bold : .medium))
+                    .font(.subheadline.weight(selected ? .bold : .medium))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .minimumScaleFactor(0.95)
             }
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, minHeight: Floor.hitRegion)
@@ -195,40 +194,38 @@ struct CardFormView: View {
                                 .scaledToFill()
                         } else {
                             Rectangle()
-                                .fill(.quaternary.opacity(0.5))
+                                .fill(Brand.quietFill)
                                 .overlay(
                                     VStack(spacing: Floor.gap) {
-                                        Image(systemName: "creditcard")
-                                            .font(.title3)
+                                        IconView(.creditCard)
                                         Text("Add \(label.lowercased())")
-                                            .font(.caption2)
+                                            .font(.subheadline)
                                     }
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Brand.neutralText)
                                 )
                         }
                     }
                     .frame(maxWidth: .infinity)
                     .frame(height: 100)
                     .clipped()
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                    .overlay(RoundedRectangle(cornerRadius: 10)
-                        .strokeBorder(.quaternary, style: StrokeStyle(lineWidth: 1, dash: data == nil ? [5] : [])))
+                    .clipShape(RoundedRectangle(cornerRadius: Floor.cardRadius))
+                    .overlay(RoundedRectangle(cornerRadius: Floor.cardRadius)
+                        .strokeBorder(Brand.controlBorder, style: StrokeStyle(lineWidth: 1, dash: data == nil ? [5] : [])))
 
                     if data != nil {
                         Button(role: .destructive, action: onRemove) {
-                            Image(systemName: "xmark.circle.fill")
-                                .font(.title3)
-                                .symbolRenderingMode(.hierarchical)
-                                .foregroundStyle(.white, .black.opacity(0.65))
-                                .padding(6)
-                                .background(.ultraThinMaterial, in: Circle())
+                            IconView(.closeCircle)
+                                .foregroundStyle(Brand.ink)
+                                .background(Brand.card, in: Circle())
+                                .frame(width: Floor.hitRegion, height: Floor.hitRegion)
+                                .contentShape(Circle())
                         }
-                        .offset(x: 6, y: 6)
+                        .accessibilityLabel("Remove \(label.lowercased()) photo")
                     }
                 }
                 Text(label)
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(.secondary)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Brand.neutralText)
             }
         }
         .buttonStyle(.plain)

@@ -41,9 +41,7 @@ enum PassTheme: String, CaseIterable, Codable, Identifiable {
         }
     }
 
-    var isDark: Bool { self == .indigoDusk }
-
-    /// Kahalari's deep anchor is light sand (#C9B589), so the pass icon's
+    /// Kalahari's deep anchor is light sand (#C9B589), so the pass icon's
     /// accent fill needs the brown mark, not the gold one.
     var accentIsLight: Bool { self == .kalahari }
 
@@ -104,7 +102,7 @@ enum PassTheme: String, CaseIterable, Codable, Identifiable {
         case .indigoDusk: return 0xCBD0EB
         case .sunset: return 0xFF7043
         case .river: return 0x4DD0E1
-        case .kalahari: return 0x8D6E1A
+        case .kalahari: return 0xE8D9B5
         case .hematite: return 0x90A4AE
         }
     }
@@ -124,18 +122,6 @@ enum PassTheme: String, CaseIterable, Codable, Identifiable {
 
     var accent: Color { Color(hex: accentHex) }
     var accent2: Color { Color(hex: accent2Hex) }
-
-    /// Container/onContainer pair for chips and pills. Heritage ships no
-    /// container tokens, so containers are derived: bright hex washed over
-    /// the base, with the text role on top.
-    var container: Color {
-        isDark ? Color.white.opacity(0.14) : Color(hex: accent2Hex).opacity(0.28)
-    }
-
-    var onContainer: Color {
-        isDark ? Color(hex: 0xDDE2F5) : Color(hex: textHex)
-    }
-
 }
 
 extension UIColor {

@@ -24,8 +24,8 @@ struct PassPreviewView: View {
         // Mirrors the generic Wallet layout PassAssembler builds: mark and
         // organisation, ID top right, name beside the photo, then only the
         // facts the card states, then the barcode.
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .center, spacing: 8) {
+        VStack(alignment: .leading, spacing: Floor.itemGap) {
+            HStack(alignment: .center, spacing: Floor.controlGap) {
                 if let mark = NyuchiLogo.markImage(forDarkSurface: true) {
                     Image(uiImage: mark)
                         .resizable()
@@ -38,11 +38,11 @@ struct PassPreviewView: View {
                     .foregroundStyle(theme.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                Spacer(minLength: 8)
+                Spacer(minLength: Floor.controlGap)
                 caption("ID", card.userID.isEmpty ? "—" : card.userID, alignment: .trailing)
             }
 
-            HStack(alignment: .center, spacing: 12) {
+            HStack(alignment: .center, spacing: Floor.itemGap) {
                 caption("NAME", card.fullName.isEmpty ? "Your Name" : card.fullName, large: true)
                 Spacer(minLength: 0)
                 if let thumbnail {
@@ -54,7 +54,7 @@ struct PassPreviewView: View {
             }
 
             if !card.validThrough.isEmpty || !card.prepaidBalance.isEmpty {
-                HStack(spacing: 24) {
+                HStack(spacing: MziziSpacing.lg) {
                     if !card.validThrough.isEmpty {
                         caption("VALID THROUGH", card.validThrough)
                     }
@@ -65,7 +65,7 @@ struct PassPreviewView: View {
             }
 
             // Wallet draws the barcode on a white plate; so does the preview.
-            VStack(spacing: 4) {
+            VStack(spacing: Floor.gap) {
                 HStack(spacing: 1.5) {
                     ForEach(Array(stripeWidths.enumerated()), id: \.offset) { _, width in
                         Rectangle()
@@ -74,36 +74,31 @@ struct PassPreviewView: View {
                     }
                 }
                 Text(card.userID.isEmpty ? card.barcodeKind.displayName : card.userID)
-                    .font(.caption2.monospacedDigit())
+                    .font(.subheadline.monospacedDigit())
                     .foregroundStyle(Color.black)
             }
-            .padding(.vertical, 10)
-            .padding(.horizontal, 14)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 6))
+            .padding(Floor.inset)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: MziziRadius.xs))
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(card.barcodeKind.displayName) barcode")
         }
-        .padding(18)
-        .background(
-            RoundedRectangle(cornerRadius: 18)
-                .fill(theme.background)
-                .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
-        )
+        .padding(MziziRoles.spacingCardDense)
+        .background(theme.background, in: RoundedRectangle(cornerRadius: Floor.cardRadius))
     }
 
     private func caption(_ label: String, _ value: String,
                          alignment: HorizontalAlignment = .leading,
                          large: Bool = false) -> some View {
-        VStack(alignment: alignment, spacing: 1) {
+        VStack(alignment: alignment, spacing: 0) {
             Text(label)
-                .font(.caption2)
+                .font(.subheadline)
                 .foregroundStyle(theme.label)
             Text(value)
-                .font(large ? .title2.weight(.semibold) : .footnote.weight(.medium))
+                .font(large ? .title2.weight(.semibold) : .body.weight(.medium))
                 .foregroundStyle(theme.ink)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.85)
         }
         .accessibilityElement(children: .combine)
     }
