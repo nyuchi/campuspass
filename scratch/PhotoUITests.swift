@@ -26,7 +26,9 @@ final class PhotoUITests: XCTestCase {
     }
     func choose(_ slot: String, _ index: Int, _ name: String) {
         app.buttons[slot].firstMatch.tap(); sleep(1); pic(name + "-a-menu")
-        app.buttons["Choose a photo"].tap(); sleep(6); pic(name + "-b-library")
+        app.buttons["Choose a photo"].tap()
+        for _ in 0..<12 where app.staticTexts["Loading…"].exists || app.images.matching(NSPredicate(format: "label CONTAINS 'Photo, December 25'")).count == 0 { sleep(3) }
+        sleep(12); pic(name + "-b-library")
         let photos = app.images.matching(NSPredicate(format: "label CONTAINS 'Photo, December 25'"))
         print("STEP photos \(photos.count)")
         let frame = photos.element(boundBy: index).frame
