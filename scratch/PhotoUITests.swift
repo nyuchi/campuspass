@@ -20,6 +20,7 @@ final class PhotoUITests: XCTestCase {
         app.buttons["Show the back"].tap(); sleep(2); pic("u10-pass-back")
         app.buttons.matching(NSPredicate(format: "label CONTAINS 'of your card'")).firstMatch.tap(); sleep(2); pic("u11-zoom")
         app.buttons["Close photo"].tap(); sleep(1)
+        print("STEP sides \(app.buttons.matching(NSPredicate(format: "label CONTAINS 'of your card'")).allElementsBoundByIndex.map(\.label))")
         app.tabBars.buttons["Cards"].tap(); sleep(1); pic("u12-cards")
         app.terminate(); app.launch(); sleep(2)
         app.tabBars.buttons["View pass"].tap(); sleep(2); pic("u13-relaunched")
