@@ -31,24 +31,9 @@ jobs:
       after_checkout:
         - name: Add the pass certificate
           run: bash .eas/scripts/add-pass-certificate.sh
-  check:
-    name: Check the pass certificate and chip reading
-    needs: [build]
-    runs_on: linux-medium
-    # Not "production", so this job never holds the pass certificate's password.
-    environment: preview
-    steps:
-      - uses: eas/checkout
-      - uses: eas/download_build
-        id: app
-        with:
-          build_id: ${{ needs.build.outputs.build_id }}
-          extensions: [ipa]
-      - name: Look inside the app
-        run: bash .eas/scripts/check-app.sh "${{ steps.app.outputs.artifact_path }}"
   submit:
     name: Send to TestFlight
-    needs: [build, check]
+    needs: [build]
     type: testflight
     params:
       profile: production

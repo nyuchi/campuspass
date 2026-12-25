@@ -155,12 +155,14 @@ uploads it to TestFlight. Nothing about the app itself is Expo's.
 
 1. On GitHub, open **Actions**, **Send to testers**, **Run workflow**. It tags
    main `testers-N`, if main passed its tests.
-2. The tag starts `.eas/workflows/testers.yml` on Expo: build, a check that the
-   app holds the pass certificate and may read a chip, then TestFlight.
+2. The tag starts `.eas/workflows/testers.yml` on Expo, which adds the pass
+   certificate, builds the app and sends it to TestFlight.
 
 Each run is a paid Expo build once the month's credit is used. A merge or a
 version tag starts nothing, and nothing goes to Apple's review. Expo counts the
-build number up from the one in the project.
+build number up from the one in the project. `.eas/scripts/check-app.sh` says
+whether a build downloaded from Expo holds the pass certificate and may read a
+chip.
 
 `./setup-expo.sh` sets this up, once, on a Mac. Expo then holds the Apple
 certificate and profile, the App Store Connect key, and the pass certificate

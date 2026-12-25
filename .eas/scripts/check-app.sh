@@ -1,6 +1,8 @@
 #!/bin/bash
-# Stops a build that testers couldn't use from reaching TestFlight:
-#   check-app.sh <app.ipa>
+# Looks inside a build downloaded from Expo for the two things a tester would
+# miss: the pass certificate and the permission to read a card's chip. Use it on
+# the first build, and after any change to signing:
+#   .eas/scripts/check-app.sh <app.ipa>
 set -euo pipefail
 fail() { echo "ERROR: $1" >&2; exit 1; }
 work=$(mktemp -d)
