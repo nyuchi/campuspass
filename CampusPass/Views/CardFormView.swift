@@ -31,7 +31,7 @@ struct CardFormView: View {
                 .photosPicker(isPresented: $showsPicker, selection: $cardItem, matching: .images)
                 .onChange(of: cardItem) {
                     guard let side = pickingSide else { return }
-                    load($cardItem) { data, id in crop(data, side, of: id) }
+                    load($cardItem) { data, id in crop(data, side, of: id, isCut: false) }
                 }
                 if model.card.cardFrontPhoto != nil {
                     Toggle("Use the photos as the pass", isOn: $model.card.wearsPhoto)
@@ -144,9 +144,9 @@ struct CardFormView: View {
         }
     }
 
-    private func crop(_ data: Data, _ side: CardSide, of id: String) {
+    private func crop(_ data: Data, _ side: CardSide, of id: String, isCut: Bool) {
         guard let image = UIImage(data: data) else { return }
-        model.activeSheet = .crop(CardPhoto.upright(image), side, cardID: id)
+        model.activeSheet = .crop(CardPhoto.upright(image), side, cardID: id, isCut: isCut)
     }
 
     /// Optional ID photo for the pass thumbnail.
@@ -229,7 +229,7 @@ struct CardFormView: View {
                 showsPicker = true
             }
             if let photo {
-                Button("Adjust the edges") { crop(photo, side, of: model.card.id) }
+                Button("Adjust the edges") { crop(photo, side, of: model.card.id, isCut: true) }
                 Button("Remove photo", role: .destructive) { model.card.setPhoto(nil, side) }
             }
         } label: {

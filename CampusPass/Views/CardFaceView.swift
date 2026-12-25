@@ -50,9 +50,10 @@ struct CardFaceView: View {
             // The back is turned the other way, so the flip shows it straight.
             .rotation3DEffect(.degrees(side == .back ? 180 : 0), axis: (0, 1, 0))
             .opacity(isUp ? 1 : 0)
-            .accessibilityHidden(!isUp)
             .accessibilityLabel("\(side.title) of your card")
             .accessibilityHint("Shows the photo full screen")
+            // Last, or the label brings the hidden side back for VoiceOver.
+            .accessibilityHidden(!isUp)
         }
     }
 }
