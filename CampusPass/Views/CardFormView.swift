@@ -19,18 +19,10 @@ struct CardFormView: View {
                 avatarRow
             }
 
-            if !model.card.prepaidBalance.isEmpty {
-                Section {
-                    HStack {
-                        Label("Prepaid balance", mzizi: .banknote)
-                        Spacer()
-                        Text(model.card.prepaidBalance)
-                            .font(.body.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(Brand.accentText)
-                    }
-                } footer: {
-                    Note("Read only. This is the balance saved with your card; Nyuchi Pass is offline and never guesses or edits it.")
-                }
+            Section {
+                TextField("Prepaid balance (optional)", text: $model.card.prepaidBalance)
+            } footer: {
+                Note("If your card also holds money, type its balance to show it on the pass. You keep it up to date: Nyuchi Pass is offline and never changes it.")
             }
 
             Section {
