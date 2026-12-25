@@ -16,11 +16,4 @@ $S terminate "$UDID" $ID; $S launch "$UDID" $ID -loadSample >/dev/null; sleep 4;
 $S terminate "$UDID" $ID; $S launch "$UDID" $ID -loadSample -openTab pass >/dev/null; sleep 4; pic r3-pass
 echo "cards on disk: $(ls "$D/Documents/cards" | wc -l)"
 $S terminate "$UDID" $ID; $S launch "$UDID" $ID -loadSample -openAddPass >/dev/null; sleep 4; pic r4-add-without-certificate
-$S terminate "$UDID" $ID; sleep 2; pic home-0
-for n in 1 2 3; do
-  cp scratch/icon-$n.png CampusPass/Resources/Assets.xcassets/AppIcon.appiconset/icon1024.png
-  build; $S uninstall "$UDID" $ID; $S install "$UDID" "$APP"; $S launch "$UDID" $ID >/dev/null; sleep 3; $S terminate "$UDID" $ID; sleep 3
-  $S ui "$UDID" appearance light; sleep 2; pic home-$n-light
-  $S ui "$UDID" appearance dark; sleep 2; pic home-$n-dark
-done
-$S ui "$UDID" appearance light
+$S terminate "$UDID" $ID; $S launch "$UDID" $ID -openSettings >/dev/null; sleep 4; pic r5-setup

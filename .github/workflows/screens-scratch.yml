@@ -10,6 +10,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   draw:
+    strategy:
+      matrix:
+        part: [screens, app]
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -17,10 +20,12 @@ jobs:
       - run: |
           sudo xcode-select -s "$(find /Applications -maxdepth 1 -name 'Xcode*.app' | sort -V | tail -1)"
           echo "UDID=$(python3 .github/scripts/pick-simulator.py)" >> "$GITHUB_ENV"
-      - run: |
+      - if: matrix.part == 'screens'
+        run: |
           xcodebuild -quiet -project CampusPass.xcodeproj -scheme CampusPass -destination "id=$UDID" -derivedDataPath /tmp/ddt -only-testing:CampusPassTests/ScratchTests test CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error|failed|passed" || true
         env:
           TEST_RUNNER_PASS_RENDER_DIR: ${{ runner.temp }}/pics
-      - run: scratch/run.sh "$RUNNER_TEMP/pics" "$UDID"
+      - if: matrix.part == 'app'
+        run: scratch/run.sh "$RUNNER_TEMP/pics" "$UDID"
       - if: always()
         run: scratch/print.sh "$RUNNER_TEMP/pics"
