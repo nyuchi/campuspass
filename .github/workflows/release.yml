@@ -46,19 +46,29 @@ jobs:
         run: |
           echo "::error::Choose the main branch, or untick the upload for a practice run."
           exit 1
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # for the version tags
       - name: Use the newest Xcode on the runner
         run: |
           xcode=$(find /Applications -maxdepth 1 -name 'Xcode*.app' | sort -V | tail -1)
           sudo xcode-select -s "$xcode"
           xcodebuild -version
-      # Builds up to 9 were numbered by hand. These start above 100 and grow with
-      # every run, so none repeats while this file keeps its name.
+      # The version is the newest tag, which the org's release bot adds to every
+      # merge. TestFlight already has 1.0, so the project's version stands until
+      # the tags pass it. Builds up to 9 were numbered by hand. These start above
+      # 100 and grow with every run, so none repeats while this file keeps its name.
       - name: Number the build
         id: number
-        run: echo "build=$((100 + GITHUB_RUN_NUMBER * 10 + GITHUB_RUN_ATTEMPT))" >> "$GITHUB_OUTPUT"
+        run: |
+          project=$(sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' CampusPass.xcodeproj/project.pbxproj | head -1)
+          tag=$(git tag --list 'v[0-9]*' --merged HEAD --sort=-v:refname | head -1)
+          version=$(printf '%s\n' "$project" "${tag#v}" | sort -V | tail -1)
+          build=$((100 + GITHUB_RUN_NUMBER * 10 + GITHUB_RUN_ATTEMPT))
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "Version $version, build $build, from ${tag:-no tag} at ${GITHUB_SHA:0:7}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Test on an iPhone simulator
         run: |
           udid=$(python3 .github/scripts/pick-simulator.py)
@@ -67,11 +77,13 @@ jobs:
       - name: Build the release, unsigned
         env:
           BUILD: ${{ steps.number.outputs.build }}
+          VERSION: ${{ steps.number.outputs.version }}
         run: |
           xcodebuild archive -project CampusPass.xcodeproj -scheme CampusPass \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/CampusPass.xcarchive" \
-            CURRENT_PROJECT_VERSION="$BUILD" CODE_SIGNING_ALLOWED=NO
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" \
+            CODE_SIGNING_ALLOWED=NO
           ditto -c -k --keepParent "$RUNNER_TEMP/CampusPass.xcarchive" "$RUNNER_TEMP/archive.zip"
       # Proves the next job's first step, with the certificate the tests use.
       - name: Rehearse readying it for Apple's signature
@@ -79,7 +91,7 @@ jobs:
           NYUCHI_PASS_P12_FILE: CampusPassTests/test-identity.p12
           NYUCHI_PASS_P12_PASSWORD: test
         run: .github/scripts/prepare-archive.sh "$RUNNER_TEMP/CampusPass.xcarchive"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: unsigned-archive
           path: ${{ runner.temp }}/archive.zip
@@ -95,10 +107,10 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: unsigned-archive
           path: ${{ runner.temp }}

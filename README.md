@@ -100,17 +100,20 @@ tests the app, builds it, signs it and sends it to TestFlight. It never sends
 anything to the App Store or to Apple's review, and no push or merge starts it.
 Untick the upload for a practice run, which needs no keys.
 
+The version is the newest `v` tag, which the org's release bot adds to every
+merge. TestFlight already has 1.0, so builds stay 1.0 until the tags pass it.
+
 It needs five keys, once. Run `./setup-release-keys.sh` on a Mac, which asks
 for what it needs and stores them as secrets of the `testflight` environment.
 Only the `main` branch can use that environment.
 
-| Secret | What it is |
-| --- | --- |
-| `ASC_KEY_ID` | The App Store Connect key's ID |
-| `ASC_ISSUER_ID` | The issuer ID, from the same page |
-| `ASC_KEY_P8` | The key itself: the text of `AuthKey_….p8`. It needs the Admin role, so that Apple signs for it |
-| `NYUCHI_PASS_P12` | Nyuchi's pass certificate, as base64 |
-| `NYUCHI_PASS_P12_PASSWORD` | That certificate's password |
+| Secret                     | What it is                                                                                      |
+| -------------------------- | ----------------------------------------------------------------------------------------------- |
+| `ASC_KEY_ID`               | The App Store Connect key's ID                                                                  |
+| `ASC_ISSUER_ID`            | The issuer ID, from the same page                                                               |
+| `ASC_KEY_P8`               | The key itself: the text of `AuthKey_….p8`. It needs the Admin role, so that Apple signs for it |
+| `NYUCHI_PASS_P12`          | Nyuchi's pass certificate, as base64                                                            |
+| `NYUCHI_PASS_P12_PASSWORD` | That certificate's password                                                                     |
 
 Apple holds the certificate that signs the app, so none is stored on GitHub.
 `release-testflight.sh` still does the same from a Mac.
