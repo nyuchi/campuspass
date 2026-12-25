@@ -12,7 +12,7 @@ jobs:
   draw:
     strategy:
       matrix:
-        part: [screens, app]
+        part: [icon]
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -27,5 +27,6 @@ jobs:
           TEST_RUNNER_PASS_RENDER_DIR: ${{ runner.temp }}/pics
       - if: matrix.part == 'app'
         run: scratch/run.sh "$RUNNER_TEMP/pics" "$UDID"
+      - run: scratch/icon.sh "$RUNNER_TEMP/pics" "$UDID"
       - if: always()
         run: scratch/print.sh "$RUNNER_TEMP/pics"
