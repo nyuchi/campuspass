@@ -20,13 +20,21 @@ export EAS_NO_VCS=1
 eas() { npx --yes "$cli" "$@"; }
 command -v npx >/dev/null || { echo "Install Node first: https://nodejs.org"; exit 1; }
 
-# Expo reads the app's settings with its own package, which this Swift app
-# doesn't have, so all of this happens in a folder that is thrown away.
+# It downloads about 400 MB of Expo's tools, and deletes them at the end.
+free=$(df -Pm "${TMPDIR:-/tmp}" | awk 'NR == 2 { print $4 }')
+[ "$free" -gt 800 ] || {
+  echo "This computer has $free MB free. Free up 1 GB first, then run this again."
+  exit 1
+}
+
+# Expo's tool needs one of Expo's packages to read the app's settings, which
+# this Swift app doesn't have, so this happens in a folder that is thrown away.
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+export npm_config_cache="$work/npm" npm_config_loglevel=error
 cp app.json eas.json package.json "$work"
 cd "$work"
-npm install --silent --no-audit --no-fund expo@57
+npm install --silent --no-audit --no-fund expo-modules-autolinking@57
 
 eas whoami >/dev/null 2>&1 || eas login
 
@@ -59,6 +67,13 @@ echo; echo "4 of 4: the key that uploads to TestFlight"
 echo "Choose: production, App Store Connect: Manage your API Key, Set up your project to use an API Key. Then Exit."
 eas credentials --platform ios
 
+echo
+echo "Project ID, not a secret: $(node -p 'require("./app.json").expo.extra.eas.projectId')"
+if eas env:list production 2>/dev/null | grep -q NYUCHI_PASS_P12_PASSWORD; then
+  echo "Pass certificate: stored."
+else
+  echo "Pass certificate: MISSING. A build stops without it."
+fi
 cat <<'DONE'
 
 Done. The last step is on Expo's website: link this repository to the project.
