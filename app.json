@@ -10,6 +10,11 @@
       "entitlements": {
         "com.apple.developer.nfc.readersession.formats": ["NDEF", "TAG"]
       }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "e5f52d54-b184-412f-a70a-1fb0919ed6b3"
+      }
     }
   }
 }
