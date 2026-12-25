@@ -9,14 +9,25 @@ struct CardFaceView: View {
     @State private var showsBack = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private var up: CardSide { showsBack ? .back : .front }
+
     var body: some View {
         VStack(spacing: Floor.itemGap) {
             VStack(spacing: Floor.itemGap) {
-                ZStack {
-                    side(.front, isUp: !showsBack)
-                    if card.cardBackPhoto != nil { side(.back, isUp: showsBack) }
+                // One button for both sides, so VoiceOver and a tap only ever
+                // meet the side that is up.
+                Button {
+                    if let photo = card[keyPath: up.photo] { zoom(photo) }
+                } label: {
+                    ZStack {
+                        side(.front)
+                        if card.cardBackPhoto != nil { side(.back) }
+                    }
+                    .rotation3DEffect(.degrees(showsBack ? 180 : 0), axis: (0, 1, 0), perspective: 0.4)
                 }
-                .rotation3DEffect(.degrees(showsBack ? 180 : 0), axis: (0, 1, 0), perspective: 0.4)
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(up.title) of your card")
+                .accessibilityHint("Shows the photo full screen")
                 if !card.barcodeMessage.isEmpty { BarcodePlate(card: card) }
             }
             .padding(Floor.inset)
@@ -36,24 +47,17 @@ struct CardFaceView: View {
     }
 
     @ViewBuilder
-    private func side(_ side: CardSide, isUp: Bool) -> some View {
-        if let data = card[keyPath: side.photo], let image = UIImage(data: data) {
-            Button { zoom(data) } label: {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
-                    .clipShape(CardEdge())
-                    // A standing badge keeps to about the height of a lying card's pass.
-                    .frame(maxHeight: 340)
-            }
-            .buttonStyle(.plain)
-            // The back is turned the other way, so the flip shows it straight.
-            .rotation3DEffect(.degrees(side == .back ? 180 : 0), axis: (0, 1, 0))
-            .opacity(isUp ? 1 : 0)
-            .accessibilityLabel("\(side.title) of your card")
-            .accessibilityHint("Shows the photo full screen")
-            // Last, or the label brings the hidden side back for VoiceOver.
-            .accessibilityHidden(!isUp)
+    private func side(_ side: CardSide) -> some View {
+        if let image = card[keyPath: side.photo].flatMap(UIImage.init(data:)) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+                .clipShape(CardEdge())
+                // A standing badge keeps to about the height of a lying card's pass.
+                .frame(maxHeight: 340)
+                // The back is turned the other way, so the flip shows it straight.
+                .rotation3DEffect(.degrees(side == .back ? 180 : 0), axis: (0, 1, 0))
+                .opacity(side == up ? 1 : 0)
         }
     }
 }
