@@ -7,14 +7,6 @@ struct PassPreviewView: View {
     let theme: PassTheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    // Deterministic barcode-looking stripes from the message content.
-    private var stripeWidths: [CGFloat] {
-        let chars = Array(card.barcodeMessage.isEmpty ? "Nyuchi Pass" : card.barcodeMessage)
-        return chars.prefix(46).map { char in
-            1 + CGFloat(Int(char.asciiValue ?? 65) % 4)
-        }
-    }
-
     /// The same thumbnail Wallet shows: the holder's photo, or initials.
     private var thumbnail: UIImage? {
         UIImage(data: PassImages.thumbnailPNG(
@@ -76,24 +68,7 @@ struct PassPreviewView: View {
                 }
             }
 
-            // Wallet draws the barcode on a white plate; so does the preview.
-            VStack(spacing: Floor.gap) {
-                HStack(spacing: 1.5) {
-                    ForEach(Array(stripeWidths.enumerated()), id: \.offset) { _, width in
-                        Rectangle()
-                            .fill(Color.black)
-                            .frame(width: width, height: 34)
-                    }
-                }
-                Text(card.userID.isEmpty ? card.barcodeKind.displayName : card.userID)
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(Color.black)
-            }
-            .padding(Floor.inset)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: MziziRadius.xs))
-            .frame(maxWidth: .infinity)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(card.barcodeKind.displayName) barcode")
+            BarcodePlate(card: card)
         }
         .padding(MziziRoles.spacingCardDense)
         .background(theme.background, in: RoundedRectangle(cornerRadius: Floor.cardRadius))

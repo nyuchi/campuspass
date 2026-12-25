@@ -45,6 +45,10 @@ struct PassSpec {
         case storeCard
     }
     var style: Style = .generic
+
+    /// Adds the iOS 27 poster style, which shows `artwork.png` behind the
+    /// fields. Older versions of iOS ignore it and draw `style`.
+    var hasPoster = false
 }
 
 enum PassJSONBuilder {
@@ -86,6 +90,17 @@ enum PassJSONBuilder {
             "auxiliaryFields": fieldDicts(spec.auxiliaryFields),
             "backFields": fieldDicts(spec.backFields),
         ] as [String: Any]
+
+        if spec.hasPoster {
+            // A poster has no secondary row: up to four primary fields.
+            json["posterGeneric"] = [
+                "headerFields": fieldDicts(spec.headerFields),
+                "primaryFields": fieldDicts(spec.primaryFields + spec.secondaryFields),
+                "backFields": fieldDicts(spec.backFields),
+            ]
+            // A picture of an ID card: no Share button on the pass.
+            json["sharingProhibited"] = true
+        }
 
         return (try? JSONSerialization.data(withJSONObject: json, options: [.sortedKeys])) ?? Data()
     }

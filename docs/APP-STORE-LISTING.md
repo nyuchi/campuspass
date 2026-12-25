@@ -51,8 +51,9 @@ no upload, no servers. Nyuchi Pass contains zero networking code.
 WHY IT'S DIFFERENT
 • A real Wallet pass — cryptographically signed, updates in place, carries
   your card's barcode (PDF417 / QR / Code 128 / Aztec)
-• Your card's face on the pass — photograph the front and back; the front
-  photo renders on the Wallet pass itself, both live in the signed file
+• Your card is the pass — photograph the front and back, and they become the
+  two sides of the pass in the app; on iOS 27 and later the front photo can
+  be on the Wallet pass too
 • Prepaid card support — keep a PREPAID balance field on the pass
 • Private by design — no data collection, nothing to leak
 • Seven heritage themes from the Mzizi design system

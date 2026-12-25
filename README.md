@@ -26,8 +26,16 @@ sections with the Nyuchi accent as the single tint.
   Nyuchi mark, the ID top right, the holder's name beside their photo (or
   initials), then validity and balance only when the card states them.
   Each theme colours the whole pass.
-- **Card photos**: front and back photos of the physical card are embedded
-  inside the signed pass bundle and viewable (pinch-to-zoom) in the app.
+- **Your card as the pass**: photograph the front and back, or pick photos you
+  have, and they become the two sides of the pass in the app. The card is found,
+  straightened and cut to its edges on the phone. A barcode in the photo fills
+  an empty barcode field, and the app always draws a real barcode under the
+  photo. Or keep a theme: every card has the choice.
+- **The photo in Apple Wallet**: on iOS 27 and later the front photo is the
+  artwork of a poster pass (`posterGeneric`), with the barcode under it. Older
+  versions show the theme with a small picture. The back of a Wallet pass holds
+  only text, so the back photo stays in the app. The holder is asked before a
+  photo goes into Wallet, because Wallet can sync passes through iCloud.
 - **Prepaid cards**: if the card doubles as a stored-value card, a
   user-maintained balance shows as a `PREPAID` field on the pass.
 - **Seven heritage pass themes** (Savanna, Baobab, Indigo Dusk,
@@ -43,7 +51,8 @@ sections with the Nyuchi accent as the single tint.
 ```
 CampusPass.xcodeproj        Xcode project (file-system-synchronized, iPhone target)
 CampusPass/
-  CardStore, CardFiles      the cards: one JSON file each in Documents/cards
+  CardStore, CardFiles      the cards: one JSON file each in Documents/cards,
+                           photos beside them in cards/photos, out of backups
   App shell (Views/AppShell.swift)  one global screen layout for every tab:
                            large-title NavigationStack over inset-grouped
                            Form sections; pages contribute sections only
@@ -144,7 +153,10 @@ below, using a Pass Type ID dedicated to Nyuchi Pass.
 
 No servers, no accounts, zero network requests. Card details, photos, and
 the signing identity live only in the app sandbox (complete file protection)
-and the keychain (`WhenUnlockedThisDeviceOnly`). The App Store privacy label
+and the keychain (`WhenUnlockedThisDeviceOnly`). Photos of the card are kept
+out of iCloud and computer backups, lose the original's location data, and
+never go into a shared pass file. One reaches Apple Wallet only when the
+holder says so. The App Store privacy label
 is **Data Not Collected** — contract-level; never add networking without
 updating it.
 
