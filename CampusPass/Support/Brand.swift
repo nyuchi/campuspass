@@ -18,10 +18,15 @@ enum Brand {
     // Text
     static let ink = adaptive(Light.textPrimary, Dark.textPrimary)
     static let neutralText = adaptive(Light.textSecondary, Dark.textSecondary)
+    /// Examples inside empty fields: the faintest text that still reads.
+    static let hint = adaptive(Light.textTertiary, Dark.textTertiary)
     static let accentText = adaptive(.mziziGoldLight, .mziziGoldDark)
     static let successText = adaptive(Light.statusSuccessText, Dark.statusSuccessText)
     static let warningText = adaptive(Light.statusWarningText, Dark.statusWarningText)
     static let errorText = adaptive(Light.destructiveText, Dark.destructiveText)
+
+    /// Behind the system's white label on a swipe action, so one value.
+    static let removeBackground = Light.destructiveText
 
     /// Gold container and the text on it. The export carries the pair under
     /// the warning role, which Mzizi maps to the gold family.

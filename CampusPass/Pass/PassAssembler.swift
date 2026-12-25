@@ -32,11 +32,11 @@ enum PassAssembler {
 
     static func buildSignedPkpass(card: StudentCard, certs: CertificateStore) throws -> Data {
         guard let (identity, _) = certs.loadIdentity() else {
-            throw AssembleError.notConfigured("this build has no Nyuchi pass certificate. Import your own Pass Type ID certificate (.p12) in Signing & Setup.")
+            throw AssembleError.notConfigured("this build has no Nyuchi pass certificate. Import your own Pass Type ID certificate (.p12) in Signing & setup.")
         }
         let ids = certs.effectiveConfig
         guard !ids.teamIdentifier.isEmpty, !ids.passTypeIdentifier.isEmpty else {
-            throw AssembleError.notConfigured("Team ID and Pass Type Identifier must be set in Signing & Setup.")
+            throw AssembleError.notConfigured("Team ID and Pass Type Identifier must be set in Signing & setup.")
         }
 
         let spec = makeSpec(card: card, teamIdentifier: ids.teamIdentifier,

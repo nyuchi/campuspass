@@ -5,7 +5,7 @@ import SwiftUI
 /// joins. Copy new glyphs from the registry; never draw one here.
 enum MziziIcon: String, CaseIterable {
     case award, banknote, camera, clipboard, edit, key, save, scan, shield
-    case smartphone, sparkles, wallet, warning
+    case smartphone, sparkles, trash, wallet, warning
     case badgeCheck = "badge-check"
     case checkCircle = "check-circle"
     case chevronRight = "chevron-right"

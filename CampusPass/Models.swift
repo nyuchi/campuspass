@@ -23,7 +23,9 @@ enum BarcodeKind: String, CaseIterable, Codable, Identifiable {
     }
 }
 
-struct StudentCard: Codable, Equatable {
+struct StudentCard: Codable, Equatable, Identifiable {
+    /// What the holder calls this card in the app ("Gym"). Never on the pass.
+    var nickname: String = ""
     var fullName: String = ""
     var schoolName: String = ""
     /// The card holder's ID number: a student, staff, member or resident number.
@@ -45,11 +47,18 @@ struct StudentCard: Codable, Equatable {
     // Stable across edits so re-adding the pass updates it in Wallet
     // instead of creating a duplicate.
     var serialNumber: String = "NYU-" + UUID().uuidString
+    /// Keeps the list in the order the cards were added.
+    var addedAt = Date()
+
+    /// The serial number is what makes a pass its own pass in Wallet, so it
+    /// is also what makes a card its own card here.
+    var id: String { serialNumber }
 
     private enum CodingKeys: String, CodingKey {
         case fullName, schoolName, userID, validThrough
         case barcodeMessage, barcodeKind, themeID, nfcUID, nfcTech
         case photoData, cardFrontPhoto, cardBackPhoto, prepaidBalance, serialNumber
+        case nickname, addedAt
     }
 
     /// Cards saved before the field was renamed stored it as "studentID".
@@ -76,6 +85,8 @@ struct StudentCard: Codable, Equatable {
         prepaidBalance = try c.decodeIfPresent(String.self, forKey: .prepaidBalance) ?? ""
         serialNumber = try c.decodeIfPresent(String.self, forKey: .serialNumber)
             ?? "NYU-" + UUID().uuidString
+        nickname = try c.decodeIfPresent(String.self, forKey: .nickname) ?? ""
+        addedAt = try c.decodeIfPresent(Date.self, forKey: .addedAt) ?? Date()
     }
 
     var theme: PassTheme {
@@ -84,6 +95,19 @@ struct StudentCard: Codable, Equatable {
 
     var isComplete: Bool {
         !fullName.isEmpty && !schoolName.isEmpty && !userID.isEmpty && !barcodeMessage.isEmpty
+    }
+
+    /// Nothing entered yet, so there is nothing to save. The theme and barcode
+    /// type have defaults and don't count.
+    var isBlank: Bool {
+        [nickname, fullName, schoolName, userID, validThrough, barcodeMessage, nfcUID, prepaidBalance]
+            .allSatisfy(\.isEmpty)
+            && photoData == nil && cardFrontPhoto == nil && cardBackPhoto == nil
+    }
+
+    /// The card's name in lists: the holder's own, or who issued it.
+    var title: String {
+        [nickname, schoolName].first { !$0.isEmpty } ?? "Untitled card"
     }
 
     var initials: String {

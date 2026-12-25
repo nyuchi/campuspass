@@ -1,9 +1,11 @@
 import SwiftUI
 
 /// A Wallet-style preview of the pass the app will create, in the chosen theme.
+/// Its text stays in the system font, because that is what Wallet draws.
 struct PassPreviewView: View {
     let card: StudentCard
     let theme: PassTheme
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     // Deterministic barcode-looking stripes from the message content.
     private var stripeWidths: [CGFloat] {
@@ -25,21 +27,31 @@ struct PassPreviewView: View {
         // organisation, ID top right, name beside the photo, then only the
         // facts the card states, then the barcode.
         VStack(alignment: .leading, spacing: Floor.itemGap) {
-            HStack(alignment: .center, spacing: Floor.controlGap) {
-                if let mark = NyuchiLogo.markImage(forDarkSurface: true) {
-                    Image(uiImage: mark)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 26, height: 26)
-                        .accessibilityHidden(true)
+            // Side by side; at accessibility text sizes the ID goes below, so
+            // a long organisation name isn't broken inside a word.
+            let isLarge = typeSize.isAccessibilitySize
+            let header = isLarge
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Floor.itemGap))
+                : AnyLayout(HStackLayout(spacing: Floor.controlGap))
+            header {
+                HStack(spacing: Floor.controlGap) {
+                    if let mark = NyuchiLogo.markImage(forDarkSurface: true) {
+                        Image(uiImage: mark)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 26, height: 26)
+                            .accessibilityHidden(true)
+                    }
+                    Text(card.schoolName.isEmpty ? "Organisation" : card.schoolName)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(theme.ink)
+                        .lineLimit(isLarge ? 3 : 1)
+                        .minimumScaleFactor(0.7)
                 }
-                Text(card.schoolName.isEmpty ? "Organisation" : card.schoolName)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(theme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Spacer(minLength: Floor.controlGap)
-                caption("ID", card.userID.isEmpty ? "—" : card.userID, alignment: .trailing)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                caption("ID", card.userID.isEmpty ? "—" : card.userID,
+                        alignment: isLarge ? .leading : .trailing)
+                    .layoutPriority(1)
             }
 
             HStack(alignment: .center, spacing: Floor.itemGap) {
@@ -85,6 +97,8 @@ struct PassPreviewView: View {
         }
         .padding(MziziRoles.spacingCardDense)
         .background(theme.background, in: RoundedRectangle(cornerRadius: Floor.cardRadius))
+        // Full height always: squeezed, the text would shrink instead.
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func caption(_ label: String, _ value: String,

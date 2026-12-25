@@ -20,7 +20,7 @@ final class NFCScanner: NSObject, ObservableObject, NFCNDEFReaderSessionDelegate
         result = nil
         guard NFCNDEFReaderSession.readingAvailable else {
             result = NFCScanResult(uidHex: nil, tech: nil, payloads: [],
-                                   error: "NFC is unavailable. Real devices need the NFC tag-reading entitlement (see Signing & Setup); the Simulator has no NFC at all.")
+                                   error: "NFC is unavailable. Real devices need the NFC tag-reading entitlement (see Signing & setup); the Simulator has no NFC at all.")
             return
         }
         let s = NFCNDEFReaderSession(delegate: self,
@@ -109,6 +109,8 @@ final class NFCScanner: NSObject, ObservableObject, NFCNDEFReaderSessionDelegate
 
 struct NFCScreen: View {
     @ObservedObject var model: AppModel
+    /// Fill a new card, or the one that is open.
+    let newCard: Bool
     @Environment(\.dismiss) private var dismiss
     @StateObject private var scanner = NFCScanner()
 
@@ -148,7 +150,7 @@ struct NFCScreen: View {
                 .padding(.bottom, Floor.inset)
             }
             .background(Brand.page)
-            .navigationTitle("Tap to Read Card")
+            .navigationTitle("Tap to read card")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -177,7 +179,7 @@ struct NFCScreen: View {
             ProgressView()
                 .controlSize(.large)
             Text("Listening for your card…")
-                .font(.headline)
+                .font(.mzHeading)
                 .foregroundStyle(Brand.onContainer)
         }
         .frame(maxWidth: .infinity)
@@ -195,7 +197,7 @@ struct NFCScreen: View {
             } else {
                 Label("Card detected", mzizi: .checkCircle)
                     .foregroundStyle(Brand.successText)
-                    .font(.headline)
+                    .font(.mzHeading)
                 if let tech = result.tech {
                     row("Type", tech)
                 }
@@ -207,9 +209,11 @@ struct NFCScreen: View {
                 }
                 if result.uidHex != nil {
                     Button {
+                        if newCard { model.startCard() }
                         model.card.nfcUID = result.uidHex ?? ""
                         model.card.nfcTech = result.tech ?? ""
                         model.statusMessage = "Card chip ID captured."
+                        model.selectedTab = 1
                         dismiss()
                     } label: {
                         Label("Use this card", mzizi: .save)
@@ -226,10 +230,10 @@ struct NFCScreen: View {
     private func row(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(label)
-                .font(.subheadline)
+                .font(.mzNote)
                 .foregroundStyle(Brand.onContainer)
             Text(value)
-                .font(.body.weight(.medium))
+                .font(.mzRow)
                 .foregroundStyle(Brand.onContainer)
                 .textSelection(.enabled)
         }

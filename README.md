@@ -16,6 +16,10 @@ sections with the Nyuchi accent as the single tint.
 
 ## What it does
 
+- **Several cards, each its own pass**: add, name, edit and remove as many
+  cards as you carry. Each one keeps its own serial number, so editing one
+  updates that pass in Wallet and leaves the rest alone. Wallet may show
+  passes from the same certificate as one stack.
 - **Scan** the card's barcode (QR, PDF417, Code 128, Aztec) with the camera —
   or tap the card's NFC chip, or type the details manually.
 - **A pass that reads like an ID card**: the organisation once beside the
@@ -39,6 +43,7 @@ sections with the Nyuchi accent as the single tint.
 ```
 CampusPass.xcodeproj        Xcode project (file-system-synchronized, iPhone target)
 CampusPass/
+  CardStore, CardFiles      the cards: one JSON file each in Documents/cards
   App shell (Views/AppShell.swift)  one global screen layout for every tab:
                            large-title NavigationStack over inset-grouped
                            Form sections; pages contribute sections only
