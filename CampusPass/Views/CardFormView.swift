@@ -6,8 +6,10 @@ import PhotosUI
 struct CardFormView: View {
     @ObservedObject var model: AppModel
     @State private var photoItem: PhotosPickerItem?
-    @State private var frontItem: PhotosPickerItem?
-    @State private var backItem: PhotosPickerItem?
+    @State private var cardItem: PhotosPickerItem?
+    /// The side of the card a photo is being picked for.
+    @State private var pickingSide: CardSide?
+    @State private var showsPicker = false
 
     var body: some View {
         Group {
@@ -18,6 +20,26 @@ struct CardFormView: View {
                 LabeledField("Card name (optional)", text: $model.card.nickname, example: "Library")
             } footer: {
                 Note("A name for your list of cards. It isn't on the pass.")
+            }
+
+            Section {
+                HStack(spacing: Floor.itemGap) {
+                    ForEach(CardSide.allCases, content: cardPhotoSlot)
+                }
+                // On this row, not on the group, which would present it once per section.
+                .photosPicker(isPresented: $showsPicker, selection: $cardItem, matching: .images)
+                .onChange(of: cardItem) {
+                    guard let side = pickingSide else { return }
+                    load($cardItem) { data, id in crop(data, side, of: id) }
+                }
+                if model.card.cardFrontPhoto != nil {
+                    Toggle("Use the photos as the pass", isOn: $model.card.wearsPhoto)
+                        .frame(minHeight: Floor.hitRegion)
+                }
+            } header: {
+                SectionTitle("Card photos")
+            } footer: {
+                Note("The front and back of your card become the pass. The photos stay on this iPhone and out of its backups, so take them again if you change phones.")
             }
 
             Section {
@@ -71,21 +93,10 @@ struct CardFormView: View {
                 Note(model.card.theme.tagline)
             } header: {
                 SectionTitle("Pass theme")
-            }
-
-            Section {
-                HStack(spacing: Floor.itemGap) {
-                    cardPhotoSlot(label: "Front", data: model.card.cardFrontPhoto, item: $frontItem) {
-                        model.card.cardFrontPhoto = nil
-                    }
-                    cardPhotoSlot(label: "Back", data: model.card.cardBackPhoto, item: $backItem) {
-                        model.card.cardBackPhoto = nil
-                    }
-                }
-            } header: {
-                SectionTitle("Card photos")
             } footer: {
-                Note("Both photos are saved inside the signed pass file and shown in this app. They don't appear on the face of the Wallet pass.")
+                if model.card.hasPhotoFace {
+                    Note("The theme colours the space around your photos.")
+                }
             }
 
             Section {
@@ -114,31 +125,27 @@ struct CardFormView: View {
                 }
             }
         }
-        .onChange(of: photoItem) { load($photoItem) { $0.photoData = $1 } }
-        .onChange(of: frontItem) {
-            load($frontItem, maxDimension: 1600) { $0.cardFrontPhoto = $1 }
-        }
-        .onChange(of: backItem) {
-            load($backItem, maxDimension: 1600) { $0.cardBackPhoto = $1 }
+        .onChange(of: photoItem) {
+            load($photoItem) { data, id in model.update(id) { $0.photoData = data } }
         }
     }
 
-    /// Loads a picked photo into the card that was open when it was picked,
+    /// Loads a picked photo for the card that was open when it was picked,
     /// even if the holder opens another card while it loads. The picker is
     /// cleared, so the same photo can be picked again for the next card.
-    private func load(_ item: Binding<PhotosPickerItem?>, maxDimension: CGFloat? = nil,
-                      into change: @escaping (inout StudentCard, Data) -> Void) {
+    private func load(_ item: Binding<PhotosPickerItem?>, then use: @escaping (Data, String) -> Void) {
         guard let picked = item.wrappedValue else { return }
         item.wrappedValue = nil
         let id = model.card.id
         Task { @MainActor in
-            guard var data = try? await picked.loadTransferable(type: Data.self) else { return }
-            if let maxDimension {
-                guard let small = PassImages.downscaled(data, maxDimension: maxDimension) else { return }
-                data = small
-            }
-            model.update(id) { change(&$0, data) }
+            guard let data = try? await picked.loadTransferable(type: Data.self) else { return }
+            use(data, id)
         }
+    }
+
+    private func crop(_ data: Data, _ side: CardSide, of id: String) {
+        guard let image = UIImage(data: data) else { return }
+        model.activeSheet = .crop(CardPhoto.upright(image), side, cardID: id)
     }
 
     /// Optional ID photo for the pass thumbnail.
@@ -209,54 +216,44 @@ struct CardFormView: View {
         .accessibilityLabel("\(theme.displayName) theme\(selected ? ", selected" : "")")
     }
 
-    /// A card-photo pick/replace slot with a remove control. The image lives
-    /// in a fixed-size clipped container — scaledToFill alone overflows its
-    /// frame and inflates the surrounding row.
-    private func cardPhotoSlot(label: String, data: Data?, item: Binding<PhotosPickerItem?>, onRemove: @escaping () -> Void) -> some View {
-        PhotosPicker(selection: item, matching: .images) {
+    /// One side of the card: its photo, or the place for one. Tapping it
+    /// offers the camera, the photo library and, once there is a photo,
+    /// straightening it again or removing it.
+    private func cardPhotoSlot(_ side: CardSide) -> some View {
+        let photo = model.card[keyPath: side.photo]
+        return Menu {
+            Button(photo == nil ? "Take a photo" : "Take it again") { model.activeSheet = .photograph(side) }
+            Button("Choose a photo") {
+                pickingSide = side
+                showsPicker = true
+            }
+            if let photo {
+                Button("Adjust the edges") { crop(photo, side, of: model.card.id) }
+                Button("Remove photo", role: .destructive) { model.card.setPhoto(nil, side) }
+            }
+        } label: {
             VStack(spacing: Floor.gap) {
-                ZStack(alignment: .bottomTrailing) {
-                    ZStack {
-                        if let data, let image = UIImage(data: data) {
-                            Image(uiImage: image)
-                                .resizable()
-                                .scaledToFill()
+                // The fixed shape holds the row still; the photo fits inside.
+                Rectangle()
+                    .fill(Brand.quietFill)
+                    .aspectRatio(CardPhoto.cardShape, contentMode: .fit)
+                    .overlay {
+                        if let image = photo.flatMap(UIImage.init(data:)) {
+                            Image(uiImage: image).resizable().scaledToFit()
                         } else {
-                            Rectangle()
-                                .fill(Brand.quietFill)
-                                .overlay(
-                                    VStack(spacing: Floor.gap) {
-                                        IconView(.creditCard)
-                                        Text("Add \(label.lowercased())")
-                                            .font(.mzNote)
-                                    }
-                                    .foregroundStyle(Brand.neutralText)
-                                )
+                            IconView(.camera).foregroundStyle(Brand.neutralText)
                         }
                     }
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 100)
-                    .clipped()
-                    .clipShape(RoundedRectangle(cornerRadius: Floor.cardRadius))
-                    .overlay(RoundedRectangle(cornerRadius: Floor.cardRadius)
-                        .strokeBorder(Brand.controlBorder, style: StrokeStyle(lineWidth: 1, dash: data == nil ? [5] : [])))
-
-                    if data != nil {
-                        Button(role: .destructive, action: onRemove) {
-                            IconView(.closeCircle)
-                                .foregroundStyle(Brand.ink)
-                                .background(Brand.card, in: Circle())
-                                .frame(width: Floor.hitRegion, height: Floor.hitRegion)
-                                .contentShape(Circle())
-                        }
-                        .accessibilityLabel("Remove \(label.lowercased()) photo")
+                    .clipShape(CardEdge())
+                    .overlay {
+                        CardEdge().stroke(Brand.controlBorder, style: StrokeStyle(lineWidth: 1, dash: photo == nil ? [5] : []))
                     }
-                }
-                Text(label)
+                Text(photo == nil ? (side == .front ? "Add the front" : "Add the back") : side.title)
                     .font(.mzLabel)
                     .foregroundStyle(Brand.neutralText)
             }
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(photo == nil ? "Add a photo of the \(side.rawValue)" : "Photo of the \(side.rawValue), change or remove")
     }
 }

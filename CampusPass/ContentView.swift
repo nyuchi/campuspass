@@ -4,6 +4,7 @@ import PassKit
 struct ContentView: View {
     @StateObject private var model: AppModel
     @State private var zoomPhoto: ZoomPhoto?
+    @State private var asksAboutPhoto = false
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -63,6 +64,13 @@ struct ContentView: View {
         } message: { card in
             Text("\(card.title) and its photos are deleted from this iPhone. If you added its pass to Apple Wallet, the pass stays there until you remove it in Wallet.")
         }
+        .alert("Put the photo in Wallet?", isPresented: $asksAboutPhoto) {
+            Button("Add with photo") { model.addToWallet(withPhoto: true) }
+            Button("Add with theme only") { model.addToWallet() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Wallet can sync your passes through iCloud, so a photo in Wallet may leave this iPhone. In Nyuchi Pass, your photos stay here either way.")
+        }
         .onAppear(perform: handleDemoLaunchArguments)
     }
 
@@ -79,6 +87,10 @@ struct ContentView: View {
             ScannerScreen(model: model, newCard: newCard)
         case .nfc(let newCard):
             NFCScreen(model: model, newCard: newCard)
+        case .photograph(let side):
+            PhotographScreen(model: model, side: side)
+        case .crop(let image, let side, let cardID):
+            CropScreen(image: image, side: side) { model.setPhoto($0, side, of: cardID) }
         case .settings:
             SettingsView(certs: model.certs)
         case .addPass:
@@ -156,7 +168,7 @@ struct ContentView: View {
                     ForEach(model.cards) { card in
                         CardRow(card: card) {
                             model.open(card.id)
-                            model.selectedTab = card.isComplete ? 2 : 1
+                            model.selectedTab = card.hasPass ? 2 : 1
                         }
                         .swipeActions {
                             Button("Remove") { model.cardToRemove = card }
@@ -169,6 +181,11 @@ struct ContentView: View {
             }
 
             Section {
+                ActionRow(title: "Photograph your card",
+                          subtitle: "Take the front, then the back, and save",
+                          icon: .camera) {
+                    model.activeSheet = .photograph(nil)
+                }
                 ActionRow(title: "Scan barcode",
                           subtitle: "Point the camera at the printed barcode",
                           icon: .scan) {
@@ -194,7 +211,7 @@ struct ContentView: View {
             } header: {
                 SectionTitle(model.cards.isEmpty ? "Add your card" : "Add another card")
             } footer: {
-                Note("Turn each campus, office, building or club card into its own Apple Wallet pass. Scan the card's barcode, tap it with NFC, then add the signed pass to Wallet.")
+                Note("Turn each campus, office, building or club card into its own Apple Wallet pass. Its photos can be the front and back of the pass, or you can choose a theme.")
             }
 
             if let status = model.statusMessage {
@@ -224,26 +241,39 @@ struct ContentView: View {
                 Section { CardPicker(model: model) }
             }
 
-            if model.card.isComplete {
+            if model.card.hasPass {
                 Section {
                     // One row, set in from its ends: a form rounds a section's
                     // corners more than a card's, and would cut into these.
                     VStack(spacing: MziziRoles.spacingContainerGap) {
-                        PassPreviewView(card: model.card, theme: model.card.theme)
-                        passActions
+                        if model.card.hasPhotoFace {
+                            CardFaceView(card: model.card) { zoomPhoto = ZoomPhoto(data: $0) }
+                        } else {
+                            PassPreviewView(card: model.card, theme: model.card.theme)
+                        }
+                        if model.card.isComplete {
+                            passActions
+                        } else {
+                            Button("Add the missing details") { model.selectedTab = 1 }
+                                .buttonStyle(PillButtonStyle())
+                        }
                     }
                     .padding(.vertical, Floor.inset)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                 } footer: {
-                    if model.certs.isReady {
+                    if !model.card.isComplete {
+                        Note("Apple Wallet needs the name, organisation, ID number and barcode as text too.")
+                    } else if model.card.hasPhotoFace {
+                        Note("In Apple Wallet, the front photo shows on iOS 27 and later, with the barcode under it. Older versions show your theme with a small picture. The back stays in this app, because the back of a Wallet pass holds only text. A shared pass file leaves both photos out.")
+                    } else if model.certs.isReady {
                         Note("Changed a detail? Add the pass again, and Wallet updates this card's pass only.")
                     } else {
                         Note("This build has no Nyuchi certificate. Add your own Pass Type ID certificate once to make passes.")
                     }
                 }
 
-                cardPhotosSection
+                if !model.card.hasPhotoFace { cardPhotosSection }
 
                 if !model.card.prepaidBalance.isEmpty {
                     Section {
@@ -271,7 +301,7 @@ struct ContentView: View {
         return layout {
             if model.certs.isReady {
                 ActionTile(title: "Add to Apple Wallet", icon: .wallet, prominent: true) {
-                    model.addToWallet()
+                    if model.card.hasPhotoFace { asksAboutPhoto = true } else { model.addToWallet() }
                 }
             } else {
                 ActionTile(title: "Set up signing", icon: .key, prominent: true) {

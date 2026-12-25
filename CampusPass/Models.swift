@@ -23,6 +23,18 @@ enum BarcodeKind: String, CaseIterable, Codable, Identifiable {
     }
 }
 
+/// One face of the physical card.
+enum CardSide: String, CaseIterable, Identifiable {
+    case front, back
+    var id: String { rawValue }
+    var title: String { rawValue.capitalized }
+
+    /// Where a card keeps its photo of this side.
+    var photo: WritableKeyPath<StudentCard, Data?> {
+        self == .front ? \.cardFrontPhoto : \.cardBackPhoto
+    }
+}
+
 struct StudentCard: Codable, Equatable, Identifiable {
     /// What the holder calls this card in the app ("Gym"). Never on the pass.
     var nickname: String = ""
@@ -37,10 +49,13 @@ struct StudentCard: Codable, Equatable, Identifiable {
     var nfcUID: String = ""
     var nfcTech: String = ""
     var photoData: Data?
-    // Photos of the physical card: both ride inside the signed bundle and
-    // show in the app, not on the face of the pass.
+    // Photos of the physical card, cut to its edges. `CardFiles` keeps them
+    // in files of their own, out of backups.
     var cardFrontPhoto: Data?
     var cardBackPhoto: Data?
+    /// The holder's choice: the photos are the pass, or the theme is. Cards
+    /// saved before there was a choice keep their theme.
+    var wearsPhoto = false
     // The card doubles as a prepaid/stored-value card; balance is
     // user-maintained (Nyuchi Pass is offline by design).
     var prepaidBalance: String = ""
@@ -58,7 +73,7 @@ struct StudentCard: Codable, Equatable, Identifiable {
         case fullName, schoolName, userID, validThrough
         case barcodeMessage, barcodeKind, themeID, nfcUID, nfcTech
         case photoData, cardFrontPhoto, cardBackPhoto, prepaidBalance, serialNumber
-        case nickname, addedAt
+        case nickname, addedAt, wearsPhoto
     }
 
     /// Cards saved before the field was renamed stored it as "studentID".
@@ -87,15 +102,28 @@ struct StudentCard: Codable, Equatable, Identifiable {
             ?? "NYU-" + UUID().uuidString
         nickname = try c.decodeIfPresent(String.self, forKey: .nickname) ?? ""
         addedAt = try c.decodeIfPresent(Date.self, forKey: .addedAt) ?? Date()
+        wearsPhoto = try c.decodeIfPresent(Bool.self, forKey: .wearsPhoto) ?? false
     }
 
     var theme: PassTheme {
         PassTheme(rawValue: themeID) ?? .savanna
     }
 
+    /// The front photo is the face of the pass. Without one, the theme is.
+    var hasPhotoFace: Bool { wearsPhoto && cardFrontPhoto != nil }
+
+    /// Sets or removes the photo of one side. A new front becomes the pass.
+    mutating func setPhoto(_ photo: Data?, _ side: CardSide) {
+        self[keyPath: side.photo] = photo
+        if side == .front { wearsPhoto = photo != nil }
+    }
+
     var isComplete: Bool {
         !fullName.isEmpty && !schoolName.isEmpty && !userID.isEmpty && !barcodeMessage.isEmpty
     }
+
+    /// There is a pass to look at in the app. Wallet needs `isComplete` too.
+    var hasPass: Bool { isComplete || hasPhotoFace }
 
     /// Nothing entered yet, so there is nothing to save. The theme and barcode
     /// type have defaults and don't count.

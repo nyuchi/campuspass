@@ -79,14 +79,47 @@ final class PassLayoutTests: XCTestCase {
         }
     }
 
-    func testCardPhotosAreEmbeddedNotStripped() {
+    // MARK: a pass that wears the card's photo
+
+    private func photographed(wearsPhoto: Bool = true) -> StudentCard {
         var card = StudentCard.sample()
-        card.cardFrontPhoto = PassImages.iconPNG(theme: .savanna)
-        card.cardBackPhoto = PassImages.iconPNG(theme: .river)
+        card.setPhoto(MadeUpCard.photo(), .front)
+        card.setPhoto(MadeUpCard.photo(), .back)
+        card.wearsPhoto = wearsPhoto
+        return card
+    }
+
+    private func json(_ card: StudentCard) throws -> [String: Any] {
+        try XCTUnwrap(JSONSerialization.jsonObject(with: PassJSONBuilder.passJSON(spec: spec(card))) as? [String: Any])
+    }
+
+    func testAPhotoPassAddsAPosterAndKeepsTheOlderLayoutAndTheBarcode() throws {
+        let pass = try json(photographed())
+        let poster = try XCTUnwrap(pass["posterGeneric"] as? [String: [[String: String]]])
+        XCTAssertEqual(poster["primaryFields"]?.map { $0["key"] }, ["name", "valid", "balance"], "a poster takes four at most")
+        XCTAssertNotNil(pass["generic"], "iOS 26 and older")
+        XCTAssertEqual((pass["barcodes"] as? [[String: String]])?.first?["message"], "SPU88123456|MOYO|TARIRO|2027")
+        XCTAssertEqual(pass["sharingProhibited"] as? Bool, true)
+    }
+
+    func testAPhotoPassCarriesTheFrontAsArtworkAndNeverTheBack() throws {
+        let card = photographed()
         let files = PassAssembler.bundleFiles(spec: spec(card), card: card)
-        XCTAssertNotNil(files["cardFront.jpg"])
-        XCTAssertNotNil(files["cardBack.jpg"])
-        XCTAssertNil(files["strip.jpg"])
+        for scale in PassImages.scales {
+            let artwork = try XCTUnwrap(files[PassImages.fileName("artwork", scale: scale)].flatMap(UIImage.init(data:))?.cgImage)
+            XCTAssertEqual([artwork.width, artwork.height], [358 * scale, 448 * scale])
+        }
+        XCTAssertNotNil(files["primaryLogo@3x.png"])
+        XCTAssertTrue(files.keys.allSatisfy { !$0.lowercased().contains("back") && !$0.hasSuffix(".jpg") })
+        XCTAssertFalse(files.values.contains(try XCTUnwrap(card.cardBackPhoto)))
+    }
+
+    func testAThemePassHoldsNoPhotoOfTheCard() throws {
+        let card = photographed(wearsPhoto: false)
+        XCTAssertNil(try json(card)["posterGeneric"])
+        XCTAssertEqual(Set(PassAssembler.bundleFiles(spec: spec(card), card: card).keys),
+                       Set(PassAssembler.bundleFiles(spec: spec(), card: .sample()).keys))
+        XCTAssertFalse(spec(card).backFields.contains { $0.key == "photos" })
     }
 
     // MARK: colour
