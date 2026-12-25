@@ -1,0 +1,57 @@
+name: Send the iPhone app to testers
+
+# Builds the app on Expo and sends it to TestFlight, never to Apple's review.
+# Starts from a testers-* tag, which the "Send to testers" button on GitHub
+# makes, or by hand with `eas workflow:run`. A merge or a version tag (v*)
+# starts nothing, because each build costs money.
+on:
+  push:
+    tags: ["testers-*"]
+  workflow_dispatch: {}
+
+concurrency:
+  group: testers
+  cancel_in_progress: false
+
+jobs:
+  build:
+    name: Build the iPhone app
+    type: build
+    runs_on: macos-medium
+    # Xcode 26.6. The newest image builds with a pre-release Xcode.
+    image: macos-tahoe-26.5-xcode-26.6
+    environment: production
+    params:
+      platform: ios
+      builder: xcode
+      distribution: store
+      app_identifier: com.nyuchi.campuspass
+      xcode_scheme: CampusPass
+    hooks:
+      after_checkout:
+        - name: Add the pass certificate
+          run: bash .eas/scripts/add-pass-certificate.sh
+  check:
+    name: Check the pass certificate and chip reading
+    needs: [build]
+    runs_on: linux-medium
+    # Not "production", so this job never holds the pass certificate's password.
+    environment: preview
+    steps:
+      - uses: eas/checkout
+      - uses: eas/download_build
+        id: app
+        with:
+          build_id: ${{ needs.build.outputs.build_id }}
+          extensions: [ipa]
+      - name: Look inside the app
+        run: bash .eas/scripts/check-app.sh "${{ steps.app.outputs.artifact_path }}"
+  submit:
+    name: Send to TestFlight
+    needs: [build, check]
+    type: testflight
+    params:
+      profile: production
+      build_id: ${{ needs.build.outputs.build_id }}
+      # Only a person sends a version to Apple's review.
+      submit_beta_review: false

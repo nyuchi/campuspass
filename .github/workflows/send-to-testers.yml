@@ -1,0 +1,42 @@
+# The button that sends the newest main to TestFlight. It only makes a
+# testers-* tag. Expo sees the tag and does the rest, in
+# .eas/workflows/testers.yml: builds the app, signs it and uploads it. No key is
+# kept on GitHub. Each press is one paid Expo build.
+name: Send to testers
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: send-to-testers
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    name: Tag main for Expo
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      checks: read
+    steps:
+      - name: Check that this commit passed its tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          passed=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=build+and+test" \
+            --jq '[.check_runs[] | select(.conclusion == "success")] | length')
+          [ "$passed" -gt 0 ] || {
+            echo "::error::The tests on this commit haven't passed, so no build was started."
+            exit 1
+          }
+      - name: Make the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: testers-${{ github.run_number }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" --silent
+          echo "Made $TAG. Expo builds it and sends it to TestFlight." >> "$GITHUB_STEP_SUMMARY"

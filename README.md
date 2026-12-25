@@ -148,7 +148,40 @@ and the keychain (`WhenUnlockedThisDeviceOnly`). The App Store privacy label
 is **Data Not Collected** — contract-level; never add networking without
 updating it.
 
-## TestFlight release
+## Sending a build to testers with Expo
+
+Expo builds this Swift app on its own Macs, from the Xcode project here, and
+uploads it to TestFlight. Nothing about the app itself is Expo's.
+
+1. On GitHub, open **Actions**, **Send to testers**, **Run workflow**. It tags
+   main `testers-N`, if main passed its tests.
+2. The tag starts `.eas/workflows/testers.yml` on Expo: build, a check that the
+   app holds the pass certificate and may read a chip, then TestFlight.
+
+Each run is a paid Expo build once the month's credit is used. A merge or a
+version tag starts nothing, and nothing goes to Apple's review. Expo counts the
+build number up from the one in the project.
+
+`./setup-expo.sh` sets this up, once, on a Mac. Expo then holds the Apple
+certificate and profile, the App Store Connect key, and the pass certificate
+(`NYUCHI_PASS_P12` and `NYUCHI_PASS_P12_PASSWORD`, secrets that only builds can
+read). `app.json`, `eas.json` and `package.json` are only there for Expo.
+
+### If the pass certificate's .p12 is lost
+
+Make a new one for the same pass type. **Don't revoke the old one**: Apple says
+passes stop working when their certificate is revoked. Passes already in Wallet
+keep working beside the new certificate.
+
+1. `openssl req -new -newkey rsa:2048 -nodes -keyout campuspass.key -out campuspass.csr -subj "/CN=Nyuchi Pass/O=Nyuchi Africa/C=ZW"`
+2. developer.apple.com, team Nyuchi Africa, **Identifiers**, **Pass Type IDs**,
+   `pass.com.nyuchi.campuspass`, **Create Certificate**. Upload the `.csr` and
+   download `pass.cer`.
+3. `openssl x509 -inform der -in pass.cer -out pass.pem && openssl pkcs12 -export -out NyuchiPass.p12 -inkey campuspass.key -in pass.pem`
+4. Keep `NyuchiPass.p12` and its password in a password manager, delete
+   `campuspass.key`, and run `./setup-expo.sh` again.
+
+## TestFlight release from a Mac
 
 ```zsh
 TEAM_ID=<your team> ./release-testflight.sh

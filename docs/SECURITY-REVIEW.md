@@ -55,6 +55,11 @@ no Apple Developer account. Accepted trade-off:
   one. Use a Pass Type ID dedicated to Nyuchi Pass, never one shared with
   other Nyuchi passes.
 - A user-imported identity always takes precedence.
+- Expo builds get it from two secrets in the Expo project's `production`
+  environment (`NYUCHI_PASS_P12`, `NYUCHI_PASS_P12_PASSWORD`). Expo shows a
+  secret to nobody once it is stored. Anyone who can push a tag to this
+  repository can start a build that reads them, so write access here is access
+  to the identity. Forks and pull requests start no build.
 
 ## Guard added
 

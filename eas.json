@@ -1,0 +1,19 @@
+{
+  "cli": {
+    "version": ">= 28.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "production": {
+      "distribution": "store"
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "ascAppId": "6831492431",
+        "appleTeamId": "JR69YNVYL6"
+      }
+    }
+  }
+}
