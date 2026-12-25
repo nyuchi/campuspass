@@ -1,50 +1,40 @@
 import SwiftUI
 import UIKit
 
-/// Mzizi design tokens for Nyuchi (mineral: gold) — CampusPass by Nyuchi Tools.
-/// Colours come from the Mzizi registry: gold family + semantic roles, each
-/// with a light and dark variant. Text colours always come from text*/
-/// onContainer* roles, never raw accent hexes (7:1 floor).
+/// Nyuchi's colours, by the job they do. Every value comes from the generated
+/// `MziziTokens.swift`; the Nyuchi brand pack maps the primary role to gold.
+/// Text always uses a text role, never a raw accent (7:1 floor).
 enum Brand {
+    private typealias Light = MziziRoles.Light
+    private typealias Dark = MziziRoles.Dark
 
-    // Nyuchi gold mineral
-    static let goldTextLight = Color(hex: 0x5D4037)     // textLight on base surface
+    // Surfaces
+    static let page = adaptive(Light.base, Dark.base)
+    static let card = adaptive(Light.surface, Dark.surface)
+    static let quietFill = adaptive(Light.container, Dark.container)
+    static let hairline = adaptive(Light.border, Dark.border)
+    static let controlBorder = adaptive(Light.borderControl, Dark.borderControl)
 
-    /// Ring for light "physical" pass cards sitting on dark app chrome.
-    static let lightStone = Color(hex: 0xE7E5E0)
+    // Text
+    static let ink = adaptive(Light.textPrimary, Dark.textPrimary)
+    static let neutralText = adaptive(Light.textSecondary, Dark.textSecondary)
+    static let accentText = adaptive(.mziziGoldLight, .mziziGoldDark)
+    static let successText = adaptive(Light.statusSuccessText, Dark.statusSuccessText)
+    static let warningText = adaptive(Light.statusWarningText, Dark.statusWarningText)
+    static let errorText = adaptive(Light.destructiveText, Dark.destructiveText)
 
-    // Semantic (Mzizi) — adaptive light/dark pairs
-    static let hairline = adaptive(0xE7E5E0, 0x2A2927)   // border — warm stone
-    static let neutralText = adaptive(0x55514B, 0xA09C93)
-    static let ink = adaptive(0x1A1A17, 0xF5F2EA)        // primary text, warm in both modes
-    static let successText = adaptive(0x004D40, 0x64FFDA)
-    static let errorText = adaptive(0xB3261E, 0xF2B8B5)
-    static let infoText = adaptive(0x0047AB, 0x00B0FF)
-    static let warningText = adaptive(0x7A5C00, 0xFFD866)
+    /// Gold container and the text on it. The export carries the pair under
+    /// the warning role, which Mzizi maps to the gold family.
+    static let container = adaptive(Light.statusWarningContainer, Dark.statusWarningContainer)
+    static let onContainer = adaptive(Light.statusWarningOnContainer, Dark.statusWarningOnContainer)
 
-    // Surfaces (Mzizi AAA refresh: white cards in light; warm stone cards in dark)
-    static let surface = adaptive(0xFFFFFF, 0x1C1B18)    // cards / panels
-    static let field = adaptive(0xFFFFFF, 0x100F0E)      // inputs — same as surface light
+    // Primary action: Nyuchi gold
+    static let actionBackground = adaptive(.mziziGoldLight, .mziziGoldDark)
+    static let actionLabel = adaptive(Light.primaryForeground, Dark.primaryForeground)
 
-    /// Gold family, mode-aware: cream container in light, deep brown in dark.
-    static let container = adaptive(0xFFF8E1, 0x332200)
-    static let onContainer = adaptive(0x3E2723, 0xFFECB3)
-
-    static var accentText: Color {
-        Color(UIColor { $0.userInterfaceStyle == .dark
-            ? UIColor(Brand.goldOnContainerDark)
-            : UIColor(Brand.goldTextLight) })
-    }
-
-    /// Primary action — warm Nyuchi brown with white text (light) /
-    /// deep brown with bright gold text (dark).
-    static let actionBackground = adaptive(0x5D4037, 0x332200)
-    static let actionLabel = adaptive(0xFFFFFF, 0xFFD740)
-
-    private static let goldOnContainerDark = Color(hex: 0xFFECB3)
-
-    private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
-        Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) })
+    private static func adaptive(_ light: Color, _ dark: Color) -> Color {
+        let (light, dark) = (UIColor(light), UIColor(dark))
+        return Color(UIColor { $0.userInterfaceStyle == .dark ? dark : light })
     }
 }
 
@@ -57,6 +47,11 @@ extension Color {
             blue: Double(hex & 0xFF) / 255.0,
             opacity: 1
         )
+    }
+
+    /// "#RRGGBB", the form the generated Mzizi tokens use.
+    init(hex: String) {
+        self.init(hex: UInt32(hex.dropFirst(), radix: 16) ?? 0)
     }
 }
 

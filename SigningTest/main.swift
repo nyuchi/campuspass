@@ -70,14 +70,14 @@ let spec = PassSpec(
     serialNumber: "TEST-88123456",
     logoText: "Springfield University",
     headerFields: [.init("studentid", "STUDENT ID", "88123456")],
-    primaryFields: [.init("name", "NAME", "BRYAN FAWCETT")],
+    primaryFields: [.init("name", "NAME", "TARIRO MOYO")],
     secondaryFields: [.init("school", "SCHOOL", "Springfield University")],
     auxiliaryFields: [
         .init("valid", "VALID", "Through 05/2027"),
         .init("status", "STATUS", "Active"),
     ],
     backFields: [.init("note", "NOTE", "Created by the Campus Pass signing test harness.")],
-    barcode: .init(message: "SPU88123456|FAWCETT|BRYAN|2027", format: "PKBarcodeFormatPDF417", altText: "88123456")
+    barcode: .init(message: "SPU88123456|MOYO|TARIRO|2027", format: "PKBarcodeFormatPDF417", altText: "88123456")
 )
 
 var files: [String: Data] = [:]

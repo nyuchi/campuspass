@@ -26,12 +26,12 @@ sections with the Nyuchi accent as the single tint.
   inside the signed pass bundle and viewable (pinch-to-zoom) in the app.
 - **Prepaid cards**: if the card doubles as a stored-value card, a
   user-maintained balance shows as a `PREPAID` field on the pass.
-- **Seven heritage pass themes** (Savanna Gold, Baobab Brown, Indigo Dusk,
-  Sunset Clay, River Blue, Kalahari Sand, Hematite Grey), full light/dark
+- **Seven heritage pass themes** (Savanna, Baobab, Indigo Dusk,
+  Sunset, River, Kalahari, Hematite), full light/dark
   mode, real Nyuchi mark on every pass.
 - **Honest about NFC**: the tap reads chip type/ID for identification.
   Contactless door-access credentials cannot be cloned by any app — they are
-  issued cryptographically by the school through Apple's official student ID
+  issued cryptographically by whoever owns the card, through Apple's official
   program. The pass carries the barcode and visual ID instead.
 
 ## What's in here
@@ -42,12 +42,14 @@ CampusPass/
   App shell (Views/AppShell.swift)  one global screen layout for every tab:
                            large-title NavigationStack over inset-grouped
                            Form sections; pages contribute sections only
+  Support/                  Mzizi tokens (generated: replace
+                           MziziTokens.swift, never edit it), floor, icons
   Pass/                     The signing engine: DER, CMS, ZIP, manifest,
                            pass.json builder, images, themes, assembler
   Security/                 PKCS#12 identity store + keychain
   Views/                    Scanner (camera), NFC reader, form, settings, preview
   Resources/                Apple WWDR G4/G5/G6 intermediates (bundled)
-CampusPassTests/            9 XCTests incl. a real-certificate PassKit gate
+CampusPassTests/            XCTests incl. a real-certificate PassKit gate
 SigningTest/                macOS harness proving the engine with OpenSSL
 release-testflight.sh       tests → unsigned archive → distribution-signed
                            export → App Store Connect upload (proven path)
@@ -83,7 +85,7 @@ xcodebuild -project CampusPass.xcodeproj -scheme CampusPass \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
 ```
 
-9 tests: CRC-32 vector, ZIP structure, DER encoding, manifest encodings
+The tests cover: CRC-32 vector, ZIP structure, DER encoding, manifest encodings
 (base64 + hex SHA-1), pass.json contents, Apple-style certificate parsing,
 CMS sign→verify round trip, and — when `TEST_RUNNER_REAL_P12_PATH` /
 `TEST_RUNNER_REAL_P12_PASSWORD` point at your real `.p12` — an end-to-end
@@ -160,7 +162,7 @@ The repo is everything you need — no build artifacts travel through git.
    `CampusPass.xcodeproj`, and let Xcode sign in (Settings → Accounts) with
    an Apple ID on team `JR69YNVYL6`.
 2. Either run the script above (`TEAM_ID=JR69YNVYL6 ./release-testflight.sh`),
-   or from Xcode: scheme **Nyuchi Pass**, destination _Any iOS Device_,
+   or from Xcode: scheme **CampusPass**, destination _Any iOS Device_,
    **Product → Archive**, then **Organizer → Distribute App → App Store
    Connect → Upload** (team _Nyuchi Africa (private)limited_, defaults).
 3. Apple processes for a few minutes; the build then appears in App Store

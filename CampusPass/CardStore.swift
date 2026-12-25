@@ -73,7 +73,7 @@ final class AppModel: ObservableObject {
     func addToWallet() {
         do {
             let data = try PassAssembler.buildSignedPkpass(card: card, certs: certs)
-            try writePassData(data, name: "campuspass-card.pkpass")
+            try writePassData(data, name: "nyuchi-pass.pkpass")
             walletPassData = data
             activeSheet = .addPass
         } catch {
@@ -84,9 +84,9 @@ final class AppModel: ObservableObject {
     func exportPkpass() {
         do {
             let data = try PassAssembler.buildSignedPkpass(card: card, certs: certs)
-            try writePassData(data, name: "campuspass-card.pkpass")
-            statusMessage = "campuspass-card.pkpass saved — share it and open it on your iPhone to add to Wallet."
-            activeSheet = .share(FileManager.default.temporaryDirectory.appendingPathComponent("campuspass-card.pkpass"))
+            try writePassData(data, name: "nyuchi-pass.pkpass")
+            statusMessage = "nyuchi-pass.pkpass saved — share it and open it on your iPhone to add to Wallet."
+            activeSheet = .share(FileManager.default.temporaryDirectory.appendingPathComponent("nyuchi-pass.pkpass"))
         } catch {
             errorMessage = error.localizedDescription
         }

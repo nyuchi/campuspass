@@ -125,13 +125,11 @@ struct NFCScreen: View {
                             introCard
                         }
 
-                        Text("The tap reads your card's chip type and chip ID so the pass can reference the exact card. The credential itself is cryptographically protected and can never be copied — contactless door access only works through your school's official Apple Wallet program.")
-                            .font(.footnote)
-                            .foregroundStyle(Brand.neutralText)
+                        Note("The tap reads your card's chip type and chip ID so the pass can name the exact card. The door credential itself is protected and can't be copied. Contactless doors only work through your card issuer's own Apple Wallet program.")
                             .multilineTextAlignment(.center)
                     }
-                    .padding(.horizontal, Floor.inset)
-                    .padding(.top, Floor.gap)
+                    .padding(.horizontal, Floor.page)
+                    .padding(.top, Floor.inset)
                 }
 
                 Button {
@@ -143,18 +141,13 @@ struct NFCScreen: View {
                     }
                 } label: {
                     Label(scanner.scanning ? "Stop scanning" : "Start scanning",
-                          systemImage: scanner.scanning ? "stop.circle.fill" : "wave.3.right.circle.fill")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .frame(minHeight: Floor.hitRegion)
+                          mzizi: scanner.scanning ? .closeCircle : .smartphone)
                 }
-                .buttonStyle(.plain)
-                .background(Brand.actionBackground)
-                .foregroundStyle(Brand.actionLabel)
-                .clipShape(RoundedRectangle(cornerRadius: 14))
-                .padding(.horizontal, Floor.inset)
-                .padding(.bottom, Floor.gap)
+                .buttonStyle(PillButtonStyle())
+                .padding(.horizontal, Floor.page)
+                .padding(.bottom, Floor.inset)
             }
+            .background(Brand.page)
             .navigationTitle("Tap to Read Card")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -167,17 +160,16 @@ struct NFCScreen: View {
 
     private var introCard: some View {
         VStack(spacing: Floor.inset) {
-            Image(systemName: "wave.3.right.circle")
-                .font(.system(size: 52))
-                .foregroundStyle(Brand.accentText)
+            IconView(.smartphone, size: 49)
+                .foregroundStyle(Brand.onContainer)
             Text("Hold your card flat against the back of the iPhone, near the top, then start scanning.")
                 .multilineTextAlignment(.center)
-                .foregroundStyle(Brand.neutralText)
+                .foregroundStyle(Brand.onContainer)
         }
         .frame(maxWidth: .infinity)
         .padding(Floor.inset)
         .background(Brand.container)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .clipShape(RoundedRectangle(cornerRadius: Floor.cardRadius))
     }
 
     private var scanningCard: some View {
@@ -191,18 +183,17 @@ struct NFCScreen: View {
         .frame(maxWidth: .infinity)
         .padding(Floor.inset)
         .background(Brand.container)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .clipShape(RoundedRectangle(cornerRadius: Floor.cardRadius))
     }
 
     @ViewBuilder
     private func resultCard(_ result: NFCScanResult) -> some View {
         VStack(alignment: .leading, spacing: Floor.gap) {
             if let error = result.error {
-                Label(error, systemImage: "exclamationmark.triangle")
+                Label(error, mzizi: .warning)
                     .foregroundStyle(Brand.errorText)
-                    .font(.subheadline)
             } else {
-                Label("Card detected", systemImage: "checkmark.circle")
+                Label("Card detected", mzizi: .checkCircle)
                     .foregroundStyle(Brand.successText)
                     .font(.headline)
                 if let tech = result.tech {
@@ -221,28 +212,22 @@ struct NFCScreen: View {
                         model.statusMessage = "Card chip ID captured."
                         dismiss()
                     } label: {
-                        Label("Use this card", systemImage: "square.and.arrow.down")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .frame(minHeight: Floor.hitRegion)
+                        Label("Use this card", mzizi: .save)
                     }
-                    .buttonStyle(.plain)
-                    .background(Brand.goldTextLight)
-                    .foregroundStyle(.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .buttonStyle(PillButtonStyle())
                 }
             }
         }
         .padding(Floor.inset)
         .background(Brand.container)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .clipShape(RoundedRectangle(cornerRadius: Floor.cardRadius))
     }
 
     private func row(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 0) {
             Text(label)
-                .font(.caption)
-                .foregroundStyle(Brand.neutralText)
+                .font(.subheadline)
+                .foregroundStyle(Brand.onContainer)
             Text(value)
                 .font(.body.weight(.medium))
                 .foregroundStyle(Brand.onContainer)

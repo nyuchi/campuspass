@@ -22,7 +22,7 @@ final class PassLayoutTests: XCTestCase {
         XCTAssertEqual(s.style, .generic)
         XCTAssertEqual(s.headerFields.map(\.key), ["userid"])
         XCTAssertEqual(s.primaryFields.map(\.key), ["name"])
-        XCTAssertEqual(s.primaryFields.first?.value, "Bryan Fawcett", "name as typed, not shouted")
+        XCTAssertEqual(s.primaryFields.first?.value, "Tariro Moyo", "name as typed, not shouted")
         XCTAssertTrue(s.auxiliaryFields.isEmpty)
     }
 

@@ -35,12 +35,12 @@ struct StudentCard: Codable, Equatable {
     var nfcUID: String = ""
     var nfcTech: String = ""
     var photoData: Data?
-    // Photos of the physical card: front becomes the pass strip image,
-    // back rides inside the signed bundle + shows in the app.
+    // Photos of the physical card: both ride inside the signed bundle and
+    // show in the app, not on the face of the pass.
     var cardFrontPhoto: Data?
     var cardBackPhoto: Data?
     // The card doubles as a prepaid/stored-value card; balance is
-    // user-maintained (CampusPass is offline by design).
+    // user-maintained (Nyuchi Pass is offline by design).
     var prepaidBalance: String = ""
     // Stable across edits so re-adding the pass updates it in Wallet
     // instead of creating a duplicate.
@@ -93,11 +93,11 @@ struct StudentCard: Codable, Equatable {
 
     static func sample() -> StudentCard {
         var c = StudentCard()
-        c.fullName = "Bryan Fawcett"
+        c.fullName = "Tariro Moyo"
         c.schoolName = "Springfield University"
         c.userID = "88123456"
         c.validThrough = "05/2027"
-        c.barcodeMessage = "SPU88123456|FAWCETT|BRYAN|2027"
+        c.barcodeMessage = "SPU88123456|MOYO|TARIRO|2027"
         c.barcodeKind = .pdf417
         c.nfcUID = "04A21BC3"
         c.nfcTech = "MIFARE DESFire"

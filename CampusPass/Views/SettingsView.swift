@@ -16,101 +16,98 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                if certs.usingNyuchiIdentity {
+                Group {
+                    if certs.usingNyuchiIdentity {
+                        Section {
+                            Label("Passes are signed by Nyuchi", mzizi: .badgeCheck)
+                                .foregroundStyle(Brand.successText)
+                        } footer: {
+                            Note("Nothing to set up: add your pass to Apple Wallet. Everything below is optional, for people who want to sign with their own Apple Developer certificate.")
+                        }
+                    }
+
                     Section {
-                        Label("Passes are signed by Nyuchi", systemImage: "checkmark.seal.fill")
-                            .foregroundStyle(Brand.successText)
+                        if certs.identityImported {
+                            Label("Pass signing identity imported", mzizi: .badgeCheck)
+                                .foregroundStyle(Brand.successText)
+                            if !certs.identityDescription.isEmpty {
+                                Note(certs.identityDescription)
+                            }
+                            Button("Remove identity", role: .destructive) {
+                                certs.removeIdentity()
+                            }
+                        } else {
+                            if !certs.usingNyuchiIdentity {
+                                Label("No signing identity yet", mzizi: .key)
+                                    .foregroundStyle(Brand.warningText)
+                            }
+                            Button {
+                                importingP12 = true
+                            } label: {
+                                Label("Import Pass Type ID certificate (.p12)", mzizi: .key)
+                            }
+                        }
+                    } header: {
+                        Text(certs.usingNyuchiIdentity ? "Your own certificate (optional)" : "Signing identity")
                     } footer: {
-                        Text("Nothing to set up: add your pass to Apple Wallet. Everything below is optional, for people who want to sign with their own Apple Developer certificate.")
+                        Note("Passes must be signed with a Pass Type ID certificate issued by Apple. Import the .p12 you exported from Keychain Access (private key included).")
                     }
-                }
 
-                Section {
-                    if certs.identityImported {
-                        Label("Pass signing identity imported", systemImage: "checkmark.seal.fill")
-                            .foregroundStyle(Brand.successText)
-                        if !certs.identityDescription.isEmpty {
-                            Text(certs.identityDescription)
-                                .font(.footnote)
-                                .foregroundStyle(Brand.neutralText)
+                    Section("Identifiers") {
+                        TextField("Team Identifier (10 characters)", text: $teamField)
+                            .textInputAutocapitalization(.characters)
+                            .autocorrectionDisabled()
+                        TextField("Pass Type Identifier (pass.com.you.id)", text: $passTypeField)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                        Button("Save identifiers") {
+                            certs.update(teamIdentifier: teamField, passTypeIdentifier: passTypeField)
                         }
-                        Button("Remove identity", role: .destructive) {
-                            certs.removeIdentity()
-                        }
-                    } else {
-                        if !certs.usingNyuchiIdentity {
-                            Label("No signing identity yet", systemImage: "key.slash")
-                                .foregroundStyle(Brand.warningText)
-                        }
-                        Button {
-                            importingP12 = true
-                        } label: {
-                            Label("Import Pass Type ID certificate (.p12)", systemImage: "key")
-                        }
+                        .disabled(teamField.isEmpty || passTypeField.isEmpty)
                     }
-                } header: {
-                    Text(certs.usingNyuchiIdentity ? "Your own certificate (optional)" : "Signing identity")
-                } footer: {
-                    Text("Passes must be signed with a Pass Type ID certificate issued by Apple. Import the .p12 you exported from Keychain Access (private key included).")
-                }
 
-                Section("Identifiers") {
-                    TextField("Team Identifier (10 characters)", text: $teamField)
-                        .textInputAutocapitalization(.characters)
-                        .autocorrectionDisabled()
-                    TextField("Pass Type Identifier (pass.com.you.id)", text: $passTypeField)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                    Button("Save identifiers") {
-                        certs.update(teamIdentifier: teamField, passTypeIdentifier: passTypeField)
-                    }
-                    .disabled(teamField.isEmpty || passTypeField.isEmpty)
-                }
-
-                Section {
-                    Button {
-                        importingWWDR = true
-                    } label: {
-                        Label("Import additional WWDR certificate (.cer)", systemImage: "certificate")
-                    }
-                } header: {
-                    Text("Apple WWDR intermediates")
-                } footer: {
-                    Text("G4, G5 and G6 are bundled with the app and loaded automatically. Only import one if Apple has issued a newer generation.")
-                }
-
-                Section("How to get a Pass Type ID certificate") {
-                    numberedStep(1, "Join the Apple Developer Program (US$99/year) at developer.apple.com — Pass Type IDs require the paid membership.")
-                    numberedStep(2, "Certificates, Identifiers & Profiles → Identifiers → + → Pass Type IDs. Register e.g. pass.com.yourname.studentid.")
-                    numberedStep(3, "Certificates → + → Pass Type ID Certificate → choose your identifier → download the .cer.")
-                    numberedStep(4, "Double-click the .cer to add it to Keychain Access, select it, then File → Export Items as .p12 (set a password).")
-                    numberedStep(5, "Import that .p12 here. Team ID and Pass Type Identifier fill in automatically.")
-                }
-
-                if let error = certs.lastError {
                     Section {
-                        Text(error)
-                            .foregroundStyle(Brand.errorText)
-                            .font(.footnote)
+                        Button {
+                            importingWWDR = true
+                        } label: {
+                            Label("Import additional WWDR certificate (.cer)", mzizi: .award)
+                        }
+                    } header: {
+                        Text("Apple WWDR intermediates")
+                    } footer: {
+                        Note("G4, G5 and G6 are bundled with the app and loaded automatically. Only import one if Apple has issued a newer generation.")
+                    }
+
+                    Section("How to get a Pass Type ID certificate") {
+                        numberedStep(1, "Join the Apple Developer Program (US$99/year) at developer.apple.com — Pass Type IDs require the paid membership.")
+                        numberedStep(2, "Certificates, Identifiers & Profiles → Identifiers → + → Pass Type IDs. Register e.g. pass.com.yourname.card.")
+                        numberedStep(3, "Certificates → + → Pass Type ID Certificate → choose your identifier → download the .cer.")
+                        numberedStep(4, "Double-click the .cer to add it to Keychain Access, select it, then File → Export Items as .p12 (set a password).")
+                        numberedStep(5, "Import that .p12 here. Team ID and Pass Type Identifier fill in automatically.")
+                    }
+
+                    if let error = certs.lastError {
+                        Section {
+                            Text(error)
+                                .foregroundStyle(Brand.errorText)
+                        }
+                    }
+
+                    Section {
+                        Label("Everything stays on this iPhone", mzizi: .shieldCheck)
+                            .foregroundStyle(Brand.successText)
+                        Note("No servers, no accounts, zero network requests. Your card, photo and signing certificate never leave the device.")
+                    } header: {
+                        Text("Privacy")
+                    }
+
+                    Section {
+                        Note("Nyuchi Pass · Mzizi design system")
                     }
                 }
-
-                Section {
-                    Label("Everything stays on this iPhone", systemImage: "lock.shield")
-                        .foregroundStyle(Brand.successText)
-                    Text("No servers, no accounts, zero network requests. Your card, photo and signing certificate never leave the device.")
-                        .font(.footnote)
-                        .foregroundStyle(Brand.neutralText)
-                } header: {
-                    Text("Privacy")
-                }
-
-                Section {
-                    Text("Nyuchi Pass · Mzizi design system")
-                        .font(.caption)
-                        .foregroundStyle(Brand.neutralText)
-                }
+                .mziziRows()
             }
+            .mziziForm()
             .navigationTitle("Signing & Setup")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -157,7 +154,7 @@ struct SettingsView: View {
                 } header: {
                     Text(".p12 password")
                 } footer: {
-                    Text("The password protects your exported private key. It is stored in the iPhone keychain, never leaves the device, and is only used to load the signing identity.")
+                    Note("The password protects your exported private key. It is stored in the iPhone keychain, never leaves the device, and is only used to load the signing identity.")
                 }
             }
             .navigationTitle("Unlock identity")
@@ -187,16 +184,14 @@ struct SettingsView: View {
     }
 
     private func numberedStep(_ n: Int, _ text: String) -> some View {
-        HStack(alignment: .top, spacing: Floor.gap) {
+        HStack(alignment: .top, spacing: Floor.controlGap) {
             Text("\(n)")
-                .font(.caption.weight(.bold))
-                .frame(width: 22, height: 22)
+                .font(.subheadline.weight(.bold))
+                .frame(width: MziziSpacing.lg, height: MziziSpacing.lg)
                 .background(Brand.container)
                 .foregroundStyle(Brand.onContainer)
                 .clipShape(Circle())
-            Text(text)
-                .font(.footnote)
-                .foregroundStyle(Brand.neutralText)
+            Note(text)
         }
     }
 }

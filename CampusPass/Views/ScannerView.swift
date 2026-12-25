@@ -134,12 +134,11 @@ struct ScannerScreen: View {
                 } else {
                     VStack(spacing: Floor.inset) {
                         Spacer()
-                        Image(systemName: authDenied ? "video.slash" : "camera.badge.ellipsis")
-                            .font(.system(size: 42))
+                        IconView(.camera, size: 42)
                             .foregroundStyle(Brand.accentText)
                         Text(authDenied
-                             ? "Camera access is denied. Allow it in Settings → Nyuchi Pass, or enter the details manually."
-                             : "Camera unavailable — likely the Simulator. Real devices open the camera here; you can also enter the details manually.")
+                             ? "Camera access is off. Turn it on for Nyuchi Pass in the iPhone's Settings, or enter the details manually."
+                             : "No camera is available here. You can enter the details manually.")
                             .multilineTextAlignment(.center)
                             .foregroundStyle(Brand.neutralText)
                         Spacer()
@@ -149,15 +148,12 @@ struct ScannerScreen: View {
                             model.selectedTab = 1
                             dismiss()
                         } label: {
-                            Label("Load sample card", systemImage: "wand.and.stars")
-                                .font(.subheadline.weight(.medium))
-                                .frame(maxWidth: .infinity)
-                                .frame(minHeight: Floor.hitRegion)
+                            Label("Load sample card", mzizi: .sparkles)
                         }
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
+                        .buttonStyle(PillButtonStyle(prominent: false))
                     }
-                    .padding(Floor.inset)
+                    .padding(Floor.page)
+                    .background(Brand.page)
                 }
             }
             .navigationTitle("Scan ID Barcode")
@@ -172,18 +168,17 @@ struct ScannerScreen: View {
     }
 
     private func scannerFooter(hint: String, hintColor: Color) -> some View {
-        VStack(spacing: Floor.gap) {
+        VStack(spacing: Floor.itemGap) {
             Text(hint)
-                .font(.footnote)
-                .foregroundStyle(hintColor.opacity(0.9))
+                .foregroundStyle(hintColor)
                 .multilineTextAlignment(.center)
             manualEntryButton
         }
         // Above the floor on purpose: the top padding clears the scrim
         // gradient so the hint never sits on raw camera pixels.
-        .padding(.horizontal, Floor.inset)
-        .padding(.top, 28)
-        .padding(.bottom, Floor.inset)
+        .padding(.horizontal, Floor.page)
+        .padding(.top, MziziRoles.spacingSectionDense)
+        .padding(.bottom, Floor.page)
     }
 
     /// The manual escape hatch — always available, even mid-scan.
@@ -193,13 +188,9 @@ struct ScannerScreen: View {
             model.selectedTab = 1
             dismiss()
         } label: {
-            Label("Enter details manually", systemImage: "square.and.pencil")
-                .font(.subheadline.weight(.semibold))
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: Floor.hitRegion)
+            Label("Enter details manually", mzizi: .edit)
         }
-        .buttonStyle(.borderedProminent)
-        .controlSize(.large)
+        .buttonStyle(PillButtonStyle())
         .accessibilityHint("Closes the scanner and opens the card details form")
     }
 
