@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotosUI
 
-/// Card Details sections, rendered inside the app shell's form.
+/// Card details sections, rendered inside the app shell's form.
 /// System rows and insets; the theme pills are the one brand-content island.
 struct CardFormView: View {
     @ObservedObject var model: AppModel
@@ -15,44 +15,47 @@ struct CardFormView: View {
                 if model.cards.count > 1 {
                     CardPicker(model: model)
                 }
-                TextField("Card name (optional)", text: $model.card.nickname)
+                LabeledField("Card name (optional)", text: $model.card.nickname, example: "Library")
             } footer: {
-                Note("A name for your list of cards, like Library or Gym. It isn't on the pass.")
-            }
-
-            Section("Card details") {
-                TextField("Full name", text: $model.card.fullName, prompt: Text("Tariro Moyo"))
-                TextField("Campus or organisation", text: $model.card.schoolName, prompt: Text("Springfield University"))
-                TextField("ID number", text: $model.card.userID, prompt: Text("88123456"))
-                TextField("Valid through", text: $model.card.validThrough, prompt: Text("05/2027"))
-                avatarRow
+                Note("A name for your list of cards. It isn't on the pass.")
             }
 
             Section {
-                TextField("Prepaid balance (optional)", text: $model.card.prepaidBalance)
+                LabeledField("Full name", text: $model.card.fullName, example: "Tariro Moyo")
+                LabeledField("Campus or organisation", text: $model.card.schoolName, example: "Springfield University")
+                LabeledField("ID number", text: $model.card.userID, example: "88123456")
+                LabeledField("Valid through", text: $model.card.validThrough, example: "05/2027")
+                avatarRow
+            } header: {
+                SectionTitle("Card details")
+            }
+
+            Section {
+                LabeledField("Prepaid balance (optional)", text: $model.card.prepaidBalance, example: "USD 20")
             } footer: {
                 Note("If your card also holds money, type its balance to show it on the pass. You keep it up to date: Nyuchi Pass is offline and never changes it.")
             }
 
             Section {
-                TextField("Barcode contents", text: $model.card.barcodeMessage, axis: .vertical)
+                LabeledField("Barcode contents", text: $model.card.barcodeMessage, axis: .vertical)
                     .font(.body.monospaced())
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
                     .lineLimit(1...3)
                 Picker("Barcode type", selection: $model.card.barcodeKind) {
                     ForEach(BarcodeKind.allCases) { kind in
-                        Text(kind.shortName).tag(kind)
+                        Text(kind.displayName).tag(kind)
                     }
                 }
-                .pickerStyle(.segmented)
+                .pickerStyle(.menu)
+                .frame(minHeight: Floor.hitRegion)
                 Button {
                     model.activeSheet = .scanner(newCard: false)
                 } label: {
                     Label("Scan this card's barcode", mzizi: .scan)
                 }
             } header: {
-                Text("Barcode")
+                SectionTitle("Barcode")
             } footer: {
                 Note("Fill this by scanning the card, or type the printed code.")
             }
@@ -67,7 +70,7 @@ struct CardFormView: View {
                 .padding(.vertical, Floor.gap)
                 Note(model.card.theme.tagline)
             } header: {
-                Text("Pass theme")
+                SectionTitle("Pass theme")
             }
 
             Section {
@@ -80,12 +83,12 @@ struct CardFormView: View {
                     }
                 }
             } header: {
-                Text("Card photos")
+                SectionTitle("Card photos")
             } footer: {
                 Note("Both photos are saved inside the signed pass file and shown in this app. They don't appear on the face of the Wallet pass.")
             }
 
-            Section("Chip") {
+            Section {
                 if !model.card.nfcUID.isEmpty {
                     Label("Chip ID \(model.card.nfcUID)\(model.card.nfcTech.isEmpty ? "" : " · \(model.card.nfcTech)")",
                           mzizi: .smartphone)
@@ -96,6 +99,8 @@ struct CardFormView: View {
                 } label: {
                     Label("Read this card's chip", mzizi: .smartphone)
                 }
+            } header: {
+                SectionTitle("Chip")
             }
 
             if model.cards.contains(where: { $0.id == model.card.id }) {
@@ -150,7 +155,10 @@ struct CardFormView: View {
                     .fill(Brand.container)
                     .frame(width: Floor.hitRegion, height: Floor.hitRegion)
                     .overlay(Text(model.card.initials.isEmpty ? "ID" : model.card.initials)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.mzStrong)
+                        .minimumScaleFactor(0.5)
+                        .lineLimit(1)
+                        .padding(MziziSpacing.xs)
                         .foregroundStyle(Brand.onContainer))
             }
             let hasPhoto = model.card.photoData != nil
@@ -183,7 +191,7 @@ struct CardFormView: View {
                     .fill(theme.accent2)
                     .frame(width: 12, height: 12)
                 Text(theme.displayName)
-                    .font(.subheadline.weight(selected ? .bold : .medium))
+                    .font(selected ? .mzStrong : .mzLabel)
                     .lineLimit(1)
                     .minimumScaleFactor(0.95)
             }
@@ -220,7 +228,7 @@ struct CardFormView: View {
                                     VStack(spacing: Floor.gap) {
                                         IconView(.creditCard)
                                         Text("Add \(label.lowercased())")
-                                            .font(.subheadline)
+                                            .font(.mzNote)
                                     }
                                     .foregroundStyle(Brand.neutralText)
                                 )
@@ -245,22 +253,10 @@ struct CardFormView: View {
                     }
                 }
                 Text(label)
-                    .font(.subheadline.weight(.medium))
+                    .font(.mzLabel)
                     .foregroundStyle(Brand.neutralText)
             }
         }
         .buttonStyle(.plain)
-    }
-}
-
-extension BarcodeKind {
-    /// Compact segmented-control label.
-    var shortName: String {
-        switch self {
-        case .qr: return "QR"
-        case .pdf417: return "PDF417"
-        case .code128: return "Code 128"
-        case .aztec: return "Aztec"
-        }
     }
 }

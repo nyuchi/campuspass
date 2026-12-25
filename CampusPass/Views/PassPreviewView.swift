@@ -1,9 +1,11 @@
 import SwiftUI
 
 /// A Wallet-style preview of the pass the app will create, in the chosen theme.
+/// Its text stays in the system font, because that is what Wallet draws.
 struct PassPreviewView: View {
     let card: StudentCard
     let theme: PassTheme
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     // Deterministic barcode-looking stripes from the message content.
     private var stripeWidths: [CGFloat] {
@@ -36,7 +38,7 @@ struct PassPreviewView: View {
                 Text(card.schoolName.isEmpty ? "Organisation" : card.schoolName)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(theme.ink)
-                    .lineLimit(1)
+                    .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                     .minimumScaleFactor(0.7)
                 Spacer(minLength: Floor.controlGap)
                 caption("ID", card.userID.isEmpty ? "—" : card.userID, alignment: .trailing)

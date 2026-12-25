@@ -19,27 +19,29 @@ struct ContentView: View {
 
     var body: some View {
         TabView(selection: $model.selectedTab) {
-            AppShell(title: "Nyuchi Pass") {
+            AppShell(title: "Cards") {
                 cardsSections
             }
             .tabItem { tabLabel("Cards", .creditCard) }
             .tag(0)
 
-            AppShell(title: "Card Details") {
+            AppShell(title: "Card details") {
                 CardFormView(model: model)
             }
             .tabItem { tabLabel("Save", .save) }
             .tag(1)
 
-            AppShell(title: "Wallet Pass", openSetup: { model.activeSheet = .settings }) {
+            AppShell(title: "Wallet pass", openSetup: { model.activeSheet = .settings }) {
                 passSections
             }
-            .tabItem { tabLabel("View Pass", .wallet) }
+            .tabItem { tabLabel("View pass", .wallet) }
             .tag(2)
         }
         .tint(Brand.accentText)
         .sheet(item: $model.activeSheet) { sheet in
             sheetView(sheet)
+                .font(.mzBody)
+                .tint(Brand.accentText)
         }
         .fullScreenCover(item: $zoomPhoto) { photo in
             ZoomablePhoto(data: photo.data)
@@ -47,7 +49,7 @@ struct ContentView: View {
         .alert("Can't add to Wallet",
                isPresented: Binding(get: { model.errorMessage != nil },
                                     set: { if !$0 { model.errorMessage = nil } })) {
-            Button("Signing & Setup", role: .cancel) { model.activeSheet = .settings }
+            Button("Signing & setup") { model.activeSheet = .settings }
             Button("OK", role: .cancel) {}
         } message: {
             Text(model.errorMessage ?? "")
@@ -137,10 +139,10 @@ struct ContentView: View {
                     }
                     VStack(alignment: .leading, spacing: 0) {
                         Text("Nyuchi Pass")
-                            .font(.title3.weight(.semibold))
+                            .font(.mzTitle)
                             .foregroundStyle(Brand.ink)
                         Text("by Nyuchi")
-                            .font(.subheadline)
+                            .font(.mzNote)
                             .foregroundStyle(Brand.neutralText)
                     }
                     Spacer()
@@ -150,7 +152,7 @@ struct ContentView: View {
             }
 
             if !model.cards.isEmpty {
-                Section("Your cards") {
+                Section {
                     ForEach(model.cards) { card in
                         CardRow(card: card) {
                             model.open(card.id)
@@ -161,6 +163,8 @@ struct ContentView: View {
                                 .tint(Brand.removeBackground)
                         }
                     }
+                } header: {
+                    SectionTitle("Your cards")
                 }
             }
 
@@ -188,7 +192,7 @@ struct ContentView: View {
                     model.selectedTab = 2
                 }
             } header: {
-                Text(model.cards.isEmpty ? "Add your card" : "Add another card")
+                SectionTitle(model.cards.isEmpty ? "Add your card" : "Add another card")
             } footer: {
                 Note("Turn each campus, office, building or club card into its own Apple Wallet pass. Scan the card's barcode, tap it with NFC, then add the signed pass to Wallet.")
             }
@@ -212,7 +216,7 @@ struct ContentView: View {
         }
     }
 
-    // MARK: View Pass tab
+    // MARK: View pass tab
 
     private var passSections: some View {
         Group {
@@ -222,15 +226,15 @@ struct ContentView: View {
 
             if model.card.isComplete {
                 Section {
-                    PassPreviewView(card: model.card, theme: model.card.theme)
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
-                }
-
-                Section {
-                    passActions
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
+                    // One row, set in from its ends: a form rounds a section's
+                    // corners more than a card's, and would cut into these.
+                    VStack(spacing: MziziRoles.spacingContainerGap) {
+                        PassPreviewView(card: model.card, theme: model.card.theme)
+                        passActions
+                    }
+                    .padding(.vertical, Floor.inset)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
                 } footer: {
                     if model.certs.isReady {
                         Note("Changed a detail? Add the pass again, and Wallet updates this card's pass only.")
@@ -284,7 +288,7 @@ struct ContentView: View {
     @ViewBuilder
     private var cardPhotosSection: some View {
         if model.card.cardFrontPhoto != nil || model.card.cardBackPhoto != nil {
-            Section("Physical card") {
+            Section {
                 HStack(spacing: Floor.itemGap) {
                     if let front = model.card.cardFrontPhoto {
                         photoThumb("Front", front)
@@ -293,6 +297,8 @@ struct ContentView: View {
                         photoThumb("Back", back)
                     }
                 }
+            } header: {
+                SectionTitle("Physical card")
             }
         }
     }
@@ -317,7 +323,7 @@ struct ContentView: View {
                 .clipShape(RoundedRectangle(cornerRadius: Floor.cardRadius))
                 .overlay(RoundedRectangle(cornerRadius: Floor.cardRadius).strokeBorder(Brand.hairline))
                 Text(label)
-                    .font(.subheadline.weight(.medium))
+                    .font(.mzLabel)
                     .foregroundStyle(Brand.neutralText)
             }
         }

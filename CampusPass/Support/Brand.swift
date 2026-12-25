@@ -18,6 +18,8 @@ enum Brand {
     // Text
     static let ink = adaptive(Light.textPrimary, Dark.textPrimary)
     static let neutralText = adaptive(Light.textSecondary, Dark.textSecondary)
+    /// Examples inside empty fields: the faintest text that still reads.
+    static let hint = adaptive(Light.textTertiary, Dark.textTertiary)
     static let accentText = adaptive(.mziziGoldLight, .mziziGoldDark)
     static let successText = adaptive(Light.statusSuccessText, Dark.statusSuccessText)
     static let warningText = adaptive(Light.statusWarningText, Dark.statusWarningText)
