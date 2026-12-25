@@ -6,12 +6,19 @@ import SwiftUI
 enum ActiveSheet: Identifiable {
     /// The scanner and the chip reader fill a new card, or the open one.
     case scanner(newCard: Bool), nfc(newCard: Bool)
+    /// The camera takes one side of the open card, or the front and then the
+    /// back of a new one.
+    case photograph(CardSide?)
+    /// A picture from the photo library, to cut to the edges of the card.
+    case crop(UIImage, CardSide, cardID: String, isCut: Bool)
     case settings, addPass, share(URL)
 
     var id: String {
         switch self {
         case .scanner: return "scanner"
         case .nfc: return "nfc"
+        case .photograph: return "photograph"
+        case .crop: return "crop"
         case .settings: return "settings"
         case .addPass: return "addPass"
         case .share: return "share"
@@ -80,6 +87,18 @@ final class AppModel: ObservableObject {
         openID = id
     }
 
+    /// Puts a cut photo on one side of a card. A barcode in the picture fills
+    /// the card's barcode when that is still empty.
+    func setPhoto(_ photo: Data, _ side: CardSide, of id: String) {
+        update(id) {
+            $0.setPhoto(photo, side)
+            if $0.barcodeMessage.isEmpty, let code = CardPhoto.barcode(in: photo) {
+                $0.barcodeMessage = code.message
+                $0.barcodeKind = code.kind
+            }
+        }
+    }
+
     /// Opens a blank card. It takes a theme no other card uses, while there
     /// is one, so passes are easy to tell apart in Wallet.
     func startCard() {
@@ -131,18 +150,23 @@ final class AppModel: ObservableObject {
 
     // MARK: Wallet
 
-    func addToWallet() {
+    /// `withPhoto` puts the front photo on the pass. The holder is asked
+    /// first, because Wallet can sync a pass through iCloud.
+    func addToWallet(withPhoto: Bool = false) {
+        var card = card
+        card.wearsPhoto = card.wearsPhoto && withPhoto
         do {
-            let data = try PassAssembler.buildSignedPkpass(card: card, certs: certs)
-            _ = try writePassData(data, name: Self.passFileName(for: card))
-            walletPassData = data
+            walletPassData = try PassAssembler.buildSignedPkpass(card: card, certs: certs)
             activeSheet = .addPass
         } catch {
             errorMessage = error.localizedDescription
         }
     }
 
+    /// The shared file never holds a photo of the card: it can go to anyone.
     func exportPkpass() {
+        var card = card
+        card.wearsPhoto = false
         do {
             let data = try PassAssembler.buildSignedPkpass(card: card, certs: certs)
             let url = try writePassData(data, name: Self.passFileName(for: card))
@@ -162,7 +186,7 @@ final class AppModel: ObservableObject {
     private func writePassData(_ data: Data, name: String) throws -> URL {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
         try? FileManager.default.removeItem(at: url)
-        try data.write(to: url, options: .atomic)
+        try data.write(to: url, options: [.atomic, .completeFileProtection])
         return url
     }
 }

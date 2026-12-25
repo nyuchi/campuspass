@@ -323,7 +323,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NFCReaderUsageDescription = "Nyuchi Pass uses NFC to read the chip type and chip ID of your card.";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Nyuchi Pass uses the camera to scan the barcode printed on your card.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Nyuchi Pass uses the camera to scan the barcode printed on your card and to photograph the front and back.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -356,7 +356,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NFCReaderUsageDescription = "Nyuchi Pass uses NFC to read the chip type and chip ID of your card.";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Nyuchi Pass uses the camera to scan the barcode printed on your card.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Nyuchi Pass uses the camera to scan the barcode printed on your card and to photograph the front and back.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

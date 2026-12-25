@@ -77,9 +77,10 @@ enum PassAssembler {
         if !card.nfcUID.isEmpty {
             backFields.append(.init("nfc", "CARD CHIP ID", "\(sanitized(card.nfcUID, cap: 64))\(card.nfcTech.isEmpty ? "" : " (\(sanitized(card.nfcTech, cap: 64)))")"))
         }
-        if card.cardFrontPhoto != nil || card.cardBackPhoto != nil {
-            backFields.append(.init("photos", "PHYSICAL CARD",
-                                    "Photos of the front and back of the card are embedded in this pass file and shown in Nyuchi Pass."))
+        if card.hasPhotoFace, card.cardBackPhoto != nil {
+            // Wallet shows text only on the back of a pass.
+            backFields.append(.init("photos", "BACK OF THE CARD",
+                                    "The photo of the back is in Nyuchi Pass, on the iPhone that made this pass."))
         }
 
         let prepaid = sanitized(card.prepaidBalance, cap: 40)
@@ -118,7 +119,8 @@ enum PassAssembler {
             barcode: barcodeMessage.isEmpty
                 ? nil
                 : .init(message: barcodeMessage, format: card.barcodeKind.passFormat, altText: userID),
-            style: .generic
+            style: .generic,
+            hasPoster: card.hasPhotoFace
         )
     }
 
@@ -130,18 +132,20 @@ enum PassAssembler {
         var files: [String: Data] = ["pass.json": PassJSONBuilder.passJSON(spec: spec)]
         files.merge(PassImages.allScales("icon") { PassImages.iconPNG(theme: theme, scale: $0) }) { $1 }
         files.merge(PassImages.allScales("logo") { PassImages.logoPNG(theme: theme, scale: $0) }) { $1 }
+        let front = card.hasPhotoFace ? card.cardFrontPhoto.flatMap(UIImage.init(data:)) : nil
         files.merge(PassImages.allScales("thumbnail") {
-            PassImages.thumbnailPNG(photo: photo, initials: card.initials, theme: theme, scale: $0)
+            if photo == nil, let front {
+                return PassImages.cardThumbnailPNG(front: front, scale: $0)
+            }
+            return PassImages.thumbnailPNG(photo: photo, initials: card.initials, theme: theme, scale: $0)
         }) { $1 }
-        // Photos of the physical card ride inside the signed bundle for the
-        // app to show. They are not the strip: a strip would cover the name.
-        if let front = card.cardFrontPhoto,
-           let embedded = PassImages.downscaled(front, maxDimension: 1400) {
-            files["cardFront.jpg"] = embedded
-        }
-        if let back = card.cardBackPhoto,
-           let embedded = PassImages.downscaled(back, maxDimension: 1400) {
-            files["cardBack.jpg"] = embedded
+        // The front of the card reaches the bundle only as the pass artwork,
+        // and the back never does: whatever is in the file can leave the phone.
+        if let front {
+            files.merge(PassImages.allScales("primaryLogo") { PassImages.primaryLogoPNG(scale: $0) }) { $1 }
+            files.merge(PassImages.allScales("artwork") {
+                PassImages.artworkPNG(front: front, theme: theme, scale: $0)
+            }) { $1 }
         }
         return files
     }

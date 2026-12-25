@@ -3,7 +3,8 @@ import UIKit
 /// Renders the pass bundle images in the selected pass theme, carrying the
 /// real Nyuchi icon mark. Sizes are Wallet's, in points, and every image
 /// ships at @1x, @2x and @3x: icon 29, logo 50 (mark only; logoText
-/// carries the organisation name), thumbnail 90.
+/// carries the organisation name), thumbnail 90. A pass that wears a photo
+/// of the card adds artwork 358 by 448 and a primary logo of 30.
 enum PassImages {
 
     static let scales: [Int] = [1, 2, 3]
@@ -19,33 +20,6 @@ enum PassImages {
         format.scale = CGFloat(scale)
         format.opaque = opaque
         return UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format)
-    }
-
-    /// Downsizes a camera photo so the pass bundle stays small, then
-    /// center-crops to the requested aspect (width / height) when given.
-    static func downscaled(_ data: Data, maxDimension: CGFloat, aspect ratio: CGFloat? = nil) -> Data? {
-        guard let image = UIImage(data: data) else { return nil }
-        let size = image.size
-        let longest = max(size.width, size.height)
-        let scale = min(1, maxDimension / longest)
-        let target = CGSize(width: floor(size.width * scale), height: floor(size.height * scale))
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        let resized = UIGraphicsImageRenderer(size: target, format: format).image { _ in
-            image.draw(in: CGRect(origin: .zero, size: target))
-        }
-        guard let ratio else {
-            return resized.jpegData(compressionQuality: 0.85)
-        }
-        let cropH = target.width / ratio
-        let cropRect = CGRect(x: 0,
-                              y: max(0, (target.height - cropH) / 2),
-                              width: target.width,
-                              height: min(target.height, cropH))
-        let cropped = resized.cgImage.map {
-            UIImage(cgImage: $0.cropping(to: cropRect) ?? $0)
-        } ?? resized
-        return cropped.jpegData(compressionQuality: 0.85)
     }
 
     /// The app-icon style tile Wallet shows on the lock screen and in
@@ -101,6 +75,55 @@ enum PassImages {
                                 bold: true, centered: true)
             }
         }
+    }
+
+    // MARK: a pass that wears a photo of the card
+
+    /// The front of the card as the thumbnail of older versions of iOS,
+    /// trimmed to the 3:2 (or 2:3) that Wallet allows.
+    static func cardThumbnailPNG(front: UIImage, scale: Int) -> Data {
+        let wide = front.size.width >= front.size.height
+        let rect = CGRect(x: 0, y: 0, width: wide ? 90 : 60, height: wide ? 60 : 90)
+        return renderer(rect.width, rect.height, scale: scale).pngData { _ in
+            UIBezierPath(roundedRect: rect, cornerRadius: 5).addClip()
+            front.draw(in: scaled(front.size, toFill: rect))
+        }
+    }
+
+    /// Where the card sits on the poster: under Wallet's header, above the
+    /// space Wallet needs for the fields, the barcode and the footer strip.
+    static let posterCardArea = CGRect(x: 14, y: 58, width: 330, height: 208)
+
+    /// The poster behind an iOS 27 pass: the whole front of the card on the
+    /// theme's colour. The card is wide and the poster is tall, so filling
+    /// the poster with it would cut off half of the card.
+    static func artworkPNG(front: UIImage, theme: PassTheme, scale: Int) -> Data {
+        renderer(358, 448, scale: scale, opaque: true).pngData { ctx in
+            UIColor(hex: theme.passFaceHex).setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 358, height: 448))
+            let card = scaled(front.size, toFit: posterCardArea)
+            UIBezierPath(roundedRect: card, cornerRadius: CardPhoto.cornerRadius(for: card.size)).addClip()
+            front.draw(in: card)
+        }
+    }
+
+    static func primaryLogoPNG(scale: Int) -> Data {
+        renderer(30, 30, scale: scale).pngData { _ in
+            NyuchiLogo.markImage(forDarkSurface: true)?.draw(in: CGRect(x: 0, y: 0, width: 30, height: 30))
+        }
+    }
+
+    private static func scaled(_ size: CGSize, toFit rect: CGRect) -> CGRect {
+        centred(size, scale: min(rect.width / size.width, rect.height / size.height), in: rect)
+    }
+
+    private static func scaled(_ size: CGSize, toFill rect: CGRect) -> CGRect {
+        centred(size, scale: max(rect.width / size.width, rect.height / size.height), in: rect)
+    }
+
+    private static func centred(_ size: CGSize, scale: CGFloat, in rect: CGRect) -> CGRect {
+        let (width, height) = (size.width * scale, size.height * scale)
+        return CGRect(x: rect.midX - width / 2, y: rect.midY - height / 2, width: width, height: height)
     }
 
     /// One image at every Wallet scale, keyed by bundle file name.

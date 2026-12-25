@@ -24,22 +24,30 @@ struct CardRow: View {
             }
             .frame(minHeight: Floor.hitRegion)
         }
-        .accessibilityHint(card.isComplete ? "Opens its pass" : "Opens its details")
+        .accessibilityHint(card.hasPass ? "Opens its pass" : "Opens its details")
     }
 
-    /// The pass in small: its face colour with the theme's accent. A light
-    /// edge keeps the deep colours visible on the dark card surface.
+    /// The pass in small: the front photo, or the theme's face colour with
+    /// its accent. A light edge keeps deep colours visible on a dark surface.
     private var swatch: some View {
         let shape = RoundedRectangle(cornerRadius: MziziRadius.xs)
         return shape
             .fill(card.theme.background)
-            .frame(width: Floor.hitRegion, height: 28)
             .overlay(alignment: .leading) {
-                Circle()
-                    .fill(card.theme.accent2)
-                    .frame(width: 12, height: 12)
-                    .padding(.leading, Floor.gap)
+                if card.hasPhotoFace, let photo = card.cardFrontPhoto.flatMap(UIImage.init(data:)) {
+                    Image(uiImage: photo)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: Floor.hitRegion, height: 28)
+                } else {
+                    Circle()
+                        .fill(card.theme.accent2)
+                        .frame(width: 12, height: 12)
+                        .padding(.leading, Floor.gap)
+                }
             }
+            .frame(width: Floor.hitRegion, height: 28)
+            .clipShape(shape)
             .overlay { shape.strokeBorder(Brand.controlBorder) }
             .accessibilityHidden(true)
     }

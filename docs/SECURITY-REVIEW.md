@@ -26,6 +26,20 @@ entitlements, committed files. Method: line review of `CampusPass/`
 - **Committed certificates are public Apple WWDR intermediates** (G4/G5/G6)
   — required for pass-signature chain validation, no private material.
 
+## Photos of the card (2026-12-25)
+
+They can show a name, a face and an ID number, so:
+
+- They are separate files in `Documents/cards/photos`, a folder marked
+  `isExcludedFromBackup`, with complete file protection. Removing a card or a
+  photo deletes the file. Older cards' photos move there on the first launch.
+- They are redrawn before they are saved, so no location or camera data stays.
+- The pass bundle used to carry both photos. Now a shared `.pkpass` carries
+  neither, and a pass added to Wallet carries the front only, after the holder
+  chose that. Wallet can sync passes through iCloud, which the question says.
+- Finding the card, straightening it and reading its barcode use Vision, Core
+  Image and VisionKit's document camera, which all run on the iPhone.
+
 ## Notes (accepted, no action)
 
 - `CampusPassTests/test-identity.p12` + `cert.der` are committed test
