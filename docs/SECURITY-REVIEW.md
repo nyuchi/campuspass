@@ -75,6 +75,20 @@ no Apple Developer account. Accepted trade-off:
   repository can start a build that reads them, so write access here is access
   to the identity. Forks and pull requests start no build.
 
+## Releases from GitHub (2026-12-25)
+
+This repository is public, so the release keys are secrets of the `testflight`
+environment, which only `main` can use. Pull requests and forks can't reach
+them. The job that runs the project's code builds an unsigned app without any
+key, and a second job signs and uploads it. Anyone who can merge to `main` can
+still change that second job, so treat write access as access to the keys.
+
+- `ASC_KEY_P8` is the strongest of them: Apple signs for a key only when it has
+  the Admin role, which covers the whole App Store Connect team. If it leaks,
+  revoke it in App Store Connect under Users and Access.
+- `NYUCHI_PASS_P12` already ships inside every copy of the app (above), so
+  storing it here adds little to what a determined person can get today.
+
 ## Guard added
 
 `CampusPassTests/NFCWiringTests.swift` fails the build if the NFC

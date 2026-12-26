@@ -67,6 +67,7 @@ CampusPassTests/            XCTests incl. a real-certificate PassKit gate
 SigningTest/                macOS harness proving the engine with OpenSSL
 release-testflight.sh       tests → unsigned archive → distribution-signed
                            export → App Store Connect upload (proven path)
+setup-release-keys.sh       stores the keys for the GitHub release (once)
 run-on-device.sh            Personal-Team sideload fallback
 store-assets/screenshots/   App Store screenshots (6.9" iPhone 18 Pro Max)
 docs/APP-STORE-LISTING.md   paste-ready App Store Connect listing
@@ -105,6 +106,31 @@ CMS sign→verify round trip, and — when `TEST_RUNNER_REAL_P12_PATH` /
 `TEST_RUNNER_REAL_P12_PASSWORD` point at your real `.p12` — an end-to-end
 **PassKit acceptance test** that signs a photo-bearing pass with your real
 Apple certificate and asserts iOS PassKit accepts it.
+
+## Sending a build to TestFlight
+
+On GitHub, open **Actions**, **Release to TestFlight**, **Run workflow**. It
+tests the app, builds it, signs it and sends it to TestFlight. It never sends
+anything to the App Store or to Apple's review, and no push or merge starts it.
+Untick the upload for a practice run, which needs no keys.
+
+The version is the newest `v` tag, which the org's release bot adds to every
+merge. TestFlight already has 1.0, so builds stay 1.0 until the tags pass it.
+
+It needs five keys, once. Run `./setup-release-keys.sh` on a Mac, which asks
+for what it needs and stores them as secrets of the `testflight` environment.
+Only the `main` branch can use that environment.
+
+| Secret                     | What it is                                                                                      |
+| -------------------------- | ----------------------------------------------------------------------------------------------- |
+| `ASC_KEY_ID`               | The App Store Connect key's ID                                                                  |
+| `ASC_ISSUER_ID`            | The issuer ID, from the same page                                                               |
+| `ASC_KEY_P8`               | The key itself: the text of `AuthKey_….p8`. It needs the Admin role, so that Apple signs for it |
+| `NYUCHI_PASS_P12`          | Nyuchi's pass certificate, as base64                                                            |
+| `NYUCHI_PASS_P12_PASSWORD` | That certificate's password                                                                     |
+
+Apple holds the certificate that signs the app, so none is stored on GitHub.
+`release-testflight.sh` still does the same from a Mac.
 
 ## Nyuchi signs every pass (release builds)
 
