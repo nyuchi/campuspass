@@ -319,6 +319,7 @@
 				DEVELOPMENT_TEAM = JR69YNVYL6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CampusPass-Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Nyuchi Pass";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
@@ -352,6 +353,7 @@
 				DEVELOPMENT_TEAM = JR69YNVYL6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CampusPass-Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Nyuchi Pass";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
