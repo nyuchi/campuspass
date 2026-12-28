@@ -1,5 +1,6 @@
 import SwiftUI
 import CoreNFC
+import UIKit
 
 // MARK: - NFC tap reader
 
@@ -8,91 +9,189 @@ struct NFCScanResult: Equatable {
     var tech: String?
     var payloads: [String]
     var error: String?
+    var dataNote: String? = nil
+
+    var canUseCard: Bool {
+        error == nil && !(uidHex ?? "").isEmpty
+    }
+
+    static func identifier(_ bytes: Data) -> String? {
+        guard !bytes.isEmpty else { return nil }
+        return bytes.map { String(format: "%02X", $0) }.joined(separator: ":")
+    }
 }
 
-final class NFCScanner: NSObject, ObservableObject, NFCNDEFReaderSessionDelegate {
+final class NFCScanner: NSObject, ObservableObject, NFCTagReaderSessionDelegate {
 
-    @Published var result: NFCScanResult?
-    @Published var scanning = false
-    private var session: NFCNDEFReaderSession?
+    @Published private(set) var result: NFCScanResult?
+    @Published private(set) var scanning = false
+    private var session: NFCTagReaderSession?
+    private var timeout: DispatchWorkItem?
+    private var connecting = false
+    private var identified: NFCScanResult?
 
+    // UI and delegate callbacks are serialized on the main queue.
     func start() {
+        guard session == nil else { return }
         result = nil
-        guard NFCNDEFReaderSession.readingAvailable else {
+        guard NFCTagReaderSession.readingAvailable,
+              let reader = NFCTagReaderSession(pollingOption: [.iso14443, .iso15693],
+                                               delegate: self, queue: .main) else {
             result = NFCScanResult(uidHex: nil, tech: nil, payloads: [],
-                                   error: "NFC is unavailable. Real devices need the NFC tag-reading entitlement (see Signing & setup); the Simulator has no NFC at all.")
+                                   error: "NFC is unavailable. You can scan the printed barcode or enter card details manually.")
             return
         }
-        let s = NFCNDEFReaderSession(delegate: self,
-                                     queue: nil,
-                                     invalidateAfterFirstRead: false)
-        s.alertMessage = "Hold your card flat against the back of the iPhone."
-        session = s
+        reader.alertMessage = "Hold one card near the top of your iPhone."
+        session = reader
         scanning = true
-        s.begin()
+        connecting = false
+        reader.begin()
     }
 
-    // MARK: NFCNDEFReaderSessionDelegate
+    func stop() {
+        let reader = session
+        clearSession()
+        reader?.invalidate()
+    }
 
-    func readerSessionDidBecomeActive(_ session: NFCNDEFReaderSession) {}
+    private func clearSession() {
+        timeout?.cancel()
+        timeout = nil
+        session = nil
+        connecting = false
+        identified = nil
+        scanning = false
+    }
 
-    func readerSession(_ session: NFCNDEFReaderSession, didInvalidateWithError error: Error) {
-        DispatchQueue.main.async {
-            self.scanning = false
-            if self.result == nil {
-                self.result = NFCScanResult(uidHex: nil, tech: nil, payloads: [],
-                                            error: error.localizedDescription)
+    private func finish(_ reader: NFCTagReaderSession, with value: NFCScanResult) {
+        guard session === reader else { return }
+        clearSession()
+        result = value
+        if value.canUseCard {
+            reader.alertMessage = "Card chip ID captured."
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            reader.invalidate()
+        } else if let error = value.error {
+            reader.invalidate(errorMessage: error)
+        } else {
+            reader.invalidate()
+        }
+    }
+
+    private func failure(_ reader: NFCTagReaderSession, _ message: String) {
+        finish(reader, with: NFCScanResult(uidHex: nil, tech: nil, payloads: [], error: message))
+    }
+
+    // MARK: NFCTagReaderSessionDelegate
+
+    func tagReaderSessionDidBecomeActive(_ reader: NFCTagReaderSession) {
+        guard session === reader, timeout == nil else { return }
+        let timer = DispatchWorkItem { [weak self, weak reader] in
+            guard let self, let reader else { return }
+            if var value = self.identified, value.canUseCard {
+                value.dataNote = "NDEF read timed out. The chip ID is available."
+                self.finish(reader, with: value)
+            } else {
+                self.failure(reader, "No compatible card read in 30 seconds. Try again or scan its printed barcode.")
+            }
+        }
+        timeout = timer
+        DispatchQueue.main.asyncAfter(deadline: .now() + 30, execute: timer)
+    }
+
+    func tagReaderSession(_ reader: NFCTagReaderSession, didInvalidateWithError error: Error) {
+        guard session === reader else { return }
+        clearSession()
+        let code = (error as? NFCReaderError)?.code
+        guard code != .readerSessionInvalidationErrorUserCanceled else { return }
+        let message = code == .readerSessionInvalidationErrorSessionTimeout
+            ? "No compatible card read. Try again or scan its printed barcode."
+            : error.localizedDescription
+        result = NFCScanResult(uidHex: nil, tech: nil, payloads: [], error: message)
+    }
+
+    func tagReaderSession(_ reader: NFCTagReaderSession, didDetect tags: [NFCTag]) {
+        guard session === reader, !connecting else { return }
+        guard tags.count == 1, let tag = tags.first else {
+            reader.alertMessage = "Move other cards away and hold just one card near your iPhone."
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self, weak reader] in
+                guard let self, let reader, self.session === reader, !self.connecting else { return }
+                reader.restartPolling()
+            }
+            return
+        }
+        connecting = true
+        reader.connect(to: tag) { [weak self, weak reader] error in
+            DispatchQueue.main.async {
+                guard let self, let reader, self.session === reader else { return }
+                if let error {
+                    self.failure(reader, error.localizedDescription)
+                    return
+                }
+                self.read(tag, in: reader)
             }
         }
     }
 
-    func readerSession(_ session: NFCNDEFReaderSession, didDetectNDEFs messages: [NFCNDEFMessage]) {
-        // Payloads (if any) are surfaced alongside the tag details in didDetect.
-    }
-
-    func readerSession(_ session: NFCNDEFReaderSession, didDetect tags: [NFCNDEFTag]) {
-        guard let tag = tags.first else { return }
-        session.connect(to: tag) { connectError in
-            guard connectError == nil else {
-                session.invalidate(errorMessage: connectError!.localizedDescription)
-                return
+    private func read(_ tag: NFCTag, in reader: NFCTagReaderSession) {
+        let ndef: NFCNDEFTag
+        let identifier: Data
+        let tech: String
+        switch tag {
+        case .miFare(let card):
+            ndef = card
+            identifier = card.identifier
+            switch card.mifareFamily {
+            case .ultralight: tech = "MIFARE Ultralight / NTAG family"
+            case .plus: tech = "MIFARE Plus"
+            case .desfire: tech = "MIFARE DESFire"
+            case .unknown: tech = "MIFARE (family unknown)"
+            @unknown default: tech = "MIFARE (family unknown)"
             }
-            var uid: String?
-            var tech = "NFC tag"
+        case .iso7816(let card):
+            ndef = card
+            identifier = card.identifier
+            tech = "ISO 7816 / NFC Type 4"
+        case .iso15693(let card):
+            ndef = card
+            identifier = card.identifier
+            tech = "ISO 15693"
+        case .feliCa:
+            failure(reader, "FeliCa reading is outside this pilot. Scan the printed barcode instead.")
+            return
+        @unknown default:
+            failure(reader, "This card type is unavailable. Scan the printed barcode instead.")
+            return
+        }
 
-            if let iso = tag as? NFCISO7816Tag {
-                uid = iso.identifier.map { String(format: "%02X", $0) }.joined(separator: ":")
-                tech = "ISO 7816 smart card"
-            }
-            if let mifare = tag as? NFCMiFareTag {
-                if uid == nil {
-                    uid = mifare.identifier.map { String(format: "%02X", $0) }.joined(separator: ":")
+        let uid = NFCScanResult.identifier(identifier)
+        let detected = NFCScanResult(uidHex: uid, tech: tech, payloads: [], error: nil)
+        identified = detected
+        ndef.queryNDEFStatus { [weak self, weak reader] status, _, error in
+            DispatchQueue.main.async {
+                guard let self, let reader, self.session === reader else { return }
+                // Identification is useful even when public NDEF data is absent or protected.
+                guard error == nil, status == .readWrite || status == .readOnly else {
+                    var value = detected
+                    value.dataNote = error == nil
+                        ? "No supported NDEF data on this card."
+                        : "NDEF data could not be read."
+                    self.finish(reader, with: value)
+                    return
                 }
-                tech = "MIFARE family"
-            }
-
-            tag.queryNDEFStatus { status, _, statusError in
-                var payloads: [String] = []
-                let group = DispatchGroup()
-
-                if statusError == nil, status == .readWrite || status == .readOnly {
-                    group.enter()
-                    tag.readNDEF { message, readError in
-                        if readError == nil, let message {
-                            for record in message.records {
-                                if let text = Self.text(from: record) { payloads.append(text) }
-                            }
+                ndef.readNDEF { [weak self, weak reader] message, error in
+                    DispatchQueue.main.async {
+                        guard let self, let reader, self.session === reader else { return }
+                        var value = detected
+                        if error == nil, let message {
+                            value.payloads = message.records.compactMap { Self.text(from: $0) }
+                            if value.payloads.isEmpty { value.dataNote = "No readable text data found." }
+                        } else {
+                            value.dataNote = "NDEF data could not be read."
                         }
-                        group.leave()
+                        self.finish(reader, with: value)
                     }
-                    group.wait()
                 }
-
-                DispatchQueue.main.async {
-                    self.scanning = false
-                    self.result = NFCScanResult(uidHex: uid, tech: tech, payloads: payloads, error: nil)
-                }
-                session.invalidate()
             }
         }
     }
@@ -136,8 +235,7 @@ struct NFCScreen: View {
 
                 Button {
                     if scanner.scanning {
-                        scanner.result = nil
-                        scanner.scanning = false
+                        scanner.stop()
                     } else {
                         scanner.start()
                     }
@@ -154,10 +252,11 @@ struct NFCScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
+                    Button("Close") { scanner.stop(); dismiss() }
                 }
             }
         }
+        .onDisappear { scanner.stop() }
     }
 
     private var introCard: some View {
@@ -207,7 +306,9 @@ struct NFCScreen: View {
                 ForEach(result.payloads, id: \.self) { payload in
                     row("NDEF data", payload)
                 }
-                if result.uidHex != nil {
+                if let note = result.dataNote { Note(note) }
+                if !result.canUseCard { Note("No usable chip ID. Scan the printed barcode or enter details manually.") }
+                if result.canUseCard {
                     Button {
                         if newCard { model.startCard() }
                         model.card.nfcUID = result.uidHex ?? ""
